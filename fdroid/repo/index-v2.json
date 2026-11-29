@@ -14,7 +14,7 @@
       }
     },
     "address": "https://anatosun.github.io/puffer/fdroid/repo",
-    "timestamp": 1795893857000,
+    "timestamp": 1795948282000,
     "categories": {
       "Multimedia": {
         "name": {
@@ -26,13 +26,13 @@
   "packages": {
     "io.github.anatosun.puffer": {
       "metadata": {
-        "added": 1795890872000,
+        "added": 1795893851000,
         "categories": [
           "Multimedia"
         ],
         "changelog": "https://github.com/anatosun/puffer/releases",
         "issueTracker": "https://github.com/anatosun/puffer/issues",
-        "lastUpdated": 1795893851000,
+        "lastUpdated": 1795948276000,
         "license": "GPL-3.0-or-later",
         "sourceCode": "https://github.com/anatosun/puffer",
         "featureGraphic": {
@@ -118,6 +118,62 @@
         "preferredSigner": "35918397ede0288f734748323d75add1a98b46321853c2503032a6120e4d8d84"
       },
       "versions": {
+        "ec2d8b15dd8ecdef8715b2a5055570291453ff64e866dd9e980bb9db6b8b3d7d": {
+          "added": 1795948276000,
+          "file": {
+            "name": "/puffer-0.1.55-x86_64.apk",
+            "sha256": "ec2d8b15dd8ecdef8715b2a5055570291453ff64e866dd9e980bb9db6b8b3d7d",
+            "size": 30321369
+          },
+          "manifest": {
+            "nativecode": [
+              "x86_64"
+            ],
+            "versionName": "0.1.55",
+            "versionCode": 4055,
+            "usesSdk": {
+              "minSdkVersion": 24,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "35918397ede0288f734748323d75add1a98b46321853c2503032a6120e4d8d84"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+              },
+              {
+                "name": "android.permission.POST_NOTIFICATIONS"
+              },
+              {
+                "name": "android.permission.RECEIVE_BOOT_COMPLETED"
+              },
+              {
+                "name": "io.github.anatosun.puffer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        },
         "0e5673733a801126b2da7daa4e242a0e53a475a62046260dc6b0b6abce1a92ee": {
           "added": 1795893851000,
           "file": {
@@ -174,19 +230,19 @@
             ]
           }
         },
-        "5937d4f8357cddd4b13e63a0d76d39e70e255bca89d170f877feed50b2d97971": {
-          "added": 1795890872000,
+        "bb6104ea458d9265f2236022881ef3e35ab33b205a0097a005a0ad1332d8f923": {
+          "added": 1795948276000,
           "file": {
-            "name": "/puffer-0.1.53-x86_64.apk",
-            "sha256": "5937d4f8357cddd4b13e63a0d76d39e70e255bca89d170f877feed50b2d97971",
-            "size": 30124473
+            "name": "/puffer-0.1.55-arm64-v8a.apk",
+            "sha256": "bb6104ea458d9265f2236022881ef3e35ab33b205a0097a005a0ad1332d8f923",
+            "size": 28673443
           },
           "manifest": {
             "nativecode": [
-              "x86_64"
+              "arm64-v8a"
             ],
-            "versionName": "0.1.53",
-            "versionCode": 4053,
+            "versionName": "0.1.55",
+            "versionCode": 2055,
             "usesSdk": {
               "minSdkVersion": 24,
               "targetSdkVersion": 36
@@ -286,19 +342,19 @@
             ]
           }
         },
-        "31e11f0282d3a6ac13e70fc8bfdd5604192e4334e92650a93b3b84fc1085a946": {
-          "added": 1795890872000,
+        "598a437f36c5fecbc6d348585c879d3059610abf42b7e93f3cae8cd96ef2224e": {
+          "added": 1795948276000,
           "file": {
-            "name": "/puffer-0.1.53-arm64-v8a.apk",
-            "sha256": "31e11f0282d3a6ac13e70fc8bfdd5604192e4334e92650a93b3b84fc1085a946",
-            "size": 28476543
+            "name": "/puffer-0.1.55-armeabi-v7a.apk",
+            "sha256": "598a437f36c5fecbc6d348585c879d3059610abf42b7e93f3cae8cd96ef2224e",
+            "size": 26528703
           },
           "manifest": {
             "nativecode": [
-              "arm64-v8a"
+              "armeabi-v7a"
             ],
-            "versionName": "0.1.53",
-            "versionCode": 2053,
+            "versionName": "0.1.55",
+            "versionCode": 1055,
             "usesSdk": {
               "minSdkVersion": 24,
               "targetSdkVersion": 36
@@ -355,62 +411,6 @@
             ],
             "versionName": "0.1.54",
             "versionCode": 1054,
-            "usesSdk": {
-              "minSdkVersion": 24,
-              "targetSdkVersion": 36
-            },
-            "signer": {
-              "sha256": [
-                "35918397ede0288f734748323d75add1a98b46321853c2503032a6120e4d8d84"
-              ]
-            },
-            "usesPermission": [
-              {
-                "name": "android.permission.INTERNET"
-              },
-              {
-                "name": "android.permission.ACCESS_NETWORK_STATE"
-              },
-              {
-                "name": "android.permission.CHANGE_WIFI_MULTICAST_STATE"
-              },
-              {
-                "name": "android.permission.WAKE_LOCK"
-              },
-              {
-                "name": "android.permission.FOREGROUND_SERVICE"
-              },
-              {
-                "name": "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
-              },
-              {
-                "name": "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
-              },
-              {
-                "name": "android.permission.POST_NOTIFICATIONS"
-              },
-              {
-                "name": "android.permission.RECEIVE_BOOT_COMPLETED"
-              },
-              {
-                "name": "io.github.anatosun.puffer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-              }
-            ]
-          }
-        },
-        "c3cc1be6e6fe9625ee2a2bce6aac9dd962b72d76b69b8d03680d4d96935ea1cb": {
-          "added": 1795890872000,
-          "file": {
-            "name": "/puffer-0.1.53-armeabi-v7a.apk",
-            "sha256": "c3cc1be6e6fe9625ee2a2bce6aac9dd962b72d76b69b8d03680d4d96935ea1cb",
-            "size": 26331807
-          },
-          "manifest": {
-            "nativecode": [
-              "armeabi-v7a"
-            ],
-            "versionName": "0.1.53",
-            "versionCode": 1053,
             "usesSdk": {
               "minSdkVersion": 24,
               "targetSdkVersion": 36
