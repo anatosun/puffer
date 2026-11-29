@@ -244,6 +244,26 @@ Future<void> createPlaylist(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// Makes [playlist] public, so every user of the server sees it, or private.
+Future<void> setPlaylistPublic(
+  BuildContext context,
+  Playlist playlist,
+  bool public,
+) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  try {
+    await container
+        .read(clientProvider)!
+        .updatePlaylist(playlist.id, isPublic: public);
+    await playlistsChanged(container, playlist.id);
+    showMessage(
+      public ? '“${playlist.name}” is public' : '“${playlist.name}” is private',
+    );
+  } on Exception catch (e) {
+    showMessage('$e');
+  }
+}
+
 /// Edits the name, the description and whether other users see [playlist].
 Future<void> editPlaylistDetails(
   BuildContext context,

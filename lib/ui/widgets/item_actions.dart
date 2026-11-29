@@ -153,6 +153,23 @@ Future<void> showItemActions(
                     },
                   ),
                   ListTile(
+                    leading: Icon(
+                      playlist.isPublic ? Icons.lock_outline : Icons.public,
+                    ),
+                    title: Text(
+                      playlist.isPublic ? 'Make private' : 'Make public',
+                    ),
+                    subtitle: Text(
+                      playlist.isPublic
+                          ? 'Only you see it'
+                          : 'Every user of the server sees it',
+                    ),
+                    onTap: () {
+                      close();
+                      setPlaylistPublic(context, playlist, !playlist.isPublic);
+                    },
+                  ),
+                  ListTile(
                     leading: const Icon(Icons.delete_outline),
                     title: const Text('Delete playlist'),
                     onTap: () {
