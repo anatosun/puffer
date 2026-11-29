@@ -11,7 +11,7 @@ import '../features/collection/artist_page.dart';
 import '../features/collection/playlist_page.dart';
 import '../features/home/home_page.dart';
 import '../features/home/mixes.dart';
-import '../features/home/pinned_shelf.dart';
+import '../features/home/shelves.dart';
 import '../features/library/album_lists.dart';
 import '../features/library/library_page.dart';
 import '../features/library/transfers_page.dart';
@@ -89,17 +89,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/library',
             pageBuilder: (_, _) => const NoTransitionPage(child: LibraryPage()),
           ),
-          GoRoute(
-            path: '/home/pin/:id',
-            builder: (_, s) => PinnedShelfPage(s.pathParameters['id']!),
-          ),
+          // Every shelf of Home by its key: the name of a shelf of the app, or `pin.` and the ID of a pinned one.
           GoRoute(
             path: '/home/:shelf',
-            builder: (_, s) =>
-                switch (HomeShelf.values.byName(s.pathParameters['shelf']!)) {
-                  HomeShelf.mixes => const MixesPage(),
-                  final shelf => ShelfPage(shelf),
-                },
+            builder: (_, s) => switch (s.pathParameters['shelf']!) {
+              'mixes' => const MixesPage(),
+              final key => ShelfPage(key),
+            },
           ),
           GoRoute(
             path: '/genre/:name',

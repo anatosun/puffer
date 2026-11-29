@@ -55,7 +55,7 @@ String _yearsLabel(YearRange years) =>
     ? '${years.from}s'
     : '${years.from}–${years.to}';
 
-/// The server list an album filter starts from. [type] is its `getAlbumList2` type; favourites come from `getStarred2` with the albums of starred songs.
+/// The list an album filter starts from. [type] is its `getAlbumList2` type; favourites come from `getStarred2` with the albums of starred songs, and downloaded albums from this device.
 enum AlbumSource {
   alphabetical('A to Z', 'alphabeticalByName'),
   recent('Recently played', 'recent'),
@@ -63,6 +63,7 @@ enum AlbumSource {
   frequent('Most played', 'frequent'),
   random('Random', 'random'),
   favourites('Favourites', null),
+  downloaded('Downloaded', null),
   genre('A genre', 'byGenre'),
   years('Years', 'byYear');
 
@@ -98,10 +99,10 @@ class AlbumFilter extends LibraryFilter {
   /// Whether the device drops some of what the server lists, so the whole list is loaded rather than page by page.
   bool get refines => kinds.isNotEmpty || downloadedOnly || favouritesOnly;
 
-  /// The server type and its arguments; a source missing its genre or years lists from A to Z.
+  /// The server type and its arguments, null for the sources that are not a list of `getAlbumList2`; a source missing its genre or years lists from A to Z.
   ({String type, String? genre, int? fromYear, int? toYear})? get serverList =>
       switch (source) {
-        AlbumSource.favourites => null,
+        AlbumSource.favourites || AlbumSource.downloaded => null,
         AlbumSource.genre when genre != null => (
           type: 'byGenre',
           genre: genre,
@@ -135,6 +136,9 @@ class AlbumFilter extends LibraryFilter {
       (source != AlbumSource.genre || _ofGenre(album.genre, genre)) &&
       (source != AlbumSource.years || _inYears(album.year, years)) &&
       (source != AlbumSource.favourites || album.starred);
+
+  /// Whether the albums come from this device, so downloaded only says nothing more.
+  bool get fromDevice => source == AlbumSource.downloaded;
 
   @override
   bool get isDefault => this == const AlbumFilter();

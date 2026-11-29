@@ -6,6 +6,7 @@ import 'package:puffer/app/experience.dart';
 import 'package:puffer/app/home_layout.dart';
 import 'package:puffer/app/providers.dart';
 import 'package:puffer/data/library_filter.dart';
+import 'package:puffer/data/subsonic/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderContainer> _container(Map<String, Object> stored) async {
@@ -94,5 +95,51 @@ void main() {
     final entries = c.read(homeLayoutProvider);
     expect(entries.first.shelf, HomeShelf.recent);
     expect(entries.any((e) => e.pinned != null), isFalse);
+  });
+
+  test(
+    'a shelf of the app takes a new filter in its place and name, until reset',
+    () async {
+      final c = await _container({});
+      final notifier = c.read(homeLayoutProvider.notifier);
+      const jazz = AlbumFilter(
+        source: AlbumSource.recent,
+        kinds: {ReleaseKind.ep},
+      );
+      await notifier.setFilter('recent', jazz);
+      var entry = c.read(homeLayoutProvider).first;
+      expect(
+        (entry.shelf, entry.label, entry.filter, entry.canReset),
+        (HomeShelf.recent, 'Recently played', jazz, true),
+      );
+
+      // The change outlives a restart.
+      final prefs = c.read(sharedPreferencesProvider);
+      final again = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(again.dispose);
+      expect(again.read(homeLayoutProvider).first.filter, jazz);
+
+      await notifier.resetFilter('recent');
+      entry = c.read(homeLayoutProvider).first;
+      expect((entry.filter, entry.canReset), (HomeShelf.recent.filter, false));
+    },
+  );
+
+  test('a pinned shelf keeps a new filter as its own', () async {
+    final c = await _container({});
+    final notifier = c.read(homeLayoutProvider.notifier);
+    final shelf = await notifier.pin(
+      'Mine',
+      const PlaylistFilter(owner: PlaylistOwner.mine),
+    );
+    await notifier.setFilter(
+      'pin.${shelf.id}',
+      const PlaylistFilter(owner: PlaylistOwner.others),
+    );
+    final entry = c.read(homeLayoutProvider).first;
+    expect(entry.filter, const PlaylistFilter(owner: PlaylistOwner.others));
+    expect(entry.canReset, isFalse);
   });
 }

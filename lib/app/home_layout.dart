@@ -18,8 +18,11 @@ class PinnedShelf {
   final String title;
   final LibraryFilter filter;
 
-  PinnedShelf copyWith({String? title}) =>
-      PinnedShelf(id: id, title: title ?? this.title, filter: filter);
+  PinnedShelf copyWith({String? title, LibraryFilter? filter}) => PinnedShelf(
+    id: id,
+    title: title ?? this.title,
+    filter: filter ?? this.filter,
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -42,16 +45,28 @@ class PinnedShelf {
   }
 }
 
-/// One shelf of Home: one of the app, or one a person pinned.
+/// One shelf of Home: one of the app, or one a person pinned. Either way it is a name and a [filter], but for Mixes for you, which has none.
 class HomeEntry {
-  const HomeEntry.builtIn(HomeShelf this.shelf, {required this.visible})
-    : pinned = null;
+  const HomeEntry.builtIn(
+    HomeShelf this.shelf, {
+    required this.visible,
+    this.changed,
+  }) : pinned = null;
   const HomeEntry.pinned(PinnedShelf this.pinned, {required this.visible})
-    : shelf = null;
+    : shelf = null,
+      changed = null;
 
   final HomeShelf? shelf;
   final PinnedShelf? pinned;
   final bool visible;
+
+  /// The filter the person gave a shelf of the app in place of its own.
+  final LibraryFilter? changed;
+
+  LibraryFilter? get filter => pinned?.filter ?? changed ?? shelf!.filter;
+
+  /// Whether the filter can go back to the one of the app.
+  bool get canReset => changed != null;
 
   /// How the order stores it: the name of a shelf of the app, as before pinned shelves existed, or `pin.` and the ID.
   String get key => shelf?.name ?? 'pin.${pinned!.id}';
@@ -59,14 +74,27 @@ class HomeEntry {
   String get label => shelf?.label ?? pinned!.title;
 
   HomeEntry withVisible(bool visible) => shelf != null
-      ? HomeEntry.builtIn(shelf!, visible: visible)
+      ? HomeEntry.builtIn(shelf!, visible: visible, changed: changed)
       : HomeEntry.pinned(pinned!, visible: visible);
+
+  /// The entry showing [filter]; for a shelf of the app, null brings back its own.
+  HomeEntry withFilter(LibraryFilter? filter) => shelf != null
+      ? HomeEntry.builtIn(
+          shelf!,
+          visible: visible,
+          changed: filter == shelf!.filter ? null : filter,
+        )
+      : HomeEntry.pinned(
+          pinned!.copyWith(filter: filter ?? pinned!.filter),
+          visible: visible,
+        );
 }
 
-/// The shelves of Home in the order a person chose, shown or hidden: those of the app and those pinned from filters, in one list. The order stays under `experience.homeShelves`, where the shelves of the app always were, so an order set before pinned shelves existed is kept; the pinned shelves themselves are stored under `home.pinnedShelves`.
+/// The shelves of Home in the order a person chose, shown or hidden: those of the app and those pinned from filters, in one list. The order stays under `experience.homeShelves`, where the shelves of the app always were, so an order set before pinned shelves existed is kept; the pinned shelves are stored under `home.pinnedShelves`, and the filters given to shelves of the app under `home.shelfFilters`.
 class HomeLayoutNotifier extends Notifier<List<HomeEntry>> {
   static const orderKey = 'experience.homeShelves';
   static const pinnedKey = 'home.pinnedShelves';
+  static const changedKey = 'home.shelfFilters';
 
   @override
   List<HomeEntry> build() {
@@ -80,6 +108,18 @@ class HomeLayoutNotifier extends Notifier<List<HomeEntry>> {
     } on FormatException {
       // Unreadable pinned shelves are left out.
     }
+    final changed = <String, LibraryFilter>{};
+    try {
+      final stored = jsonDecode(
+        prefs.getString(changedKey) ?? '{}',
+      ) as Map<String, dynamic>;
+      for (final MapEntry(:key, :value) in stored.entries) {
+        final filter = LibraryFilter.fromJson(value as Map<String, dynamic>);
+        if (filter != null) changed[key] = filter;
+      }
+    } on FormatException {
+      // Unreadable changes leave the shelves as the app has them.
+    }
     final byName = HomeShelf.values.asNameMap();
     final result = <HomeEntry>[];
     final seen = <String>{};
@@ -90,7 +130,9 @@ class HomeLayoutNotifier extends Notifier<List<HomeEntry>> {
       final visible = stored.substring(cut + 1) == '1';
       if (!seen.add(key)) continue;
       if (byName[key] case final shelf?) {
-        result.add(HomeEntry.builtIn(shelf, visible: visible));
+        result.add(
+          HomeEntry.builtIn(shelf, visible: visible, changed: changed[key]),
+        );
       } else if (key.startsWith('pin.')) {
         if (pinned[key.substring(4)] case final p?) {
           result.add(HomeEntry.pinned(p, visible: visible));
@@ -101,7 +143,11 @@ class HomeLayoutNotifier extends Notifier<List<HomeEntry>> {
     for (final shelf in HomeShelf.values) {
       if (seen.add(shelf.name)) {
         result.add(
-          HomeEntry.builtIn(shelf, visible: shelf != HomeShelf.starred),
+          HomeEntry.builtIn(
+            shelf,
+            visible: shelf != HomeShelf.starred,
+            changed: changed[shelf.name],
+          ),
         );
       }
     }
@@ -126,6 +172,29 @@ class HomeLayoutNotifier extends Notifier<List<HomeEntry>> {
           if (e.pinned case final p?) p.toJson(),
       ]),
     );
+    await prefs.setString(
+      changedKey,
+      jsonEncode({
+        for (final e in entries)
+          if (e.changed case final f?) e.key: f.toJson(),
+      }),
+    );
+  }
+
+  /// Shows [filter] on the shelf [key]: a pinned shelf keeps it as its own; a shelf of the app keeps its place and name, and shows the filter until [resetFilter].
+  Future<void> setFilter(String key, LibraryFilter filter) =>
+      _save([for (final e in state) e.key == key ? e.withFilter(filter) : e]);
+
+  /// Brings back the filter of the app on its shelf [key].
+  Future<void> resetFilter(String key) =>
+      _save([for (final e in state) e.key == key ? e.withFilter(null) : e]);
+
+  /// The shelf [key], if it is still on Home.
+  HomeEntry? entry(String key) {
+    for (final e in state) {
+      if (e.key == key) return e;
+    }
+    return null;
   }
 
   Future<void> move(int from, int to) {
@@ -176,3 +245,14 @@ final homeLayoutProvider =
     NotifierProvider<HomeLayoutNotifier, List<HomeEntry>>(
       HomeLayoutNotifier.new,
     );
+
+/// The filter the shelf [key] shows, null when it has none or is gone, for the sheet that changes it.
+final homeShelfFilterProvider = Provider.family<LibraryFilter?, String>((
+  ref,
+  key,
+) {
+  for (final e in ref.watch(homeLayoutProvider)) {
+    if (e.key == key) return e.filter;
+  }
+  return null;
+});

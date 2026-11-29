@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/experience.dart';
 import '../../app/home_layout.dart';
+import '../../app/providers.dart';
 import '../../data/library_filter.dart';
 import '../../data/subsonic/models.dart';
 import '../../ui/theme.dart';
@@ -14,7 +15,10 @@ import '../../ui/widgets/shimmer.dart';
 import '../../ui/widgets/tiles.dart';
 import '../cast/output_sheet.dart';
 import '../library/album_lists.dart';
+import '../library/filter_sheet.dart';
 import '../library/filters.dart';
+import 'home_page.dart';
+import 'mixes.dart';
 
 /// Asks for the name of a shelf, starting from [initial]. Null when the person cancels or leaves it empty.
 Future<String?> askShelfName(
@@ -50,19 +54,24 @@ Future<String?> askShelfName(
   return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
-/// A shelf of Home pinned from a filter. Its title opens the full list.
-class PinnedShelfView extends ConsumerWidget {
-  const PinnedShelfView(this.shelf, {super.key});
+/// A shelf of Home: one of the app or one a person pinned, either way a name and a filter, apart from Mixes for you. Its title opens the full list, and its filter button changes what it shows.
+class ShelfView extends ConsumerWidget {
+  const ShelfView(this.entry, {super.key});
 
-  final PinnedShelf shelf;
+  final HomeEntry entry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final width = ref.watch(coverSizeProvider).shelfWidth;
+    final filter = entry.filter;
     final (
       AsyncValue<List<Object>> items,
       Widget Function(List<Object>) row,
-    ) = switch (shelf.filter) {
+    ) = switch (filter) {
+      null => (
+        ref.watch(mixesForYouProvider),
+        (l) => MixShelf(l.cast<MixSeed>()),
+      ),
       AlbumFilter f => (
         ref.watch(filteredAlbumsProvider((f, shelfLimit))),
         (l) => AlbumShelf(l.cast<Album>()),
@@ -81,30 +90,40 @@ class PinnedShelfView extends ConsumerWidget {
       ),
     };
     final list = items.value ?? const [];
-    // An empty shelf takes no room, as the shelves of the app do, nor does one that failed with nothing to show.
+    // An empty shelf takes no room, nor does one that failed with nothing to show.
     if ((items.hasValue || items.hasError) && list.isEmpty) {
       return const SizedBox.shrink();
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: () => context.push('/home/pin/${shelf.id}'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 8, 10),
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    shelf.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 12, 4, 2),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => context.push('/home/${entry.key}'),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            entry.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: context.faint),
+                      ],
+                    ),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: context.faint),
-              ],
-            ),
+              ),
+              if (filter != null) ShelfFilterButton(entry, small: true),
+            ],
           ),
         ),
         if (list.isEmpty)
@@ -119,23 +138,58 @@ class PinnedShelfView extends ConsumerWidget {
   }
 }
 
-/// Every item of a pinned shelf, with renaming and unpinning.
-class PinnedShelfPage extends ConsumerWidget {
-  const PinnedShelfPage(this.id, {super.key});
+/// Opens the filter of a shelf; a dot marks a shelf of the app whose filter the person changed.
+class ShelfFilterButton extends ConsumerWidget {
+  const ShelfFilterButton(this.entry, {super.key, this.small = false});
 
-  final String id;
+  final HomeEntry entry;
+
+  /// The quieter button of Home, where every shelf has one.
+  final bool small;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    tooltip: 'Filter',
+    iconSize: small ? 20 : null,
+    color: small ? context.faint : null,
+    icon: Badge(
+      isLabelVisible: entry.canReset,
+      smallSize: 8,
+      child: const Icon(Icons.filter_list),
+    ),
+    onPressed: () => showShelfFilter(context, ref, entry),
+  );
+}
+
+/// Every item of the shelf [shelfKey], with its filter, and renaming and removing for a pinned shelf.
+class ShelfPage extends ConsumerWidget {
+  const ShelfPage(this.shelfKey, {super.key});
+
+  final String shelfKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(homeLayoutProvider);
-    final shelf = ref.read(homeLayoutProvider.notifier).pinned(id);
-    if (shelf == null) {
+    final entry = ref.read(homeLayoutProvider.notifier).entry(shelfKey);
+    final filter = entry?.filter;
+    if (entry == null || filter == null) {
       return Scaffold(
         appBar: AppBar(),
         body: const MessageView('This shelf is no longer on Home'),
       );
     }
-    final Widget body = switch (shelf.filter) {
+    final offline = ref.watch(isOfflineProvider);
+    final Widget body = switch (filter) {
+      // A server list without refinements loads page by page, past the 500 albums of one request.
+      AlbumFilter(refines: false, serverList: final list?) when !offline =>
+        PagedAlbumGrid(
+          albumQuery(
+            list.type,
+            genre: list.genre,
+            fromYear: list.fromYear,
+            toYear: list.toYear,
+          ),
+        ),
       AlbumFilter f => AsyncList(
         ref.watch(filteredAlbumsProvider((f, pageLimit))),
         (albums) => AlbumGrid(albums),
@@ -164,34 +218,41 @@ class PinnedShelfPage extends ConsumerWidget {
           itemBuilder: (_, i) => PlaylistTile(playlists[i]),
         ),
         empty: 'No matching playlists',
+        onRetry: () => ref.invalidate(playlistsProvider),
       ),
     };
+    final pinned = entry.pinned;
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: Text(shelf.title),
+          title: Text(entry.label),
           actions: [
-            PopupMenuButton<String>(
-              onSelected: (action) async {
-                final notifier = ref.read(homeLayoutProvider.notifier);
-                if (action == 'rename') {
-                  final name = await askShelfName(
-                    context,
-                    initial: shelf.title,
-                    action: 'Rename',
-                  );
-                  if (name != null) await notifier.rename(id, name);
-                } else {
-                  await notifier.unpin(id);
-                  if (context.mounted) context.pop();
-                }
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'rename', child: Text('Rename')),
-                PopupMenuItem(value: 'unpin', child: Text('Remove from Home')),
-              ],
-            ),
+            ShelfFilterButton(entry),
+            if (pinned != null)
+              PopupMenuButton<String>(
+                onSelected: (action) async {
+                  final notifier = ref.read(homeLayoutProvider.notifier);
+                  if (action == 'rename') {
+                    final name = await askShelfName(
+                      context,
+                      initial: pinned.title,
+                      action: 'Rename',
+                    );
+                    if (name != null) await notifier.rename(pinned.id, name);
+                  } else {
+                    await notifier.unpin(pinned.id);
+                    if (context.mounted) context.pop();
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'rename', child: Text('Rename')),
+                  PopupMenuItem(
+                    value: 'unpin',
+                    child: Text('Remove from Home'),
+                  ),
+                ],
+              ),
             const PageOutputButton(),
           ],
         ),

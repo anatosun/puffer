@@ -6,7 +6,7 @@ import '../../app/providers.dart';
 import '../../ui/theme.dart';
 import 'setting_controls.dart';
 import '../../app/home_layout.dart';
-import '../home/pinned_shelf.dart';
+import '../home/shelves.dart';
 import 'settings_section.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../cast/output_sheet.dart';
@@ -264,6 +264,8 @@ class _HomeShelfList extends ConsumerWidget {
                 ? const Text('Pinned')
                 : entry.shelf == HomeShelf.mixes && !canMix
                 ? const Text('Needs sonic similarity on the server')
+                : entry.canReset
+                ? const Text('Filter changed')
                 : null,
             value: entry.visible,
             onChanged: (v) => notifier.setVisible(entry.key, v ?? false),

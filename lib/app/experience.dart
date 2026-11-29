@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/library_filter.dart';
 import 'providers.dart';
 import 'provisioning.dart';
 
@@ -189,23 +190,25 @@ final onScreenKeyboardProvider = NotifierProvider<BoolSettingNotifier, bool>(
   () => BoolSettingNotifier('experience.onScreenKeyboard', isKiosk),
 );
 
-/// A shelf of the home screen. [albumList] is the `getAlbumList2` type of album shelves.
+/// A shelf of Home that the app offers. Each but Mixes for you is a [filter], which the person can change ([HomeLayoutNotifier.setFilter]); the shelf keeps its place and its name.
 enum HomeShelf {
-  recent('Recently played', 'recent'),
+  recent('Recently played', AlbumFilter(source: AlbumSource.recent)),
 
-  /// Mixes of songs that sound like the person's, only where the server has sonic similarity.
+  /// Mixes of songs that sound like the person's, only where the server has sonic similarity. Not a filter.
   mixes('Mixes for you', null),
-  newest('Recently added', 'newest'),
-  playlists('Recent playlists', null),
-  frequent('Most played', 'frequent'),
-  random('Discover', 'random'),
-  starred('Favourites', 'starred'),
-  downloaded('Downloaded', null);
+  newest('Recently added', AlbumFilter(source: AlbumSource.newest)),
+  playlists('Recent playlists', PlaylistFilter()),
+  frequent('Most played', AlbumFilter(source: AlbumSource.frequent)),
+  random('Discover', AlbumFilter(source: AlbumSource.random)),
+  starred('Favourites', AlbumFilter(source: AlbumSource.favourites)),
+  downloaded('Downloaded', AlbumFilter(source: AlbumSource.downloaded));
 
-  const HomeShelf(this.label, this.albumList);
+  const HomeShelf(this.label, this.filter);
 
   final String label;
-  final String? albumList;
+
+  /// What the shelf shows unless the person changed it.
+  final LibraryFilter? filter;
 }
 
 /// A section of the Library tab.

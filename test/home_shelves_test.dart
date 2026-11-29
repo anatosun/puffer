@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:puffer/app/providers.dart';
 import 'package:puffer/data/subsonic/models.dart';
 import 'package:puffer/features/home/home_page.dart';
+import 'package:puffer/data/library_filter.dart';
 import 'package:puffer/features/library/downloaded.dart';
+import 'package:puffer/features/library/filters.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -15,8 +17,8 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         isOfflineProvider.overrideWithValue(offline),
-        albumListProvider.overrideWith(
-          (ref, type) => Stream.value(const [
+        serverAlbumsProvider.overrideWith(
+          (ref, list) => Stream.value(const [
             Album({'id': 'a1', 'name': 'One'}),
             Album({'id': 'a2', 'name': 'Two'}),
             Album({'id': 'a3', 'name': 'Three'}),
@@ -59,11 +61,20 @@ void main() {
     return [for (final item in sub.read().value!) id(item)];
   }
 
-  Future<List<String>> albums(ProviderContainer c) =>
-      listed(c, shelfAlbumsProvider('newest'), (Album a) => a.id);
+  Future<List<String>> albums(ProviderContainer c) => listed(
+    c,
+    filteredAlbumsProvider((
+      const AlbumFilter(source: AlbumSource.newest),
+      shelfLimit,
+    )),
+    (Album a) => a.id,
+  );
 
-  Future<List<String>> playlists(ProviderContainer c) =>
-      listed(c, shelfPlaylistsProvider, (Playlist p) => p.id);
+  Future<List<String>> playlists(ProviderContainer c) => listed(
+    c,
+    filteredPlaylistsProvider((const PlaylistFilter(), shelfLimit)),
+    (Playlist p) => p.id,
+  );
 
   test('online, the shelves show what the server lists', () async {
     final c = await container(offline: false);

@@ -10,42 +10,28 @@ import '../../data/subsonic/models.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/artwork.dart';
 import '../../ui/widgets/backdrop.dart';
-import '../../ui/widgets/item_actions.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/tiles.dart';
-import '../../app/experience.dart';
 import '../../app/home_layout.dart';
 import '../cast/output_sheet.dart';
-import '../library/album_lists.dart';
-import '../library/downloaded.dart';
-import 'mixes.dart';
-import 'pinned_shelf.dart';
+import '../../data/library_filter.dart';
+import '../library/filters.dart';
+import 'shelves.dart';
 
-/// The albums of a Home shelf. They stay in memory for the session and show from the cache at start-up while the server answers; pull to refresh reloads them.
-final albumListProvider = StreamProvider.family<List<Album>, String>((
-  ref,
-  type,
-) {
-  final repository = ref.watch(repositoryProvider);
-  ref.watch(isOfflineProvider);
-  if (repository == null) return Stream.value(const []);
-  // The Favourites also hold the albums of starred songs, which the starred album list leaves out; starring anything refreshes them.
-  if (type == HomeShelf.starred.albumList) {
-    ref.listen(starredProvider, (previous, _) {
-      if (previous?.hasValue ?? false) ref.invalidateSelf();
-    });
-    return cachedThenFresh(
-      repository.cachedFavourites(),
-      repository.favourites,
-    );
-  }
-  return cachedThenFresh(
-    repository.cachedAlbumList(type, size: 20),
-    () => repository.albumList(type, size: 20),
-  );
-});
+/// The first albums of the server list [type], as a shelf shows them: from the cache at once, then from the server ([serverAlbumsProvider]). The type `starred` gives the Favourites.
+final albumListProvider = Provider.family<AsyncValue<List<Album>>, String>(
+  (ref, type) => ref.watch(
+    serverAlbumsProvider((
+      type: type,
+      size: type == 'starred' ? 0 : shelfLimit,
+      genre: null,
+      fromYear: null,
+      toYear: null,
+    )),
+  ),
+);
 
-/// Every playlist on the server, cached like [albumListProvider].
+/// Every playlist on the server, cached like the album lists.
 final playlistsProvider = StreamProvider<List<Playlist>>((ref) {
   final repository = ref.watch(repositoryProvider);
   ref.watch(isOfflineProvider);
@@ -58,35 +44,6 @@ final recentPlaylistsProvider = Provider<AsyncValue<List<Playlist>>>((ref) {
   final played = ref.watch(playlistHistoryProvider);
   return ref.watch(playlistsProvider).whenData((p) => byRecency(p, played));
 });
-
-/// The albums of the Home shelf [type]. Offline, those of them with downloaded songs, which can play, in the same order.
-final shelfAlbumsProvider = Provider.autoDispose
-    .family<AsyncValue<List<Album>>, String>((ref, type) {
-      final albums = ref.watch(albumListProvider(type));
-      if (!ref.watch(isOfflineProvider)) return albums;
-      final downloaded = ref.watch(downloadedTracksProvider).value;
-      if (downloaded == null || (albums.isLoading && !albums.hasValue)) {
-        return const AsyncLoading();
-      }
-      final ids = {for (final t in downloaded) ?t.albumId};
-      return AsyncData([
-        for (final a in albums.value ?? const <Album>[])
-          if (ids.contains(a.id)) a,
-      ]);
-    });
-
-/// The playlists of the Home shelf, most recent first. Offline, the downloaded ones.
-final shelfPlaylistsProvider = Provider.autoDispose<AsyncValue<List<Playlist>>>(
-  (ref) {
-    if (!ref.watch(isOfflineProvider)) {
-      return ref.watch(recentPlaylistsProvider);
-    }
-    final played = ref.watch(playlistHistoryProvider);
-    return ref
-        .watch(downloadedPlaylistsProvider)
-        .whenData((p) => byRecency(p, played));
-  },
-);
 
 String _greeting(DateTime now) => switch (now.hour) {
   >= 5 && < 12 => 'Good morning',
@@ -202,7 +159,15 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(startupSyncProvider);
     final last = ref.watch(continueListeningProvider)
-        ? ref.watch(shelfAlbumsProvider('recent')).value?.firstOrNull
+        ? ref
+              .watch(
+                filteredAlbumsProvider((
+                  const AlbumFilter(source: AlbumSource.recent),
+                  shelfLimit,
+                )),
+              )
+              .value
+              ?.firstOrNull
         : null;
     return Backdrop(
       child: Scaffold(
@@ -216,7 +181,7 @@ class HomePage extends ConsumerWidget {
         ),
         body: RefreshIndicator(
           onRefresh: () async {
-            ref.invalidate(albumListProvider);
+            ref.invalidate(serverAlbumsProvider);
             ref.invalidate(playlistsProvider);
           },
           child: ListView(
@@ -224,129 +189,10 @@ class HomePage extends ConsumerWidget {
             children: [
               if (last != null) _ContinueListening(last),
               for (final entry in ref.watch(homeLayoutProvider))
-                if (entry.visible)
-                  if (entry.pinned case final pinned?)
-                    PinnedShelfView(pinned, key: ValueKey(pinned.id))
-                  else
-                    switch (entry.shelf!) {
-                      HomeShelf.downloaded => _Shelf(
-                        shelf: entry.shelf!,
-                        items: ref.watch(downloadedAlbumsProvider),
-                        builder: (albums, loading) =>
-                            AlbumShelf(albums, loading: loading),
-                      ),
-                      HomeShelf.mixes => _Shelf(
-                        shelf: entry.shelf!,
-                        items: ref.watch(mixesForYouProvider),
-                        builder: (mixes, loading) =>
-                            MixShelf(mixes, loading: loading),
-                      ),
-                      HomeShelf.playlists => _Shelf(
-                        shelf: entry.shelf!,
-                        items: ref.watch(shelfPlaylistsProvider),
-                        builder: (playlists, loading) => PlaylistShelf(
-                          playlists.take(20).toList(),
-                          loading: loading,
-                        ),
-                      ),
-                      final shelf => _Shelf(
-                        shelf: shelf,
-                        items: ref.watch(shelfAlbumsProvider(shelf.albumList!)),
-                        builder: (albums, loading) =>
-                            AlbumShelf(albums, loading: loading),
-                      ),
-                    },
+                if (entry.visible) ShelfView(entry, key: ValueKey(entry.key)),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A shelf of Home. Its title opens the full list.
-class _Shelf<T> extends StatelessWidget {
-  const _Shelf({
-    required this.shelf,
-    required this.items,
-    required this.builder,
-  });
-
-  final HomeShelf shelf;
-  final AsyncValue<List<T>> items;
-  final Widget Function(List<T> items, bool loading) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final list = items.value ?? <T>[];
-    if (items.hasValue && list.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        InkWell(
-          onTap: () => context.push('/home/${shelf.name}'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 8, 10),
-            child: Row(
-              children: [
-                Text(
-                  shelf.label,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Icon(Icons.chevron_right, color: context.faint),
-              ],
-            ),
-          ),
-        ),
-        builder(list, items.isLoading && list.isEmpty),
-      ],
-    );
-  }
-}
-
-/// Every item of a Home shelf.
-class ShelfPage extends ConsumerWidget {
-  const ShelfPage(this.shelf, {super.key});
-
-  final HomeShelf shelf;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Backdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(shelf.label),
-          actions: const [PageOutputButton()],
-        ),
-        body: switch (shelf) {
-          HomeShelf.downloaded => AsyncList(
-            ref.watch(downloadedAlbumsProvider),
-            (albums) => AlbumGrid(albums),
-            empty: 'No downloaded albums',
-          ),
-          HomeShelf.playlists => AsyncList(
-            ref.watch(shelfPlaylistsProvider),
-            (playlists) => ListView.builder(
-              itemCount: playlists.length,
-              itemBuilder: (_, i) => PlaylistTile(playlists[i]),
-            ),
-            onRetry: () => ref.invalidate(playlistsProvider),
-          ),
-          // Offline, the albums of the shelf that can play; the server has the others.
-          _ when ref.watch(isOfflineProvider) => AsyncList(
-            ref.watch(shelfAlbumsProvider(shelf.albumList!)),
-            (albums) => AlbumGrid(albums),
-            empty: 'No downloaded albums',
-          ),
-          // The Favourites come whole from one request, with the albums of starred songs, rather than page by page.
-          HomeShelf.starred => AsyncList(
-            ref.watch(shelfAlbumsProvider(shelf.albumList!)),
-            (albums) => AlbumGrid(albums),
-            empty: 'No favourites yet',
-          ),
-          _ => PagedAlbumGrid(albumQuery(shelf.albumList!)),
-        },
       ),
     );
   }

@@ -1,9 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:puffer/app/providers.dart';
 import 'package:puffer/data/library_filter.dart';
 import 'package:puffer/data/repositories/library_repository.dart';
 import 'package:puffer/data/subsonic/models.dart';
 import 'package:puffer/features/library/filters.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Repo extends Mock implements LibraryRepository {}
 
@@ -141,53 +144,89 @@ void main() {
     late _Repo repo;
     setUp(() => repo = _Repo());
 
-    test('an album list without refinements asks for what it shows', () async {
-      when(
-        () => repo.albumList(
-          'newest',
-          size: 20,
-          genre: null,
-          fromYear: null,
-          toYear: null,
-        ),
-      ).thenAnswer((_) async => [_album('a'), _album('b')]);
-      final albums = await loadFilteredAlbums(
-        repo,
-        const AlbumFilter(source: AlbumSource.newest),
-        limit: 20,
-        downloaded: () async => fail('not needed'),
+    /// The albums [filter] shows at [limit], from a server whose lists give [albums]; [asked] receives each list it reads.
+    Future<List<String>> shown(
+      AlbumFilter filter,
+      int limit,
+      List<Album> albums,
+      List<ServerAlbums> asked, {
+      bool offline = false,
+      List<Track> downloaded = const [],
+    }) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          isOfflineProvider.overrideWithValue(offline),
+          serverAlbumsProvider.overrideWith((ref, list) {
+            asked.add(list);
+            return Stream.value(albums);
+          }),
+          downloadedTracksProvider.overrideWith((ref) async => downloaded),
+        ],
       );
-      expect([for (final a in albums) a.id], ['a', 'b']);
+      addTearDown(c.dispose);
+      final sub = c.listen(filteredAlbumsProvider((filter, limit)), (_, _) {});
+      addTearDown(sub.close);
+      for (var i = 0; i < 100 && !sub.read().hasValue; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      return [for (final a in sub.read().value!) a.id];
+    }
+
+    test('an album list without refinements asks for what it shows', () async {
+      final asked = <ServerAlbums>[];
+      final ids = await shown(
+        const AlbumFilter(source: AlbumSource.newest),
+        20,
+        [_album('a'), _album('b')],
+        asked,
+      );
+      expect(ids, ['a', 'b']);
+      expect((asked.single.type, asked.single.size), ('newest', 20));
     });
 
     test('a refined album list loads 500 and keeps the matches', () async {
-      when(
-        () => repo.albumList(
-          'byGenre',
-          size: 500,
-          genre: 'Jazz',
-          fromYear: null,
-          toYear: null,
-        ),
-      ).thenAnswer(
-        (_) async => [
-          _album('a', type: 'ep'),
-          _album('b', type: 'album'),
-          _album('c', type: 'ep'),
-        ],
-      );
-      final albums = await loadFilteredAlbums(
-        repo,
+      final asked = <ServerAlbums>[];
+      final ids = await shown(
         const AlbumFilter(
           source: AlbumSource.genre,
           genre: 'Jazz',
           kinds: {ReleaseKind.ep},
         ),
-        limit: 1,
-        downloaded: () async => {},
+        1,
+        [
+          _album('a', type: 'ep'),
+          _album('b', type: 'album'),
+          _album('c', type: 'ep'),
+        ],
+        asked,
       );
-      expect([for (final a in albums) a.id], ['a']);
+      expect(ids, ['a']);
+      expect(
+        (asked.single.type, asked.single.size, asked.single.genre),
+        ('byGenre', 500, 'Jazz'),
+      );
     });
+
+    test(
+      'offline, a list keeps its order with the albums that can play',
+      () async {
+        final ids = await shown(
+          const AlbumFilter(source: AlbumSource.frequent),
+          20,
+          [_album('a'), _album('b'), _album('c')],
+          [],
+          offline: true,
+          downloaded: [
+            Track({'id': 't1', 'title': 'T', 'albumId': 'c'}),
+            Track({'id': 't2', 'title': 'T', 'albumId': 'a'}),
+          ],
+        );
+        expect(ids, ['a', 'c']);
+      },
+    );
 
     test('a mix asks the server for the genre and years', () async {
       when(

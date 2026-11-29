@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../app/experience.dart';
 import '../../app/home_layout.dart';
@@ -8,7 +9,7 @@ import '../../data/subsonic/models.dart';
 import '../../ui/messages.dart';
 import '../../ui/sheets.dart';
 import '../home/home_page.dart';
-import '../home/pinned_shelf.dart';
+import '../home/shelves.dart';
 import 'filters.dart';
 import 'library_page.dart';
 
@@ -23,42 +24,109 @@ List<({String label, YearRange years})> get filterDecades => [
   (label: 'Before 1950', years: (from: 1000, to: 1949)),
 ];
 
-/// Opens the filter of the view of [section], where it can also be pinned to Home.
-Future<void> showFilterSheet(BuildContext context, LibrarySection section) =>
+/// What a filter sheet changes: the filter of a view of the library, which can be pinned to Home, or that of a shelf of Home.
+class FilterTarget {
+  const FilterTarget({
+    required this.title,
+    required this.filter,
+    required this.set,
+    required this.canReset,
+    required this.reset,
+    this.pinnable = false,
+  });
+
+  final String title;
+
+  /// The filter as it stands; null when what it belongs to is gone.
+  final ProviderListenable<LibraryFilter?> filter;
+  final Future<void> Function(LibraryFilter) set;
+
+  /// Whether Reset shows for [filter].
+  final bool Function(WidgetRef ref, LibraryFilter filter) canReset;
+  final Future<void> Function() reset;
+  final bool pinnable;
+}
+
+Future<void> showFilterSheet(BuildContext context, FilterTarget target) =>
     showSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _FilterSheet(section),
+      builder: (_) => _FilterSheet(target),
     );
 
-class _FilterSheet extends ConsumerWidget {
-  const _FilterSheet(this.section);
+/// Opens the filter of the view of [section], where it can also be pinned to Home.
+Future<void> showSectionFilter(
+  BuildContext context,
+  WidgetRef ref,
+  LibrarySection section,
+) {
+  final notifier = ref.read(sectionFilterProvider(section).notifier);
+  return showFilterSheet(
+    context,
+    FilterTarget(
+      title: 'Filter ${section.title.toLowerCase()}',
+      filter: sectionFilterProvider(section),
+      set: notifier.set,
+      canReset: (_, f) => !f.isDefault,
+      reset: notifier.reset,
+      pinnable: true,
+    ),
+  );
+}
 
-  final LibrarySection section;
+/// Opens the filter of the shelf of Home [entry]. A shelf of the app keeps its place and name, and Reset brings back its own filter.
+Future<void> showShelfFilter(
+  BuildContext context,
+  WidgetRef ref,
+  HomeEntry entry,
+) {
+  final layout = ref.read(homeLayoutProvider.notifier);
+  final key = entry.key;
+  return showFilterSheet(
+    context,
+    FilterTarget(
+      title: entry.label,
+      filter: homeShelfFilterProvider(key),
+      set: (f) => layout.setFilter(key, f),
+      canReset: (ref, _) => ref.watch(
+        homeLayoutProvider.select(
+          (entries) => entries.any((e) => e.key == key && e.canReset),
+        ),
+      ),
+      reset: () => layout.resetFilter(key),
+    ),
+  );
+}
+
+class _FilterSheet extends ConsumerWidget {
+  const _FilterSheet(this.target);
+
+  final FilterTarget target;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filter = ref.watch(sectionFilterProvider(section));
-    final notifier = ref.read(sectionFilterProvider(section).notifier);
+    final filter = ref.watch(target.filter);
+    if (filter == null) return const SizedBox.shrink();
+    final set = target.set;
     final genres = [
       for (final g in ref.watch(genresProvider).value ?? const <Genre>[])
         if (g.name.isNotEmpty) g.name,
     ];
     final controls = switch (filter) {
-      AlbumFilter f => _albumControls(f, notifier.set, genres),
-      SongFilter f => _songControls(f, notifier.set, genres),
+      AlbumFilter f => _albumControls(f, set, genres),
+      SongFilter f => _songControls(f, set, genres),
       ArtistFilter f => [
         SwitchListTile(
           title: const Text('Favourites only'),
           value: f.favouritesOnly,
-          onChanged: (v) => notifier.set(
+          onChanged: (v) => set(
             ArtistFilter(favouritesOnly: v, downloadedOnly: f.downloadedOnly),
           ),
         ),
         SwitchListTile(
           title: const Text('Downloaded only'),
           value: f.downloadedOnly,
-          onChanged: (v) => notifier.set(
+          onChanged: (v) => set(
             ArtistFilter(favouritesOnly: f.favouritesOnly, downloadedOnly: v),
           ),
         ),
@@ -73,16 +141,15 @@ class _FilterSheet extends ConsumerWidget {
                 ButtonSegment(value: o, label: Text(o.label)),
             ],
             selected: {f.owner},
-            onSelectionChanged: (s) =>
-                notifier.set(f.copyWith(owner: s.single)),
+            onSelectionChanged: (s) => set(f.copyWith(owner: s.single)),
           ),
         ),
         if (f.owner == PlaylistOwner.users)
-          _OwnerChips(f, (users) => notifier.set(f.copyWith(users: users))),
+          _OwnerChips(f, (users) => set(f.copyWith(users: users))),
         SwitchListTile(
           title: const Text('Downloaded only'),
           value: f.downloadedOnly,
-          onChanged: (v) => notifier.set(f.copyWith(downloadedOnly: v)),
+          onChanged: (v) => set(f.copyWith(downloadedOnly: v)),
         ),
       ],
     };
@@ -96,7 +163,7 @@ class _FilterSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                'Filter ${section.title.toLowerCase()}',
+                target.title,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
@@ -105,17 +172,23 @@ class _FilterSheet extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Row(
                 children: [
-                  if (!filter.isDefault)
+                  if (target.canReset(ref, filter))
                     TextButton(
-                      onPressed: notifier.reset,
+                      onPressed: target.reset,
                       child: const Text('Reset'),
                     ),
                   const Spacer(),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.push_pin_outlined),
-                    label: const Text('Pin to Home'),
-                    onPressed: () => _pin(context, ref, filter),
-                  ),
+                  if (target.pinnable)
+                    FilledButton.tonalIcon(
+                      icon: const Icon(Icons.push_pin_outlined),
+                      label: const Text('Pin to Home'),
+                      onPressed: () => _pin(context, ref, filter),
+                    )
+                  else
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Done'),
+                    ),
                 ],
               ),
             ),
@@ -207,12 +280,13 @@ class _FilterSheet extends ConsumerWidget {
         value: f.favouritesOnly,
         onChanged: (v) => set(f.copyWith(favouritesOnly: v)),
       ),
-    SwitchListTile(
-      title: const Text('Downloaded only'),
-      value: f.downloadedOnly,
-      onChanged: (v) => set(f.copyWith(downloadedOnly: v)),
-    ),
-    if (f.refines)
+    if (!f.fromDevice)
+      SwitchListTile(
+        title: const Text('Downloaded only'),
+        value: f.downloadedOnly,
+        onChanged: (v) => set(f.copyWith(downloadedOnly: v)),
+      ),
+    if (f.refines && !f.fromDevice)
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: Text(

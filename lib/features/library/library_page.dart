@@ -516,7 +516,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                   smallSize: 8,
                   child: const Icon(Icons.filter_list),
                 ),
-                onPressed: () => showFilterSheet(context, section),
+                onPressed: () => showSectionFilter(context, ref, section),
               ),
             if (playlists && !_searching) const _PlaylistMenu(),
             const PageOutputButton(),

@@ -4,10 +4,12 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/experience.dart';
+import '../../app/playlist_history.dart';
 import '../../app/providers.dart';
 import '../../data/library_filter.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/subsonic/models.dart';
+import '../../ui/widgets/item_actions.dart';
 import '../home/home_page.dart';
 import 'downloaded.dart';
 import 'library_page.dart';
@@ -67,33 +69,109 @@ final sectionFilterProvider =
       LibrarySection
     >(SectionFilterNotifier.new);
 
-/// How many items a pinned shelf of Home shows, and its full page.
+/// How many items a shelf of Home shows, and the most its full page lists when the filter is loaded whole.
 const shelfLimit = 20;
 const pageLimit = 500;
 
-/// The albums of [filter], at most [limit]. A filter that refines loads the most the server gives, 500, and keeps what passes. [downloaded] gives the IDs of albums with downloaded songs, asked only when the filter needs them.
-Future<List<Album>> loadFilteredAlbums(
-  LibraryRepository repository,
-  AlbumFilter filter, {
-  required int limit,
-  required Future<Set<String>> Function() downloaded,
-}) async {
+/// One `getAlbumList2` list. The type `starred` stands for the Favourites, which also hold the albums of starred songs.
+typedef ServerAlbums = ({
+  String type,
+  int size,
+  String? genre,
+  int? fromYear,
+  int? toYear,
+});
+
+/// The albums of one server list. It shows from the cache at once while the server answers, and stays in memory for the session; pull to refresh on Home reloads it. Starring anything reloads the Favourites.
+final serverAlbumsProvider = StreamProvider.family<List<Album>, ServerAlbums>((
+  ref,
+  list,
+) {
+  final repository = ref.watch(repositoryProvider);
+  ref.watch(isOfflineProvider);
+  if (repository == null) return Stream.value(const []);
+  if (list.type == 'starred') {
+    ref.listen(starredProvider, (previous, _) {
+      if (previous?.hasValue ?? false) ref.invalidateSelf();
+    });
+    return cachedThenFresh(
+      repository.cachedFavourites(),
+      repository.favourites,
+    );
+  }
+  return cachedThenFresh(
+    repository.cachedAlbumList(
+      list.type,
+      size: list.size,
+      genre: list.genre,
+      fromYear: list.fromYear,
+      toYear: list.toYear,
+    ),
+    () => repository.albumList(
+      list.type,
+      size: list.size,
+      genre: list.genre,
+      fromYear: list.fromYear,
+      toYear: list.toYear,
+    ),
+  );
+});
+
+/// The server list [filter] reads to show [limit] albums: all the server gives, 500, when the device drops some; null for albums of this device.
+ServerAlbums? serverAlbumsOf(AlbumFilter filter, int limit) {
+  if (filter.source == AlbumSource.favourites) {
+    return (
+      type: 'starred',
+      size: 0,
+      genre: null,
+      fromYear: null,
+      toYear: null,
+    );
+  }
   final list = filter.serverList;
-  final albums = list == null
-      ? await repository.favourites()
-      : await repository.albumList(
-          list.type,
-          size: filter.refines ? 500 : min(limit, 500),
-          genre: list.genre,
-          fromYear: list.fromYear,
-          toYear: list.toYear,
-        );
-  final ids = filter.downloadedOnly ? await downloaded() : const <String>{};
-  return [
-    for (final a in albums)
-      if (filter.keeps(a, downloaded: ids)) a,
-  ].take(limit).toList();
+  if (list == null) return null;
+  return (
+    type: list.type,
+    size: filter.refines ? 500 : min(limit, 500),
+    genre: list.genre,
+    fromYear: list.fromYear,
+    toYear: list.toYear,
+  );
 }
+
+/// The albums of [filter], at most [limit], from the cache first. Offline, the albums of the list the cache holds that can play, in its order; without one, the downloaded albums that fit the filter.
+final filteredAlbumsProvider = Provider.autoDispose
+    .family<AsyncValue<List<Album>>, (AlbumFilter, int)>((ref, args) {
+      final (filter, limit) = args;
+      List<Album> kept(Iterable<Album> albums, Set<String> downloaded) => [
+        for (final a in albums)
+          if (filter.keeps(a, downloaded: downloaded)) a,
+      ].take(limit).toList();
+      final offline = ref.watch(isOfflineProvider);
+      final list = serverAlbumsOf(filter, limit);
+      if (list == null) {
+        return ref
+            .watch(downloadedAlbumsProvider)
+            .whenData((l) => kept(l, {for (final a in l) a.id}));
+      }
+      final listed = ref.watch(serverAlbumsProvider(list));
+      if (!offline && !filter.downloadedOnly) {
+        return listed.whenData((l) => kept(l, const {}));
+      }
+      // The albums with downloaded songs, from the songs themselves; the albums are built only when no list is cached.
+      final tracks = ref.watch(downloadedTracksProvider);
+      if (!tracks.hasValue || (listed.isLoading && !listed.hasValue)) {
+        return const AsyncLoading();
+      }
+      final ids = {for (final t in tracks.value!) ?t.albumId};
+      if (!offline) return listed.whenData((l) => kept(l, ids));
+      if (listed.value case final cached?) {
+        return AsyncData(kept(cached.where((a) => ids.contains(a.id)), ids));
+      }
+      return ref
+          .watch(downloadedAlbumsProvider)
+          .whenData((l) => l.where(filter.keepsOffline).take(limit).toList());
+    });
 
 /// The songs of [filter], at most [limit]. Offline, a mix draws from the downloaded songs of its genre and years.
 Future<List<Track>> loadFilteredSongs(
@@ -124,25 +202,6 @@ Future<List<Track>> loadFilteredSongs(
   return songs.where(filter.keeps).take(limit).toList();
 }
 
-final filteredAlbumsProvider = FutureProvider.autoDispose
-    .family<List<Album>, (AlbumFilter, int)>((ref, args) async {
-      final (filter, limit) = args;
-      final repository = ref.watch(repositoryProvider);
-      if (repository == null) return const [];
-      if (ref.watch(isOfflineProvider)) {
-        final albums = await ref.watch(downloadedAlbumsProvider.future);
-        return albums.where(filter.keepsOffline).take(limit).toList();
-      }
-      return loadFilteredAlbums(
-        repository,
-        filter,
-        limit: limit,
-        downloaded: () async => {
-          for (final a in await ref.read(downloadedAlbumsProvider.future)) a.id,
-        },
-      );
-    });
-
 final filteredSongsProvider = FutureProvider.autoDispose
     .family<List<Track>, (SongFilter, int)>((ref, args) async {
       final (filter, limit) = args;
@@ -157,37 +216,48 @@ final filteredSongsProvider = FutureProvider.autoDispose
       );
     });
 
-final filteredArtistsProvider = FutureProvider.autoDispose
-    .family<List<Artist>, (ArtistFilter, int)>((ref, args) async {
+/// The artists of [filter], from the cache first. Offline, the artists with downloaded songs.
+final filteredArtistsProvider = Provider.autoDispose
+    .family<AsyncValue<List<Artist>>, (ArtistFilter, int)>((ref, args) {
       final (filter, limit) = args;
       final offline = ref.watch(isOfflineProvider);
       final downloaded = filter.downloadedOnly || offline
-          ? await ref.watch(downloadedArtistsProvider.future)
+          ? ref.watch(downloadedArtistsProvider)
           : null;
-      final artists = offline
-          ? downloaded!
-          : await ref.watch(artistsProvider.future);
-      final ids = {for (final a in downloaded ?? const <Artist>[]) a.id};
-      return artists
-          .where((a) => filter.keeps(a, downloaded: ids))
-          .take(limit)
-          .toList();
+      if (downloaded != null && !downloaded.hasValue) {
+        return const AsyncLoading();
+      }
+      final ids = {for (final a in downloaded?.value ?? const <Artist>[]) a.id};
+      final artists = offline ? downloaded! : ref.watch(artistsProvider);
+      return artists.whenData(
+        (l) => l
+            .where((a) => filter.keeps(a, downloaded: ids))
+            .take(limit)
+            .toList(),
+      );
     });
 
-final filteredPlaylistsProvider = FutureProvider.autoDispose
-    .family<List<Playlist>, (PlaylistFilter, int)>((ref, args) async {
+/// The playlists of [filter], most recently played on this device or changed on the server first, from the cache first. Offline, the downloaded ones.
+final filteredPlaylistsProvider = Provider.autoDispose
+    .family<AsyncValue<List<Playlist>>, (PlaylistFilter, int)>((ref, args) {
       final (filter, limit) = args;
       final offline = ref.watch(isOfflineProvider);
       final downloaded = filter.downloadedOnly || offline
-          ? await ref.watch(downloadedPlaylistsProvider.future)
+          ? ref.watch(downloadedPlaylistsProvider)
           : null;
-      final playlists = offline
-          ? downloaded!
-          : await ref.watch(playlistsProvider.future);
-      final ids = {for (final p in downloaded ?? const <Playlist>[]) p.id};
+      if (downloaded != null && !downloaded.hasValue) {
+        return const AsyncLoading();
+      }
+      final ids = {
+        for (final p in downloaded?.value ?? const <Playlist>[]) p.id,
+      };
       final username = ref.watch(credentialsProvider)?.username;
-      return playlists
-          .where((p) => filter.keeps(p, username: username, downloaded: ids))
-          .take(limit)
-          .toList();
+      final played = ref.watch(playlistHistoryProvider);
+      final playlists = offline ? downloaded! : ref.watch(playlistsProvider);
+      return playlists.whenData(
+        (l) => byRecency([
+          for (final p in l)
+            if (filter.keeps(p, username: username, downloaded: ids)) p,
+        ], played).take(limit).toList(),
+      );
     });

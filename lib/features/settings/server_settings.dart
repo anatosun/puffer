@@ -8,6 +8,7 @@ import '../../data/subsonic/subsonic_client.dart';
 import '../../ui/widgets/item_actions.dart';
 import '../home/home_page.dart';
 import '../library/album_lists.dart';
+import '../library/filters.dart';
 import '../library/library_page.dart';
 
 /// What the server reports about itself. Invalidating it tests the connection again.
@@ -31,7 +32,7 @@ final isAdminProvider = FutureProvider.autoDispose<bool>((ref) async {
 /// Reloads the lists that show library content, after a scan or a cache refresh.
 void reloadLibraryViews(Ref ref) {
   ref
-    ..invalidate(albumListProvider)
+    ..invalidate(serverAlbumsProvider)
     ..invalidate(playlistsProvider)
     ..invalidate(artistsProvider)
     ..invalidate(genresProvider)

@@ -127,7 +127,7 @@ void main() {
           canMixProvider.overrideWithValue(false),
           albumListProvider.overrideWith((ref, type) {
             asked = true;
-            return const Stream.empty();
+            return const AsyncLoading();
           }),
         ],
       );
