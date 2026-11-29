@@ -396,7 +396,7 @@
   "unknownAlbum": "Onbekend album",
   "unknownArtist": "Onbekende artiest",
   "untitledPlaylist": "Naamloze afspeellijst",
-  "enterFullUrlMusicAssistant": "Voer de volledige URL van Music Assistant in, zoals http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Voer de volledige URL van Music Assistant in, zoals http://192.168.1.20:8095",
   "serverClosedConnection": "De server heeft de verbinding gesloten",
   "musicAssistantRefused": "Music Assistant weigerde",
   "wrongUsernamePassword": "Onjuiste gebruikersnaam of onjuist wachtwoord",

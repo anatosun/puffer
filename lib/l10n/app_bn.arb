@@ -396,7 +396,7 @@
   "unknownAlbum": "অজানা অ্যালবাম",
   "unknownArtist": "অজানা শিল্পী",
   "untitledPlaylist": "নামহীন প্লেলিস্ট",
-  "enterFullUrlMusicAssistant": "Music Assistant-এর পুরো URL দিন, যেমন http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Music Assistant-এর পুরো URL দিন, যেমন http://192.168.1.20:8095",
   "serverClosedConnection": "সার্ভার সংযোগ বন্ধ করেছে",
   "musicAssistantRefused": "Music Assistant অস্বীকার করেছে",
   "wrongUsernamePassword": "ভুল ইউজারনেম বা পাসওয়ার্ড",

@@ -396,7 +396,7 @@
   "unknownAlbum": "ألبوم غير معروف",
   "unknownArtist": "فنان غير معروف",
   "untitledPlaylist": "قائمة تشغيل بلا عنوان",
-  "enterFullUrlMusicAssistant": "أدخل الرابط الكامل لـ Music Assistant، مثل http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "أدخل الرابط الكامل لـ Music Assistant، مثل http://192.168.1.20:8095",
   "serverClosedConnection": "أغلق الخادم الاتصال",
   "musicAssistantRefused": "رفض Music Assistant",
   "wrongUsernamePassword": "اسم المستخدم أو كلمة المرور غير صحيحة",

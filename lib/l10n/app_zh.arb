@@ -396,7 +396,7 @@
   "unknownAlbum": "未知专辑",
   "unknownArtist": "未知艺人",
   "untitledPlaylist": "未命名歌单",
-  "enterFullUrlMusicAssistant": "请输入 Music Assistant 的完整 URL，例如 http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "请输入 Music Assistant 的完整 URL，例如 http://192.168.1.20:8095",
   "serverClosedConnection": "服务器关闭了连接",
   "musicAssistantRefused": "Music Assistant 拒绝了请求",
   "wrongUsernamePassword": "用户名或密码错误",

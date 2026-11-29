@@ -396,7 +396,7 @@
   "unknownAlbum": "Album necunoscut",
   "unknownArtist": "Artist necunoscut",
   "untitledPlaylist": "Playlist fără titlu",
-  "enterFullUrlMusicAssistant": "Introduceți URL-ul complet al Music Assistant, de exemplu http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Introduceți URL-ul complet al Music Assistant, de exemplu http://192.168.1.20:8095",
   "serverClosedConnection": "Serverul a închis conexiunea",
   "musicAssistantRefused": "Music Assistant a refuzat",
   "wrongUsernamePassword": "Nume de utilizator sau parolă greșite",

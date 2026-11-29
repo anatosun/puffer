@@ -396,7 +396,7 @@
   "unknownAlbum": "Άγνωστο άλμπουμ",
   "unknownArtist": "Άγνωστος καλλιτέχνης",
   "untitledPlaylist": "Λίστα χωρίς τίτλο",
-  "enterFullUrlMusicAssistant": "Εισαγάγετε το πλήρες URL του Music Assistant, π.χ. http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Εισαγάγετε το πλήρες URL του Music Assistant, π.χ. http://192.168.1.20:8095",
   "serverClosedConnection": "Ο διακομιστής έκλεισε τη σύνδεση",
   "musicAssistantRefused": "Το Music Assistant αρνήθηκε",
   "wrongUsernamePassword": "Λάθος όνομα χρήστη ή κωδικός",

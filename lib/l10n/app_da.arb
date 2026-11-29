@@ -396,7 +396,7 @@
   "unknownAlbum": "Ukendt album",
   "unknownArtist": "Ukendt kunstner",
   "untitledPlaylist": "Unavngiven playliste",
-  "enterFullUrlMusicAssistant": "Indtast Music Assistants fulde URL, for eksempel http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Indtast Music Assistants fulde URL, for eksempel http://192.168.1.20:8095",
   "serverClosedConnection": "Serveren lukkede forbindelsen",
   "musicAssistantRefused": "Music Assistant afviste",
   "wrongUsernamePassword": "Forkert brugernavn eller adgangskode",

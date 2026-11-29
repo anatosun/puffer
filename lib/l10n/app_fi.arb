@@ -396,7 +396,7 @@
   "unknownAlbum": "Tuntematon albumi",
   "unknownArtist": "Tuntematon artisti",
   "untitledPlaylist": "Nimetön soittolista",
-  "enterFullUrlMusicAssistant": "Anna Music Assistantin koko URL, esimerkiksi http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Anna Music Assistantin koko URL, esimerkiksi http://192.168.1.20:8095",
   "serverClosedConnection": "Palvelin sulki yhteyden",
   "musicAssistantRefused": "Music Assistant kieltäytyi",
   "wrongUsernamePassword": "Väärä käyttäjätunnus tai salasana",

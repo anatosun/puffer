@@ -396,7 +396,7 @@
   "unknownAlbum": "Неизвестный альбом",
   "unknownArtist": "Неизвестный исполнитель",
   "untitledPlaylist": "Плейлист без названия",
-  "enterFullUrlMusicAssistant": "Введите полный URL Music Assistant, например http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Введите полный URL Music Assistant, например http://192.168.1.20:8095",
   "serverClosedConnection": "Сервер закрыл соединение",
   "musicAssistantRefused": "Music Assistant отказал",
   "wrongUsernamePassword": "Неверное имя пользователя или пароль",

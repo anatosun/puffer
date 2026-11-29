@@ -396,7 +396,7 @@
   "unknownAlbum": "Álbum desconocido",
   "unknownArtist": "Artista desconocido",
   "untitledPlaylist": "Lista sin título",
-  "enterFullUrlMusicAssistant": "Introduce la URL completa de Music Assistant, por ejemplo http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Introduce la URL completa de Music Assistant, por ejemplo http://192.168.1.20:8095",
   "serverClosedConnection": "El servidor cerró la conexión",
   "musicAssistantRefused": "Music Assistant se negó",
   "wrongUsernamePassword": "Usuario o contraseña incorrectos",

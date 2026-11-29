@@ -126,7 +126,7 @@ class _SignInState extends ConsumerState<MusicAssistantSignIn> {
         autocorrect: false,
         decoration: InputDecoration(
           labelText: l10n.serverUrl,
-          hintText: 'http://homeassistant.local:8095',
+          hintText: 'http://192.168.1.20:8095',
         ),
       ),
       const SizedBox(height: 12),

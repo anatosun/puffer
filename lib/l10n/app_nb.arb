@@ -396,7 +396,7 @@
   "unknownAlbum": "Ukjent album",
   "unknownArtist": "Ukjent artist",
   "untitledPlaylist": "Spilleliste uten navn",
-  "enterFullUrlMusicAssistant": "Skriv inn den fullstendige URL-en til Music Assistant, for eksempel http://homeassistant.local:8095",
+  "enterFullUrlMusicAssistant": "Skriv inn den fullstendige URL-en til Music Assistant, for eksempel http://192.168.1.20:8095",
   "serverClosedConnection": "Serveren lukket tilkoblingen",
   "musicAssistantRefused": "Music Assistant avviste",
   "wrongUsernamePassword": "Feil brukernavn eller passord",
