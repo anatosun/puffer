@@ -1,0 +1,4 @@
+- Filters for albums, songs, artists and playlists, by source, genre, decade, kind of release, owner and downloads
+- Pin any filter to Home as a shelf of its own; every shelf has a filter button
+- Mixes for you, from servers with sonic similarity: add your own, reorder them
+- Make a playlist public or private from its menu
