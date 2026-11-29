@@ -11,6 +11,7 @@ import '../../ui/widgets/shimmer.dart';
 import '../../ui/widgets/tiles.dart';
 import '../cast/output_sheet.dart';
 import '../../ui/widgets/backdrop.dart';
+import '../../l10n/l10n.dart';
 
 final _queryProvider = NotifierProvider<_QueryNotifier, String>(
   _QueryNotifier.new,
@@ -117,8 +118,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: offline
-                  ? 'Search downloaded music'
-                  : 'Artists, albums, songs',
+                  ? l10n.searchDownloadedMusic
+                  : l10n.artistsAlbumsSongs,
               prefixIcon: const Icon(Icons.search),
               border: InputBorder.none,
             ),
@@ -146,22 +147,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             final r = shown.result;
             if (r.artists.isEmpty && r.albums.isEmpty && r.tracks.isEmpty) {
               return MessageView(
-                shown.more ? 'No results in your library' : 'No results',
+                shown.more ? l10n.noResultsYourLibrary : l10n.noResults,
               );
             }
             return _rememberOnTap(
               ListView(
                 children: [
                   if (r.artists.isNotEmpty) ...[
-                    const _Heading('Artists'),
+                    _Heading(l10n.librarySectionArtists),
                     for (final a in r.artists) ArtistTile(a),
                   ],
                   if (r.albums.isNotEmpty) ...[
-                    const _Heading('Albums'),
+                    _Heading(l10n.releaseKindAlbum),
                     AlbumShelf(r.albums),
                   ],
                   if (r.tracks.isNotEmpty) ...[
-                    const _Heading('Songs'),
+                    _Heading(l10n.librarySectionSongs),
                     for (var i = 0; i < r.tracks.length; i++)
                       TrackTile(tracks: r.tracks, index: i),
                   ],
@@ -185,7 +186,7 @@ class _RecentSearches extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recent = ref.watch(recentSearchesProvider);
-    if (recent.isEmpty) return const MessageView('Search your library');
+    if (recent.isEmpty) return MessageView(l10n.searchYourLibrary);
     final history = ref.read(recentSearchesProvider.notifier);
     return ListView(
       children: [
@@ -195,11 +196,11 @@ class _RecentSearches extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Recent searches',
+                  l10n.recentSearches,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              TextButton(onPressed: history.clear, child: const Text('Clear')),
+              TextButton(onPressed: history.clear, child: Text(l10n.clear)),
             ],
           ),
         ),
@@ -208,7 +209,7 @@ class _RecentSearches extends ConsumerWidget {
             leading: const Icon(Icons.history),
             title: Text(query, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: IconButton(
-              tooltip: 'Remove',
+              tooltip: l10n.remove,
               icon: const Icon(Icons.close),
               onPressed: () => history.remove(query),
             ),

@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../data/db/database.dart';
 import '../../data/subsonic/models.dart';
 import '../../downloads/download_manager.dart';
+import '../../l10n/l10n.dart';
 
 /// Albums with at least one downloaded track, built from the cache.
 final downloadedAlbumsProvider = FutureProvider<List<Album>>((ref) async {
@@ -92,10 +93,10 @@ class Transfer {
 String transferStatus(TrackFile file, {bool waitingForWifi = false}) =>
     switch (file.status) {
       FileStatus.downloading => '${(file.progress * 100).round()} %',
-      FileStatus.queued when waitingForWifi => 'Waiting for Wi-Fi',
-      FileStatus.queued => 'Waiting',
-      FileStatus.paused => 'Paused',
-      FileStatus.failed => 'Failed',
+      FileStatus.queued when waitingForWifi => l10n.waitingWiFi,
+      FileStatus.queued => l10n.waiting,
+      FileStatus.paused => l10n.paused,
+      FileStatus.failed => l10n.failed,
       FileStatus.complete || FileStatus.evicted => '',
     };
 

@@ -5,6 +5,7 @@ import '../../ui/widgets/brand_mark.dart';
 import '../../app/providers.dart';
 import '../../data/subsonic/subsonic_client.dart';
 import '../../ui/theme.dart';
+import '../../l10n/l10n.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -50,10 +51,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await ref.read(credentialsProvider.notifier).signIn(credentials);
     } on SubsonicException catch (e) {
       setState(
-        () => _error = e.code == 40 ? 'Wrong username or password.' : e.message,
+        () => _error = e.code == 40 ? l10n.wrongUsernamePassword2 : e.message,
       );
     } on Exception catch (e) {
-      setState(() => _error = 'Cannot reach the server: $e');
+      setState(() => _error = l10n.cannotReachServer(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -74,13 +75,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   const Center(child: BrandMark(size: 140)),
                   const SizedBox(height: 16),
                   Text(
-                    'Connect to your server',
+                    l10n.connectYourServer,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Subsonic, OpenSubsonic, Navidrome, Gonic, …',
+                    l10n.subsonicOpensubsonicNavidromeGonic,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: context.muted),
                   ),
@@ -90,8 +91,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     keyboardType: TextInputType.url,
                     autocorrect: false,
                     autofillHints: const [AutofillHints.url],
-                    decoration: const InputDecoration(
-                      labelText: 'Server address',
+                    decoration: InputDecoration(
+                      labelText: l10n.serverAddress,
                       hintText: 'https://music.example.com',
                     ),
                   ),
@@ -100,26 +101,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     controller: _username,
                     autocorrect: false,
                     autofillHints: const [AutofillHints.username],
-                    decoration: const InputDecoration(labelText: 'Username'),
+                    decoration: InputDecoration(labelText: l10n.username),
                   ),
                   const SizedBox(height: 12),
                   if (_useApiKey)
                     TextField(
                       controller: _apiKey,
                       obscureText: true,
-                      decoration: const InputDecoration(labelText: 'API key'),
+                      decoration: InputDecoration(labelText: l10n.apiKey),
                     )
                   else
                     TextField(
                       controller: _password,
                       obscureText: true,
                       autofillHints: const [AutofillHints.password],
-                      decoration: const InputDecoration(labelText: 'Password'),
+                      decoration: InputDecoration(labelText: l10n.password),
                       onSubmitted: (_) => _submit(),
                     ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Use an API key'),
+                    title: Text(l10n.useApiKey),
                     value: _useApiKey,
                     onChanged: (v) => setState(() => _useApiKey = v),
                   ),
@@ -141,7 +142,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Connect'),
+                        : Text(l10n.connect),
                   ),
                 ],
               ),

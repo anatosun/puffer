@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/subsonic/models.dart';
 import '../../playback/playback_controller.dart';
 import '../../ui/widgets/keep_screen_on.dart';
+import '../../l10n/l10n.dart';
 
 /// The lyrics of a song. Null while they load or when there are none.
 final lyricsProvider = FutureProvider.autoDispose.family<Lyrics?, String>((
@@ -29,10 +30,10 @@ class LyricsPanel extends ConsumerWidget {
     final id = np.track?.id;
     final lyrics = id == null ? null : ref.watch(lyricsProvider(id));
     final Widget body = switch (lyrics) {
-      null => const _Message('No lyrics'),
+      null => _Message(l10n.noLyrics),
       AsyncLoading() => const Center(child: CircularProgressIndicator()),
       AsyncData(value: final l?) => _Lines(np: np, lyrics: l),
-      _ => const _Message('No lyrics for this song'),
+      _ => _Message(l10n.noLyricsSong),
     };
     // The screen stays on while lyrics show and the song plays, so they can be read along.
     return KeepScreenOn(

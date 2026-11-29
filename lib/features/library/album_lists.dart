@@ -10,6 +10,7 @@ import '../../ui/widgets/shimmer.dart';
 import '../../ui/widgets/tiles.dart';
 import '../cast/output_sheet.dart';
 import '../../ui/widgets/backdrop.dart';
+import '../../l10n/l10n.dart';
 
 /// A `getAlbumList2` request: the type, with the genre of `byGenre` or the years of `byYear`.
 typedef AlbumQuery = ({String type, String? genre, int? fromYear, int? toYear});
@@ -143,18 +144,22 @@ class AsyncList<T> extends StatelessWidget {
     this.value,
     this.builder, {
     super.key,
-    this.empty = 'Nothing here yet',
+    this.empty,
     this.onRetry,
   });
 
   final AsyncValue<List<T>> value;
   final Widget Function(List<T>) builder;
-  final String empty;
+
+  /// The message of an empty list; "Nothing here yet" when null.
+  final String? empty;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => value.when(
-    data: (items) => items.isEmpty ? MessageView(empty) : builder(items),
+    data: (items) => items.isEmpty
+        ? MessageView(empty ?? l10n.nothingHereYet)
+        : builder(items),
     loading: () => const ListPlaceholder(),
     error: (e, _) => MessageView('$e', onRetry: onRetry),
   );

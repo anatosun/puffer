@@ -9,6 +9,7 @@ import '../ui/widgets/brand_mark.dart';
 import '../ui/widgets/tiles.dart';
 import 'experience.dart';
 import 'providers.dart';
+import '../l10n/l10n.dart';
 
 /// The navigation of a wide window: the tabs the person chose, the playlists, and the settings. Songs dragged with the mouse onto a playlist are added to it.
 class Sidebar extends ConsumerWidget {
@@ -68,7 +69,7 @@ class Sidebar extends ConsumerWidget {
                     ),
                   _Entry(
                     icon: settings ? Icons.settings : Icons.settings_outlined,
-                    label: 'Settings',
+                    label: l10n.settings,
                     selected: settings,
                     onTap: () => context.go('/settings'),
                   ),
@@ -79,7 +80,7 @@ class Sidebar extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                     child: Text(
-                      'PLAYLISTS',
+                      l10n.playlists2,
                       style: TextStyle(
                         color: context.muted,
                         fontSize: 12,

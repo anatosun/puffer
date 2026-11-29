@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/subsonic/models.dart';
 import 'experience.dart';
 import 'providers.dart';
+import '../l10n/l10n.dart';
 
 /// When each playlist last started playing on this device. The Subsonic API records plays of songs but not of playlists, so the app keeps this itself.
 class PlaylistHistoryNotifier extends Notifier<Map<String, DateTime>> {
@@ -85,14 +86,18 @@ List<Playlist> sortPlaylists(
 
 // Stored by name: new values can go anywhere.
 enum PlaylistSort {
-  recent('Recently played or changed'),
-  changed('Recently changed'),
-  name('Name'),
-  songs('Most songs');
+  recent,
+  changed,
+  name,
+  songs;
 
-  const PlaylistSort(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    PlaylistSort.recent => l10n.playlistSortRecent,
+    PlaylistSort.changed => l10n.playlistSortChanged,
+    PlaylistSort.name => l10n.playlistSortName,
+    PlaylistSort.songs => l10n.playlistSortSongs,
+  };
 }
 
 final playlistSortProvider =

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/playback_providers.dart';
 import '../../app/sendspin_providers.dart';
 import '../../ui/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Shown while Music Assistant plays on this phone as a speaker and the app cannot follow that player, which happens without a Music Assistant sign-in: the app then knows what plays but not the queue. Otherwise the app follows the player or group the phone plays in (followSpeakerProvider), and the mini player shows the music instead.
 class SpeakerBar extends ConsumerWidget {
@@ -40,7 +41,7 @@ class SpeakerBar extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title.isEmpty ? 'Playing on this phone' : title,
+                    title.isEmpty ? l10n.playingPhone : title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -49,7 +50,10 @@ class SpeakerBar extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'From ${status.serverName ?? 'Music Assistant'}${status.groupName == null ? '' : ' · ${status.groupName}'}',
+                    [
+                      l10n.fromServer(status.serverName ?? 'Music Assistant'),
+                      ?status.groupName,
+                    ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

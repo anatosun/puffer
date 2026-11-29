@@ -9,6 +9,7 @@ import '../sendspin/sendspin_service.dart';
 import '../sendspin/session.dart';
 import '../ui/messages.dart';
 import 'providers.dart';
+import '../l10n/l10n.dart';
 
 /// Whether the phone is a Sendspin speaker that Music Assistant can play on.
 final sendspinEnabledProvider = NotifierProvider<BoolSettingNotifier, bool>(
@@ -84,7 +85,7 @@ final sendspinServiceProvider = FutureProvider<SendspinService?>((ref) async {
   try {
     await service.start();
   } on Exception catch (e) {
-    showMessage('The speaker could not start: $e');
+    showMessage(l10n.speakerCouldNotStartE(e));
     return null;
   }
   ref.onDispose(service.stop);

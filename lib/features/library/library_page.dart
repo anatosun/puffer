@@ -22,6 +22,7 @@ import '../../data/library_filter.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../../ui/widgets/keep_screen_on.dart';
+import '../../l10n/l10n.dart';
 
 /// Every artist. The Subsonic API lists them in one response, so the list shows from the cache at once while the server answers.
 final artistsProvider = StreamProvider.autoDispose<List<Artist>>((ref) {
@@ -104,7 +105,7 @@ class LibraryPage extends ConsumerWidget {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             title: Text(
-              downloaded ? 'Downloaded' : 'Library',
+              downloaded ? l10n.songSourceDownloaded : l10n.keyActionLibrary,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             actions: const [PageOutputButton()],
@@ -123,8 +124,8 @@ class LibraryPage extends ConsumerWidget {
                       if (transfers > 0)
                         ListTile(
                           leading: Icon(Icons.downloading, color: primary),
-                          title: const Text(
-                            'Downloading',
+                          title: Text(
+                            l10n.downloading,
                             style: TextStyle(fontSize: 18),
                           ),
                           trailing: Row(
@@ -149,18 +150,22 @@ class LibraryPage extends ConsumerWidget {
                       if (!downloaded && !offline)
                         row(
                           Icons.arrow_circle_down,
-                          'Downloaded',
+                          l10n.songSourceDownloaded,
                           '/library/downloaded',
                         ),
                       if (!downloaded)
-                        row(Icons.settings_outlined, 'Settings', '/settings'),
+                        row(
+                          Icons.settings_outlined,
+                          l10n.settings,
+                          '/settings',
+                        ),
                       if (albums.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
                           child: Text(
                             showDownloaded
-                                ? 'Recently downloaded'
-                                : 'Recently added',
+                                ? l10n.recentlyDownloaded
+                                : l10n.albumSourceNewest,
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ),
@@ -244,7 +249,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
   Widget _artists(List<Artist> artists) {
     final shown = _filter(artists, (a) => [a.name]);
     return shown.isEmpty
-        ? const MessageView('No matching artists')
+        ? MessageView(l10n.noMatchingArtists)
         : ListView.builder(
             itemCount: shown.length,
             itemBuilder: (_, i) => ArtistTile(shown[i]),
@@ -260,7 +265,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
     );
     final shown = _filter(sorted, (p) => [p.name, p.owner]);
     return shown.isEmpty
-        ? const MessageView('No matching playlists')
+        ? MessageView(l10n.noMatchingPlaylists)
         : ListView.builder(
             itemCount: shown.length,
             itemBuilder: (_, i) => PlaylistTile(shown[i]),
@@ -270,7 +275,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
   Widget _songs(List<Track> tracks) {
     final shown = _filter(tracks, (t) => [t.title, t.artist, t.album]);
     return shown.isEmpty
-        ? const MessageView('No matching songs')
+        ? MessageView(l10n.noMatchingSongs)
         : ListView.builder(
             itemCount: shown.length,
             itemBuilder: (_, i) => TrackTile(tracks: shown, index: i),
@@ -280,7 +285,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
   Widget _albums(List<Album> albums) {
     final shown = _filter(albums, (a) => [a.name, a.artist]);
     return shown.isEmpty
-        ? const MessageView('No matching albums')
+        ? MessageView(l10n.noMatchingAlbums)
         : AlbumGrid(shown);
   }
 
@@ -294,7 +299,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
           .watch(downloadedAlbumsProvider)
           .whenData((l) => l.where(f.keepsOffline).toList()),
       _albums,
-      empty: 'No matching albums',
+      empty: l10n.noMatchingAlbums,
     ),
     // A server list without refinements still loads page by page.
     AlbumFilter(refines: false, serverList: final list?) => PagedAlbumGrid(
@@ -308,7 +313,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
     AlbumFilter f => AsyncList(
       ref.watch(filteredAlbumsProvider((f, pageLimit))),
       _albums,
-      empty: 'No matching albums',
+      empty: l10n.noMatchingAlbums,
     ),
     SongFilter f when downloaded => AsyncList(
       ref
@@ -319,12 +324,12 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                 .toList(),
           ),
       _songs,
-      empty: 'No matching songs',
+      empty: l10n.noMatchingSongs,
     ),
     SongFilter f => AsyncList(
       ref.watch(filteredSongsProvider((f, pageLimit))),
       _songs,
-      empty: 'No matching songs',
+      empty: l10n.noMatchingSongs,
     ),
     ArtistFilter f when downloaded => AsyncList(
       ref
@@ -335,12 +340,12 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                 .toList(),
           ),
       _artists,
-      empty: 'No matching artists',
+      empty: l10n.noMatchingArtists,
     ),
     ArtistFilter f => AsyncList(
       ref.watch(filteredArtistsProvider((f, _all))),
       _artists,
-      empty: 'No matching artists',
+      empty: l10n.noMatchingArtists,
     ),
     PlaylistFilter f when downloaded => AsyncList(
       ref
@@ -357,12 +362,12 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                 .toList(),
           ),
       _playlists,
-      empty: 'No matching playlists',
+      empty: l10n.noMatchingPlaylists,
     ),
     PlaylistFilter f => AsyncList(
       ref.watch(filteredPlaylistsProvider((f, _all))),
       _playlists,
-      empty: 'No matching playlists',
+      empty: l10n.noMatchingPlaylists,
     ),
   };
 
@@ -385,15 +390,15 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
               (albums) {
                 final shown = _filter(albums, (a) => [a.name, a.artist]);
                 return shown.isEmpty
-                    ? const MessageView('No matching albums')
+                    ? MessageView(l10n.noMatchingAlbums)
                     : AlbumGrid(shown);
               },
-              empty: 'No downloaded albums',
+              empty: l10n.noDownloadedAlbums,
             ),
             (LibrarySection.albums, false) when _query.isNotEmpty => AsyncList(
               ref.watch(albumSearchProvider(_query)),
               (albums) => AlbumGrid(albums),
-              empty: 'No matching albums',
+              empty: l10n.noMatchingAlbums,
               onRetry: () => ref.invalidate(albumSearchProvider(_query)),
             ),
             (LibrarySection.albums, false) => PagedAlbumGrid(
@@ -402,7 +407,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
             (LibrarySection.artists, true) => AsyncList(
               ref.watch(downloadedArtistsProvider),
               _artists,
-              empty: 'No downloaded artists',
+              empty: l10n.noDownloadedArtists,
             ),
             (LibrarySection.artists, false) => AsyncList(
               ref.watch(artistsProvider),
@@ -412,12 +417,12 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
             (LibrarySection.playlists, true) => AsyncList(
               ref.watch(downloadedPlaylistsProvider),
               _playlists,
-              empty: 'No downloaded playlists',
+              empty: l10n.noDownloadedPlaylists,
             ),
             (LibrarySection.playlists, false) => AsyncList(
               ref.watch(recentPlaylistsProvider),
               _playlists,
-              empty: 'No playlists yet',
+              empty: l10n.noPlaylistsYet,
               onRetry: () => ref.invalidate(playlistsProvider),
             ),
             (LibrarySection.genres, _) => AsyncList(ref.watch(genresProvider), (
@@ -425,13 +430,13 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
             ) {
               final shown = _filter(genres, (g) => [g.name]);
               return shown.isEmpty
-                  ? const MessageView('No matching genres')
+                  ? MessageView(l10n.noMatchingGenres)
                   : ListView.builder(
                       itemCount: shown.length,
                       itemBuilder: (_, i) => ListTile(
                         title: Text(shown[i].name),
                         subtitle: Text(
-                          countOf(shown[i].albumCount, 'album'),
+                          l10n.albumCount(shown[i].albumCount),
                           style: TextStyle(color: context.muted),
                         ),
                         onTap: () => context.push(
@@ -448,11 +453,11 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                   decade -= 10
                 )
                   ListTile(
-                    title: Text('${decade}s'),
+                    title: Text(l10n.decade(decade)),
                     onTap: () => context.push('/years/$decade/${decade + 9}'),
                   ),
                 ListTile(
-                  title: const Text('Before 1950'),
+                  title: Text(l10n.before1950),
                   onTap: () => context.push('/years/1000/1949'),
                 ),
               ],
@@ -465,14 +470,14 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                   (t) => [t.title, t.artist, t.album],
                 );
                 return shown.isEmpty
-                    ? const MessageView('No matching songs')
+                    ? MessageView(l10n.noMatchingSongs)
                     : ListView.builder(
                         itemCount: shown.length,
                         itemBuilder: (_, i) =>
                             TrackTile(tracks: shown, index: i),
                       );
               },
-              empty: 'No downloaded songs',
+              empty: l10n.noDownloadedSongs,
             ),
           };
     final playlists = section == LibrarySection.playlists;
@@ -488,7 +493,9 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                   autofocus: true,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search ${section.title.toLowerCase()}',
+                    hintText: l10n.searchTolowercase(
+                      section.title.toLowerCase(),
+                    ),
                     border: InputBorder.none,
                   ),
                   onChanged: _typed,
@@ -502,7 +509,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
           actions: [
             if (section != LibrarySection.years)
               IconButton(
-                tooltip: _searching ? 'Close search' : 'Search',
+                tooltip: _searching ? l10n.closeSearch : l10n.keyActionSearch,
                 icon: Icon(_searching ? Icons.close : Icons.search),
                 onPressed: _searching
                     ? _closeSearch
@@ -510,7 +517,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
               ),
             if (filter != null && !_searching)
               IconButton(
-                tooltip: 'Filter',
+                tooltip: l10n.filter,
                 icon: Badge(
                   isLabelVisible: !filter.isDefault,
                   smallSize: 8,
@@ -524,7 +531,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
         ),
         floatingActionButton: playlists && !downloaded && !_searching
             ? FloatingActionButton(
-                tooltip: 'New playlist',
+                tooltip: l10n.newPlaylist,
                 onPressed: () => createPlaylist(context, ref),
                 child: const Icon(Icons.add),
               )
@@ -543,7 +550,7 @@ class _PlaylistMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sort = ref.watch(playlistSortProvider);
     return PopupMenuButton<PlaylistSort>(
-      tooltip: 'Sort',
+      tooltip: l10n.sort,
       icon: const Icon(Icons.sort),
       initialValue: sort,
       onSelected: ref.read(playlistSortProvider.notifier).set,

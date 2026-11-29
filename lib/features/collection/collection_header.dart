@@ -10,6 +10,7 @@ import '../../ui/widgets/download_indicator.dart';
 import '../../ui/widgets/tiles.dart';
 import '../../ui/theme.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 /// The page of an album, playlist or artist. In a wide window the artwork sits beside the title and the buttons. Otherwise the artwork sits in a top bar that stretches when pulled down and collapses to the title when scrolled; below it come the title, the play, shuffle and download buttons, and [slivers].
 class CollectionView extends ConsumerWidget {
@@ -116,7 +117,7 @@ class CollectionView extends ConsumerWidget {
         const Spacer(),
         IconButton.filledTonal(
           iconSize: 26,
-          tooltip: 'Shuffle',
+          tooltip: l10n.shuffle,
           onPressed: tracks.isEmpty
               ? null
               : () => playFrom(
@@ -131,7 +132,7 @@ class CollectionView extends ConsumerWidget {
         const SizedBox(width: 12),
         IconButton.filled(
           iconSize: 34,
-          tooltip: 'Play',
+          tooltip: l10n.play,
           style: IconButton.styleFrom(
             backgroundColor: scheme?.primary,
             foregroundColor: scheme?.onPrimary,

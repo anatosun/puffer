@@ -18,6 +18,7 @@ import '../../ui/widgets/download_indicator.dart';
 import 'settings_section.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 /// The downloaded songs of one album: its ID, when the songs name it, and their size.
 typedef AlbumUsage = ({String? id, String name, int bytes});
@@ -31,7 +32,7 @@ List<ArtistUsage> downloadUsage(List<Track> tracks, Map<String, int> sizes) {
   return [
     for (final MapEntry(key: artist, value: songs) in groupBy(
       tracks,
-      (t) => t.artist ?? 'Unknown artist',
+      (t) => t.artist ?? l10n.unknownArtist,
     ).entries)
       (
         artist: artist,
@@ -43,7 +44,7 @@ List<ArtistUsage> downloadUsage(List<Track> tracks, Map<String, int> sizes) {
           ).values)
             (
               id: album.first.albumId,
-              name: album.first.album ?? 'Unknown album',
+              name: album.first.album ?? l10n.unknownAlbum,
               bytes: bytes(album),
             ),
         ]..sort((a, b) => b.bytes.compareTo(a.bytes)),
@@ -93,13 +94,13 @@ class DownloadsSettingsPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Downloads'),
+          title: Text(l10n.downloads),
           actions: [
             if (manager != null && !ref.watch(isOfflineProvider))
               const _RefreshButton(),
             if (manager != null)
               IconButton(
-                tooltip: 'Remove all downloads',
+                tooltip: l10n.removeAllDownloads2,
                 icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                 onPressed: () => _removeAll(context, ref),
               ),
@@ -113,7 +114,7 @@ class DownloadsSettingsPage extends ConsumerWidget {
                 usage == null ? '…' : formatBytes(usage.$1),
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              subtitle: const Text('Downloaded music on this device'),
+              subtitle: Text(l10n.downloadedMusicDevice),
             ),
             if (failed > 0)
               ListTile(
@@ -121,13 +122,13 @@ class DownloadsSettingsPage extends ConsumerWidget {
                   Icons.error_outline,
                   color: Colors.orangeAccent,
                 ),
-                title: Text('$failed downloads failed'),
+                title: Text(l10n.downloadsFailed(failed)),
                 trailing: TextButton(
                   onPressed: manager?.retryFailed,
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ),
-            const SettingsSection('Quality'),
+            SettingsSection(l10n.quality),
             RadioGroup<DownloadQuality>(
               groupValue: settings.quality,
               onChanged: (q) => updater.update(settings.copyWith(quality: q)),
@@ -144,19 +145,19 @@ class DownloadsSettingsPage extends ConsumerWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'The quality applies to new downloads. Transcoding is done by the server.',
+                l10n.qualityAppliesNewDownloadsTranscoding,
                 style: TextStyle(color: context.muted, fontSize: 13),
               ),
             ),
-            const SettingsSection('Downloading'),
+            SettingsSection(l10n.downloading),
             SwitchListTile(
-              title: const Text('Download over cellular'),
+              title: Text(l10n.downloadOverCellular),
               value: settings.overCellular,
               onChanged: (v) =>
                   updater.update(settings.copyWith(overCellular: v)),
             ),
             ListTile(
-              title: const Text('Simultaneous downloads'),
+              title: Text(l10n.simultaneousDownloads),
               trailing: DropdownButton<int>(
                 value: _simultaneous.contains(settings.simultaneous)
                     ? settings.simultaneous
@@ -171,41 +172,37 @@ class DownloadsSettingsPage extends ConsumerWidget {
               ),
             ),
             SwitchListTile(
-              title: const Text('Keep the screen on'),
-              subtitle: const Text('While downloads in progress show'),
+              title: Text(l10n.keepScreen),
+              subtitle: Text(l10n.whileDownloadsProgressShow),
               value: ref.watch(keepScreenOnWhileDownloadingProvider),
               onChanged: (v) => ref
                   .read(keepScreenOnWhileDownloadingProvider.notifier)
                   .set(v),
             ),
             SwitchListTile(
-              title: const Text('Automatic downloads'),
-              subtitle: const Text(
-                'Download songs, albums and artists when you add them to your library',
-              ),
+              title: Text(l10n.automaticDownloads),
+              subtitle: Text(l10n.downloadSongsAlbumsArtistsWhen),
               value: settings.automaticDownloads,
               onChanged: (v) =>
                   updater.update(settings.copyWith(automaticDownloads: v)),
             ),
             SwitchListTile(
-              title: const Text('Optimize storage'),
-              subtitle: const Text(
-                'Remove automatically downloaded songs you have not played recently when downloads exceed the limit',
-              ),
+              title: Text(l10n.optimizeStorage),
+              subtitle: Text(l10n.removeAutomaticallyDownloadedSongsYou),
               value: settings.optimizeStorage,
               onChanged: (v) =>
                   updater.update(settings.copyWith(optimizeStorage: v)),
             ),
             if (settings.optimizeStorage)
               ListTile(
-                title: const Text('Storage limit'),
+                title: Text(l10n.storageLimit),
                 trailing: DropdownButton<int>(
                   value: _limits.contains(settings.storageLimitBytes >> 30)
                       ? settings.storageLimitBytes >> 30
                       : 8,
                   items: [
                     for (final gb in _limits)
-                      DropdownMenuItem(value: gb, child: Text('$gb GB')),
+                      DropdownMenuItem(value: gb, child: Text(l10n.gbGb(gb))),
                   ],
                   onChanged: (gb) => updater.update(
                     settings.copyWith(storageLimitBytes: gb! << 30),
@@ -213,11 +210,11 @@ class DownloadsSettingsPage extends ConsumerWidget {
                 ),
               ),
             if (libraryFolderAvailable) ...[
-              const SettingsSection('Library folder'),
+              SettingsSection(l10n.libraryFolder),
               const _LibraryFolder(),
             ],
             if (usage != null && usage.$2.isNotEmpty) ...[
-              const SettingsSection('Storage by artist'),
+              SettingsSection(l10n.storageArtist),
               for (final artist in usage.$2)
                 ExpansionTile(
                   title: Text(artist.artist),
@@ -243,19 +240,17 @@ Future<void> _removeAll(BuildContext context, WidgetRef ref) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Remove all downloads?'),
-      content: const Text(
-        'Your library stays on the server and can be streamed.',
-      ),
+      title: Text(l10n.removeAllDownloads),
+      content: Text(l10n.yourLibraryStaysServerCan),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           style: destructiveButton,
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Remove all'),
+          child: Text(l10n.removeAll),
         ),
       ],
     ),
@@ -281,15 +276,15 @@ class _RefreshButton extends ConsumerWidget {
       );
     }
     return IconButton(
-      tooltip: 'Refresh downloads',
+      tooltip: l10n.refreshDownloads,
       icon: const Icon(Icons.refresh),
       onPressed: () async {
         final failed = await ref.read(downloadRefreshProvider.notifier).run();
         if (failed == null) return;
         showMessage(
           failed == 0
-              ? 'Downloads are up to date'
-              : '${countOf(failed, 'download')} could not be checked',
+              ? l10n.downloadsAreUpDate
+              : l10n.downloadsCouldNotBeChecked(failed),
         );
       },
     );
@@ -327,7 +322,7 @@ class _AlbumUsageRow extends ConsumerWidget {
             dimension: 48,
             child: pinned && manager != null
                 ? IconButton(
-                    tooltip: 'Remove download',
+                    tooltip: l10n.removeDownload,
                     icon: const Icon(Icons.remove_circle_outline),
                     onPressed: () async {
                       if (await confirmRemoveDownload(context)) {
@@ -355,7 +350,7 @@ class _LibraryFolder extends ConsumerWidget {
     final hint = Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Text(
-        'Songs go in Music/Artist/Album/01 Title with the album cover, an M3U8 file for each downloaded playlist in Playlists, and an iTunes library at the top for other players and DJ software. Changing the folder moves the songs already downloaded.',
+        l10n.songsGoMusicArtistAlbum,
         style: TextStyle(color: context.muted, fontSize: 13),
       ),
     );
@@ -363,19 +358,19 @@ class _LibraryFolder extends ConsumerWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.folder_outlined),
-          title: const Text('Folder'),
-          subtitle: Text(folder ?? 'None: downloads stay inside Puffer'),
+          title: Text(l10n.folder),
+          subtitle: Text(folder ?? l10n.noneDownloadsStayInsidePuffer),
           trailing: folder == null
               ? null
               : TextButton(
                   onPressed: ready ? () => _move(context, ref, null) : null,
-                  child: const Text('Turn off'),
+                  child: Text(l10n.turnOff),
                 ),
           enabled: ready,
           onTap: () async {
             final picked = await getDirectoryPath(
               initialDirectory: folder,
-              confirmButtonText: 'Use this folder',
+              confirmButtonText: l10n.useFolder,
             );
             if (picked != null && context.mounted) {
               await _move(context, ref, picked);
@@ -400,14 +395,14 @@ class _LibraryFolder extends ConsumerWidget {
         context: context,
         barrierDismissible: false,
         useRootNavigator: true,
-        builder: (_) => const PopScope(
+        builder: (_) => PopScope(
           canPop: false,
           child: AlertDialog(
             content: Row(
               children: [
                 CircularProgressIndicator(),
                 SizedBox(width: 24),
-                Expanded(child: Text('Moving downloads…')),
+                Expanded(child: Text(l10n.movingDownloads)),
               ],
             ),
           ),
@@ -417,7 +412,7 @@ class _LibraryFolder extends ConsumerWidget {
     try {
       await move;
     } on FileSystemException {
-      showMessage('Puffer cannot write to that folder');
+      showMessage(l10n.pufferCannotWriteFolder);
     } finally {
       navigator.pop();
     }

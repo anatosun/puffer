@@ -1,15 +1,19 @@
 import 'dart:math';
 
 import '../data/subsonic/models.dart';
+import '../l10n/l10n.dart';
 
 enum ReplayGainMode {
-  off('Off'),
-  track('Track'),
-  album('Album');
+  off,
+  track,
+  album;
 
-  const ReplayGainMode(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    ReplayGainMode.off => l10n.replayGainModeOff,
+    ReplayGainMode.track => l10n.replayGainModeTrack,
+    ReplayGainMode.album => l10n.replayGainModeAlbum,
+  };
 }
 
 /// The player volume, from 0 to 1, that applies the ReplayGain of [track] reported by OpenSubsonic.

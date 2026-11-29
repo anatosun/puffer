@@ -23,6 +23,7 @@ import 'playing_bars.dart';
 import 'pressable.dart';
 import 'shimmer.dart';
 import 'star_button.dart';
+import '../../l10n/l10n.dart';
 
 /// Whether the rows of an album by [albumArtist] show the artist: on every row once one song is by someone else.
 bool albumShowsArtists(String? albumArtist, List<Track> songs) =>
@@ -365,7 +366,7 @@ class TrackStars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$stars stars',
+    label: l10n.starCount(stars),
     excludeSemantics: true,
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -426,7 +427,7 @@ class TrackHeart extends ConsumerWidget {
                 Icons.favorite,
                 size: 16,
                 color: Theme.of(context).colorScheme.primary,
-                semanticLabel: 'In your library',
+                semanticLabel: l10n.yourLibrary,
               )
             : null,
       ),
@@ -509,7 +510,7 @@ class AlbumCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 HoverPlay(
-                  tooltip: 'Play ${album.name}',
+                  tooltip: l10n.playAlbum(album.name),
                   onPlay: () async => playFrom(
                     ref,
                     (await ref.read(repositoryProvider)!.album(album.id)).songs,
@@ -634,7 +635,7 @@ class PlaylistCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               HoverPlay(
-                tooltip: 'Play ${playlist.name}',
+                tooltip: l10n.playPlaylist(playlist.name),
                 onPlay: () async => playFrom(
                   ref,
                   (await ref.read(repositoryProvider)!.playlist(playlist.id))
@@ -657,7 +658,7 @@ class PlaylistCard extends ConsumerWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               Text(
-                countOf(playlist.songCount, 'song'),
+                l10n.songCount(playlist.songCount),
                 maxLines: 1,
                 style: TextStyle(color: context.muted, fontSize: 13),
               ),
@@ -761,8 +762,8 @@ class ArtistTile extends ConsumerWidget {
         // Always a second line, so artist rows are as tall as each other and as song rows.
         subtitle: Text(
           artist.albumCount > 0
-              ? countOf(artist.albumCount, 'album')
-              : 'Artist',
+              ? l10n.albumCount(artist.albumCount)
+              : l10n.belowTabArtist,
           style: TextStyle(color: context.muted),
         ),
         trailing: DownloadIcon(displayForPin(pin), progress: pin.fraction),
@@ -783,7 +784,7 @@ final playlistCoversProvider = FutureProvider.autoDispose
 
 /// The label at the top of the title cover of [playlist]: "Playlist" and its owner.
 String playlistLabel(Playlist playlist) =>
-    ['Playlist', ?playlist.owner].join(' · ');
+    [l10n.playlist2, ?playlist.owner].join(' · ');
 
 /// The cover of a playlist. With [titleCoversProvider] on, its name in large type over the colours of its albums. Otherwise the cover from the server, or without one, a 2×2 mosaic of its first four albums, or the cover of its first album when it has fewer. The mosaic needs the playlist to have been opened or downloaded once.
 class PlaylistArtwork extends ConsumerWidget {
@@ -803,7 +804,7 @@ class PlaylistArtwork extends ConsumerWidget {
         seed: playlist.id,
         artIds: [?playlist.coverArt, ...covers],
         label: playlistLabel(playlist),
-        detail: countOf(playlist.songCount, 'song'),
+        detail: l10n.songCount(playlist.songCount),
         size: size,
         radius: radius,
       );
@@ -867,7 +868,7 @@ class PlaylistTile extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Text(
-          countOf(playlist.songCount, 'song'),
+          l10n.songCount(playlist.songCount),
           style: TextStyle(color: context.muted),
         ),
         trailing: DownloadIcon(displayForPin(pin), progress: pin.fraction),
@@ -888,7 +889,7 @@ Future<void> showPlaylistActions(
   kind: PinKind.playlist,
   id: playlist.id,
   title: playlist.name,
-  subtitle: countOf(playlist.songCount, 'song'),
+  subtitle: l10n.songCount(playlist.songCount),
   coverArt: playlist.coverArt,
   cover: PlaylistArtwork(playlist, size: 48),
   playlist: playlist,
@@ -905,7 +906,7 @@ class MoreSourcesButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'More from other sources',
+    tooltip: l10n.moreOtherSources,
     iconSize: iconSize,
     icon: const Icon(Icons.travel_explore),
     onPressed: onPressed,
@@ -934,7 +935,7 @@ class MessageView extends StatelessWidget {
             style: TextStyle(color: context.muted),
           ),
           if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],
       ),
     ),

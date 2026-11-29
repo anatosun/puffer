@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import 'item_actions.dart';
+import '../../l10n/l10n.dart';
 
 /// A heart button for tracks, albums and artists. Adding to the library also pins the item when automatic downloads are on.
 class StarButton extends ConsumerStatefulWidget {
@@ -61,7 +62,7 @@ class _StarButtonState extends ConsumerState<StarButton> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             )
           : null,
-      tooltip: starred ? 'Remove from library' : 'Add to library',
+      tooltip: starred ? l10n.removeLibrary : l10n.addLibrary,
       onPressed: () => saveStar(ref, _target, !starred, json: widget.json),
       icon: Icon(
         starred ? Icons.favorite : Icons.favorite_border,

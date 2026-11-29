@@ -8,6 +8,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets/backdrop.dart';
 import 'speaker_settings.dart';
 import 'output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 class MusicAssistantPage extends ConsumerWidget {
   const MusicAssistantPage({super.key});
@@ -106,14 +107,14 @@ class _SignInState extends ConsumerState<MusicAssistantSignIn> {
     padding: const EdgeInsets.all(24),
     children: [
       if (widget.rejected != null) ...[
-        const Text(
-          'Music Assistant rejected the access token: it is invalid, expired or revoked. Sign in again or enter a new token.',
+        Text(
+          l10n.musicAssistantRejectedAccessToken,
           style: TextStyle(color: Colors.orangeAccent),
         ),
         const SizedBox(height: 16),
       ],
       Text(
-        'Music Assistant plays your music on speakers in sync over Sendspin, AirPlay, Chromecast and more. Puffer sends it what to play.',
+        l10n.musicAssistantPlaysYourMusic,
         style: TextStyle(
           color: context.colors.onSurface.withValues(alpha: 0.7),
         ),
@@ -123,8 +124,8 @@ class _SignInState extends ConsumerState<MusicAssistantSignIn> {
         controller: _url,
         keyboardType: TextInputType.url,
         autocorrect: false,
-        decoration: const InputDecoration(
-          labelText: 'Server URL',
+        decoration: InputDecoration(
+          labelText: l10n.serverUrl,
           hintText: 'http://homeassistant.local:8095',
         ),
       ),
@@ -133,30 +134,26 @@ class _SignInState extends ConsumerState<MusicAssistantSignIn> {
         TextField(
           controller: _token,
           obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'Long-lived access token',
-          ),
+          decoration: InputDecoration(labelText: l10n.longLivedAccessToken),
         )
       else ...[
         TextField(
           controller: _username,
           autocorrect: false,
-          decoration: const InputDecoration(labelText: 'Username'),
+          decoration: InputDecoration(labelText: l10n.username),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: _password,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'Password'),
+          decoration: InputDecoration(labelText: l10n.password),
           onSubmitted: (_) => _submit(),
         ),
       ],
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Use an access token'),
-        subtitle: const Text(
-          'Create one in Music Assistant under your profile',
-        ),
+        title: Text(l10n.useAccessToken),
+        subtitle: Text(l10n.createOneMusicAssistantUnder),
         value: _useToken,
         onChanged: (v) => setState(() => _useToken = v),
       ),
@@ -173,14 +170,14 @@ class _SignInState extends ConsumerState<MusicAssistantSignIn> {
                 dimension: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text('Connect'),
+            : Text(l10n.connect),
       ),
       if (widget.rejected != null)
         TextButton(
           onPressed: _busy
               ? null
               : () => ref.read(maCredentialsProvider.notifier).signOut(),
-          child: const Text('Disconnect'),
+          child: Text(l10n.disconnect),
         ),
       if (widget.speakerSettings) ...[
         const Divider(height: 48),
@@ -222,18 +219,18 @@ class _Connected extends ConsumerWidget {
           title: Text(credentials.baseUrl.toString()),
           subtitle: Text(switch (status) {
             MaConnectionStatus.connected =>
-              'Connected${version == null ? '' : ' · version $version'}',
-            MaConnectionStatus.connecting => 'Connecting…',
+              version == null ? l10n.connected : l10n.connectedVersion(version),
+            MaConnectionStatus.connecting => l10n.connecting,
             MaConnectionStatus.unauthorized =>
-              'The access token is invalid or expired. Sign in again.',
+              l10n.accessTokenInvalidExpiredSign,
             MaConnectionStatus.disconnected =>
-              'Not reachable. Puffer retries in the background.',
+              l10n.notReachablePufferRetriesBackground,
           }),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 24, 16, 4),
           child: Text(
-            'HOW TRACKS ARE SENT',
+            l10n.howTracksAreSent,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -245,8 +242,8 @@ class _Connected extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             instance == null
-                ? 'As stream URLs of your Subsonic server. Add the same server to Music Assistant as an OpenSubsonic provider for full metadata and gapless playback.'
-                : 'Through the OpenSubsonic provider of Music Assistant.',
+                ? l10n.streamUrlsYourSubsonicServer
+                : l10n.throughOpensubsonicProviderMusicAssistant,
             style: TextStyle(color: context.muted, fontSize: 13),
           ),
         ),
@@ -261,10 +258,7 @@ class _Connected extends ConsumerWidget {
                   title: Text(p.name),
                   subtitle: Text(p.instanceId),
                 ),
-              const RadioListTile<String>(
-                value: 'url',
-                title: Text('Stream URLs'),
-              ),
+              RadioListTile<String>(value: 'url', title: Text(l10n.streamUrls)),
             ],
           ),
         ),
@@ -272,26 +266,22 @@ class _Connected extends ConsumerWidget {
         const SpeakerSettings(),
         const Divider(height: 32),
         SwitchListTile(
-          title: const Text('Take paused music along'),
-          subtitle: const Text(
-            'When you switch speakers, paused music moves to the new speaker and replaces what it has loaded. Off, paused music moves only to a speaker with nothing loaded. Playing music always moves.',
-          ),
+          title: Text(l10n.takePausedMusicAlong),
+          subtitle: Text(l10n.whenYouSwitchSpeakersPaused),
           value: ref.watch(movePausedQueueProvider),
           onChanged: (v) => ref.read(movePausedQueueProvider.notifier).set(v),
         ),
         SwitchListTile(
-          title: const Text('Stay on the speaker'),
-          subtitle: const Text(
-            'Puffer starts on the speaker it last played on, and waits for it while Music Assistant or the speaker is out of reach. Off, Puffer starts on this device and comes back to it after 30 seconds out of reach.',
-          ),
+          title: Text(l10n.staySpeaker),
+          subtitle: Text(l10n.pufferStartsSpeakerLastPlayed),
           value: ref.watch(stayOnSpeakerProvider),
           onChanged: (v) => ref.read(stayOnSpeakerProvider.notifier).set(v),
         ),
         const Divider(height: 32),
         ListTile(
           leading: const Icon(Icons.logout, color: Colors.redAccent),
-          title: const Text(
-            'Disconnect',
+          title: Text(
+            l10n.disconnect,
             style: TextStyle(color: Colors.redAccent),
           ),
           onTap: () => ref.read(maCredentialsProvider.notifier).signOut(),

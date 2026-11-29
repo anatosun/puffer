@@ -6,6 +6,7 @@ import '../../ui/widgets/text_input_dialog.dart';
 import '../../app/sendspin_providers.dart';
 import '../../sendspin/session.dart';
 import '../../ui/messages.dart';
+import '../../l10n/l10n.dart';
 
 /// The phone as a Sendspin speaker of Music Assistant. It needs no sign-in: Music Assistant finds the phone on the local network.
 class SpeakerSettings extends ConsumerWidget {
@@ -21,22 +22,20 @@ class SpeakerSettings extends ConsumerWidget {
     return Column(
       children: [
         SwitchListTile(
-          title: const Text('Play as a speaker'),
-          subtitle: const Text(
-            'Music Assistant can play on this phone in sync with your other speakers, over Sendspin.',
-          ),
+          title: Text(l10n.playSpeaker),
+          subtitle: Text(l10n.musicAssistantCanPlayPhone),
           value: enabled,
           onChanged: (v) => ref.read(sendspinEnabledProvider.notifier).set(v),
         ),
         if (enabled) ...[
           ListTile(
-            title: const Text('Speaker name'),
+            title: Text(l10n.speakerName),
             subtitle: Text(name),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () async {
               final value = await askText(
                 context,
-                title: 'Speaker name',
+                title: l10n.speakerName,
                 initial: name,
               );
               if (value != null) {
@@ -51,32 +50,30 @@ class SpeakerSettings extends ConsumerWidget {
             ),
             title: Text(
               status.connected
-                  ? 'Connected to ${status.serverName ?? 'Music Assistant'}'
-                  : 'Waiting for Music Assistant',
+                  ? l10n.connectedTo(status.serverName ?? 'Music Assistant')
+                  : l10n.waitingMusicAssistant,
             ),
             subtitle: Text(
               status.connected
                   ? [
-                      status.paired ? 'Paired' : 'Not paired',
-                      if (status.groupName != null) 'Group ${status.groupName}',
-                      if (status.playing) 'playing',
+                      status.paired ? l10n.paired : l10n.notPaired,
+                      if (status.groupName case final group?) l10n.group(group),
+                      if (status.playing) l10n.playingNow,
                     ].join(' · ')
-                  : 'Music Assistant finds the phone on the local network.',
+                  : l10n.musicAssistantFindsPhoneLocal,
             ),
           ),
           if (token != null)
             ListTile(
               leading: const Icon(Icons.key_outlined),
-              title: const Text('Pairing token'),
-              subtitle: Text(
-                'Paste it into the settings of the "$name" player in Music Assistant, under Setup, for a secure connection.',
-              ),
+              title: Text(l10n.pairingToken),
+              subtitle: Text(l10n.pasteIntoSettingsNamePlayer(name)),
               trailing: IconButton(
-                tooltip: 'Copy pairing token',
+                tooltip: l10n.copyPairingToken,
                 icon: const Icon(Icons.copy),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: token));
-                  showMessage('Pairing token copied');
+                  showMessage(l10n.pairingTokenCopied);
                 },
               ),
             ),

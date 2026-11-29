@@ -6,6 +6,7 @@ import '../../app/playback_providers.dart';
 import '../../app/setup.dart';
 import '../../ui/theme.dart';
 import '../cast/music_assistant_page.dart';
+import '../../l10n/l10n.dart';
 
 /// The step of the first setup after the Subsonic server: signing in to Music Assistant, or skipping it. Connect goes on only once Music Assistant has answered; Skip always does. Either way the step does not come back; Settings → Music Assistant signs in later.
 class MusicAssistantSetupPage extends ConsumerWidget {
@@ -21,7 +22,7 @@ class MusicAssistantSetupPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        actions: [TextButton(onPressed: done, child: const Text('Skip'))],
+        actions: [TextButton(onPressed: done, child: Text(l10n.skip))],
       ),
       body: SafeArea(
         child: Center(
@@ -30,7 +31,7 @@ class MusicAssistantSetupPage extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  'Play on your speakers',
+                  l10n.playYourSpeakers,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
@@ -38,7 +39,7 @@ class MusicAssistantSetupPage extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'Optional. You can sign in later in Settings → Music Assistant.',
+                    l10n.optionalYouCanSignLater,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: context.muted),
                   ),

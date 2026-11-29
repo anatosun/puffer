@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../playback/sleep_timer.dart';
 import '../../ui/theme.dart';
 import '../../ui/sheets.dart';
+import '../../l10n/l10n.dart';
 
 /// Opens the sleep timer: a length, the end of the song or album that plays, or off when one runs.
 Future<void> showSleepTimerSheet(BuildContext context) =>
@@ -25,13 +26,13 @@ class _SleepTimerSheet extends ConsumerWidget {
     }
 
     final status = switch (sleep?.mode) {
-      null => 'Pauses playback after a while',
-      SleepMode.endOfSong => 'Pauses at the end of this song',
-      SleepMode.endOfAlbum => 'Pauses at the end of this album',
+      null => l10n.pausesPlaybackAfterWhile,
+      SleepMode.endOfSong => l10n.pausesEndSong,
+      SleepMode.endOfAlbum => l10n.pausesEndAlbum,
       SleepMode.after => () {
         ref.watch(clockProvider);
         final left = sleep!.remaining(DateTime.now())!;
-        return 'Pauses in ${formatDuration(left)}';
+        return l10n.pauses(formatDuration(left));
       }(),
     };
     return SafeArea(
@@ -43,7 +44,7 @@ class _SleepTimerSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: Text(
-                'Sleep timer',
+                l10n.sleepTimer,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
@@ -57,7 +58,7 @@ class _SleepTimerSheet extends ConsumerWidget {
             if (sleep != null)
               ListTile(
                 leading: const Icon(Icons.timer_off_outlined),
-                title: const Text('Turn off'),
+                title: Text(l10n.turnOff),
                 onTap: () {
                   timer.set(null);
                   Navigator.pop(context);
@@ -82,13 +83,13 @@ class _SleepTimerSheet extends ConsumerWidget {
             if (track != null)
               ListTile(
                 leading: const Icon(Icons.music_note_outlined),
-                title: const Text('End of song'),
+                title: Text(l10n.endSong),
                 onTap: () => pick(SleepTimer.endOfSong(track.id)),
               ),
             if (track?.albumId case final albumId?)
               ListTile(
                 leading: const Icon(Icons.album_outlined),
-                title: const Text('End of album'),
+                title: Text(l10n.endAlbum),
                 onTap: () => pick(SleepTimer.endOfAlbum(track!.id, albumId)),
               ),
           ],

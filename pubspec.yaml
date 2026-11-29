@@ -31,6 +31,10 @@ environment:
 dependencies:
   pcm_player:
     path: packages/pcm_player
+  # The strings of the interface in the language of the device (lib/l10n, l10n.yaml); both come with the Flutter SDK.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   audio_service: ^0.18.19
   audio_session: ^0.2.4
   background_downloader: ^9.6.5
@@ -87,6 +91,7 @@ dev_dependencies:
   convert: ^3.1.2
   fake_async: ^1.3.3
 flutter:
+  generate: true
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

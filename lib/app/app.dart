@@ -30,6 +30,7 @@ import '../features/settings/experience_settings_page.dart';
 import '../features/settings/playback_settings_page.dart';
 import '../features/settings/server_settings_page.dart';
 import '../features/settings/settings_page.dart';
+import '../l10n/l10n.dart';
 import '../ui/interface_scale.dart';
 import '../ui/layout.dart';
 import '../ui/messages.dart';
@@ -113,7 +114,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               final from = int.parse(s.pathParameters['from']!),
                   to = int.parse(s.pathParameters['to']!);
               return AlbumQueryPage(
-                title: from < 1950 ? 'Before 1950' : '${from}s',
+                title: from < 1950 ? l10n.before1950 : l10n.decade(from),
                 query: albumQuery('byYear', fromYear: from, toYear: to),
               );
             },
@@ -229,18 +230,23 @@ class App extends ConsumerWidget {
           themeMode: ref.watch(themeModeProvider),
           routerConfig: ref.watch(routerProvider),
           scaffoldMessengerKey: messengerKey,
+          // The language of the device when the app has it, English otherwise.
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           // On a cold start, the launch animation plays over the first screen during the first setup, and afterwards when the person turned it on. The gate reads it once, so the setting applies at the next start.
-          builder: (context, child) => InterfaceScale(
-            scale: ref.watch(interfaceSizeProvider).scale,
-            child: LaunchGate(
-              enabled: ref.read(playLaunchAnimationProvider),
-              child: PointerRecorder(
-                child: KeyboardShortcuts(
-                  child: OnScreenKeyboardHost(
-                    enabled:
-                        onScreenKeyboardAvailable &&
-                        ref.watch(onScreenKeyboardProvider),
-                    child: child ?? const SizedBox.shrink(),
+          builder: (context, child) => LocalizedApp(
+            child: InterfaceScale(
+              scale: ref.watch(interfaceSizeProvider).scale,
+              child: LaunchGate(
+                enabled: ref.read(playLaunchAnimationProvider),
+                child: PointerRecorder(
+                  child: KeyboardShortcuts(
+                    child: OnScreenKeyboardHost(
+                      enabled:
+                          onScreenKeyboardAvailable &&
+                          ref.watch(onScreenKeyboardProvider),
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
@@ -459,7 +465,7 @@ class _ShortcutsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Keyboard shortcuts'),
+    title: Text(l10n.keyboardShortcuts),
     content: SizedBox(
       width: 360,
       child: SingleChildScrollView(
@@ -484,7 +490,7 @@ class _ShortcutsDialog extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             Text(
-              'The media keys of the keyboard play, pause and skip while Puffer has focus.',
+              l10n.mediaKeysKeyboardPlayPause,
               style: TextStyle(color: context.muted, fontSize: 13),
             ),
           ],
@@ -494,7 +500,7 @@ class _ShortcutsDialog extends StatelessWidget {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Close'),
+        child: Text(l10n.close),
       ),
     ],
   );

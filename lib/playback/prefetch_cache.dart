@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+
+import '../l10n/l10n.dart';
+
 import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
@@ -7,13 +10,16 @@ import 'package:path/path.dart' as p;
 
 /// When the next songs of the queue are fetched ahead.
 enum PrefetchMode {
-  off('Off'),
-  wifi('On Wi-Fi'),
-  always('Always');
+  off,
+  wifi,
+  always;
 
-  const PrefetchMode(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    PrefetchMode.off => l10n.prefetchModeOff,
+    PrefetchMode.wifi => l10n.prefetchModeWifi,
+    PrefetchMode.always => l10n.prefetchModeAlways,
+  };
 }
 
 /// How many songs after the current one are fetched ahead.

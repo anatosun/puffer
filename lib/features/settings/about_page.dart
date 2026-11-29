@@ -9,6 +9,7 @@ import '../../ui/theme.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../../ui/widgets/brand_mark.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 /// The project on GitHub, where the source, the releases and the issue tracker live.
 const repositoryUrl = 'https://github.com/anatosun/puffer';
@@ -28,7 +29,7 @@ Future<void> _open(String url) async {
     Uri.parse(url),
     mode: LaunchMode.externalApplication,
   );
-  if (!opened) showMessage('No app could open $url');
+  if (!opened) showMessage(l10n.noAppCouldOpenUrl(url));
 }
 
 class AboutPage extends ConsumerWidget {
@@ -54,7 +55,7 @@ class AboutPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('About'),
+          title: Text(l10n.about),
           actions: const [PageOutputButton()],
         ),
         body: ListView(
@@ -77,7 +78,7 @@ class AboutPage extends ConsumerWidget {
             const SizedBox(height: 4),
             Center(
               child: Text(
-                'Music from your Subsonic server',
+                l10n.musicYourSubsonicServer,
                 style: TextStyle(color: context.muted),
               ),
             ),
@@ -85,7 +86,7 @@ class AboutPage extends ConsumerWidget {
             // A tap copies the version, for bug reports.
             ListTile(
               leading: const Icon(Icons.info_outline),
-              title: const Text('Version'),
+              title: Text(l10n.version),
               subtitle: Text(
                 version ?? '…',
                 style: TextStyle(color: context.muted),
@@ -95,35 +96,34 @@ class AboutPage extends ConsumerWidget {
                   ? null
                   : () async {
                       await Clipboard.setData(
-                        ClipboardData(text: 'Puffer $version'),
+                        ClipboardData(text: l10n.pufferVersion(version)),
                       );
-                      showMessage('Version copied');
+                      showMessage(l10n.versionCopied);
                     },
             ),
-            link(Icons.code, 'Source code', repositoryUrl),
+            link(Icons.code, l10n.sourceCode, repositoryUrl),
             link(
               Icons.new_releases_outlined,
-              'Releases and changes',
+              l10n.releasesChanges,
               '$repositoryUrl/releases',
             ),
             link(
               Icons.bug_report_outlined,
-              'Report a problem',
+              l10n.reportProblem,
               '$repositoryUrl/issues',
-              subtitle:
-                  'Issues on GitHub; copy the version above into your report',
+              subtitle: l10n.issuesGithubCopyVersionAbove,
             ),
             link(
               Icons.gavel_outlined,
-              'Licence',
+              l10n.licence,
               '$repositoryUrl/blob/main/LICENSE',
-              subtitle: 'GNU General Public License, version 3',
+              subtitle: l10n.gnuGeneralPublicLicenseVersion,
             ),
             ListTile(
               leading: const Icon(Icons.description_outlined),
-              title: const Text('Open-source licences'),
+              title: Text(l10n.openSourceLicences),
               subtitle: Text(
-                'The libraries Puffer is built with',
+                l10n.librariesPufferBuilt,
                 style: TextStyle(color: context.muted),
               ),
               trailing: Icon(Icons.chevron_right, color: context.faint),

@@ -15,6 +15,7 @@ import '../../ui/widgets/tiles.dart';
 import '../../ui/widgets/star_button.dart';
 import 'collection_header.dart';
 import '../../ui/widgets/backdrop.dart';
+import '../../l10n/l10n.dart';
 
 /// An artist with its albums: from the cache at once when there is one, then from the server.
 final artistProvider = StreamProvider.autoDispose.family<Artist, String>((
@@ -139,7 +140,7 @@ class ArtistPage extends ConsumerWidget {
                           ? null
                           : CachedNetworkImageProvider(photo),
                       title: artist.name,
-                      details: countOf(albums.length, 'album'),
+                      details: l10n.albumCount(albums.length),
                       tracks: tracks,
                       pinKind: PinKind.artist,
                       pinId: artist.id,
@@ -173,7 +174,7 @@ class ArtistPage extends ConsumerWidget {
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                               child: Text(
-                                'Top songs',
+                                l10n.topSongs,
                                 style: Theme.of(context).textTheme.titleLarge,
                               ),
                             ),

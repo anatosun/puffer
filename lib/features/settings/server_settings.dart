@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../ui/theme.dart';
 import '../../app/providers.dart';
 import '../../data/subsonic/subsonic_client.dart';
 import '../../ui/widgets/item_actions.dart';
@@ -10,6 +9,7 @@ import '../home/home_page.dart';
 import '../library/album_lists.dart';
 import '../library/filters.dart';
 import '../library/library_page.dart';
+import '../../l10n/l10n.dart';
 
 /// What the server reports about itself. Invalidating it tests the connection again.
 final serverInfoProvider = FutureProvider.autoDispose<ServerInfo?>((ref) async {
@@ -124,7 +124,7 @@ ServerCredentials editedCredentials(
   required bool useApiKey,
 }) {
   if (address.trim().isEmpty) {
-    throw const FormatException('Enter the address of the server.');
+    throw FormatException(l10n.enterAddressServer);
   }
   final baseUrl = normaliseBaseUrl(address);
   final local = localAddress.trim();
@@ -132,13 +132,13 @@ ServerCredentials editedCredentials(
       ? null
       : normaliseBaseUrl(local.contains('://') ? local : 'http://$local');
   final name = username.trim();
-  if (name.isEmpty) throw const FormatException('Enter the username.');
+  if (name.isEmpty) throw FormatException(l10n.enterUsername);
   final sameUser = name == current.username;
 
   if (useApiKey) {
     final key = apiKey.trim();
     if (key.isEmpty && (current.apiKey == null || !sameUser)) {
-      throw const FormatException('Enter the API key.');
+      throw FormatException(l10n.enterApiKey);
     }
     return ServerCredentials(
       baseUrl: baseUrl,
@@ -149,7 +149,7 @@ ServerCredentials editedCredentials(
   }
   if (password.isEmpty) {
     if (current.apiKey != null || !sameUser) {
-      throw const FormatException('Enter the password.');
+      throw FormatException(l10n.enterPassword);
     }
     return ServerCredentials(
       baseUrl: baseUrl,
@@ -175,16 +175,16 @@ ServerCredentials editedCredentials(
 
 /// The status line under "Scan library".
 String scanStatusLabel(ScanStatus? status) {
-  if (status == null) return 'Finds new and changed music on the server';
+  if (status == null) return l10n.findsNewChangedMusicServer;
   final count = status.count;
   if (status.scanning) {
-    return count == null ? 'Scanning…' : 'Scanning… $count songs so far';
+    return count == null ? l10n.scanning : l10n.scanningSongsSoFar(count);
   }
   final last = status.lastScan;
   return [
-    if (last != null) 'Last scan ${_dateTime(last)}',
-    if (count != null) countOf(count, 'song'),
-  ].join(' · ').ifEmpty('Finds new and changed music on the server');
+    if (last != null) l10n.lastScan(_dateTime(last)),
+    if (count != null) l10n.songCount(count),
+  ].join(' · ').ifEmpty(l10n.findsNewChangedMusicServer);
 }
 
 String _dateTime(DateTime t) {

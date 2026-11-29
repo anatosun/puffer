@@ -15,6 +15,7 @@ import '../open_page.dart';
 import 'artwork.dart';
 import 'download_indicator.dart';
 import '../sheets.dart';
+import '../../l10n/l10n.dart';
 
 /// The long-press menu of a track, album, playlist or artist. "Remove Download" and "Remove from Library" are separate entries. The header shows [cover] when there is one, such as the cover of a playlist, and the artwork of [coverArt] otherwise.
 Future<void> showItemActions(
@@ -95,7 +96,7 @@ Future<void> showItemActions(
                   ListTile(
                     leading: const Icon(Icons.radio),
                     title: Text(
-                      kind == PinKind.track ? 'Instant mix' : 'Start radio',
+                      kind == PinKind.track ? l10n.instantMix : l10n.startRadio,
                     ),
                     onTap: () async {
                       close();
@@ -105,7 +106,7 @@ Future<void> showItemActions(
                           await mix(),
                           seed: kind == PinKind.track ? id : null,
                         )) {
-                          showMessage('The server found no similar songs');
+                          showMessage(l10n.serverFoundNoSimilarSongs);
                         }
                       });
                     },
@@ -113,7 +114,7 @@ Future<void> showItemActions(
                 if (tracks != null) ...[
                   ListTile(
                     leading: const Icon(Icons.playlist_play),
-                    title: const Text('Play next'),
+                    title: Text(l10n.playNext),
                     onTap: () async {
                       close();
                       await runPlayback(
@@ -123,7 +124,7 @@ Future<void> showItemActions(
                   ),
                   ListTile(
                     leading: const Icon(Icons.playlist_add),
-                    title: const Text('Add to queue'),
+                    title: Text(l10n.addQueue),
                     onTap: () async {
                       close();
                       await runPlayback(
@@ -135,7 +136,7 @@ Future<void> showItemActions(
                 if (tracks != null && !offline)
                   ListTile(
                     leading: const Icon(Icons.playlist_add_check),
-                    title: const Text('Add to playlist'),
+                    title: Text(l10n.addPlaylist),
                     onTap: () {
                       close();
                       showAddToPlaylist(context, ref, tracks);
@@ -146,7 +147,7 @@ Future<void> showItemActions(
                     ownsPlaylist(ref, playlist)) ...[
                   ListTile(
                     leading: const Icon(Icons.edit_outlined),
-                    title: const Text('Edit details'),
+                    title: Text(l10n.editDetails),
                     onTap: () {
                       close();
                       editPlaylistDetails(context, ref, playlist);
@@ -157,12 +158,12 @@ Future<void> showItemActions(
                       playlist.isPublic ? Icons.lock_outline : Icons.public,
                     ),
                     title: Text(
-                      playlist.isPublic ? 'Make private' : 'Make public',
+                      playlist.isPublic ? l10n.makePrivate : l10n.makePublic,
                     ),
                     subtitle: Text(
                       playlist.isPublic
-                          ? 'Only you see it'
-                          : 'Every user of the server sees it',
+                          ? l10n.onlyYouSee
+                          : l10n.everyUserServerSees,
                     ),
                     onTap: () {
                       close();
@@ -171,7 +172,7 @@ Future<void> showItemActions(
                   ),
                   ListTile(
                     leading: const Icon(Icons.delete_outline),
-                    title: const Text('Delete playlist'),
+                    title: Text(l10n.deletePlaylist),
                     onTap: () {
                       close();
                       deletePlaylist(context, ref, playlist);
@@ -183,7 +184,7 @@ Future<void> showItemActions(
                   pin.pinned
                       ? ListTile(
                           leading: const Icon(Icons.remove_circle_outline),
-                          title: const Text('Remove download'),
+                          title: Text(l10n.removeDownload),
                           onTap: () async {
                             close();
                             await manager.unpin(kind, id);
@@ -191,7 +192,7 @@ Future<void> showItemActions(
                         )
                       : ListTile(
                           leading: const Icon(Icons.arrow_circle_down_outlined),
-                          title: const Text('Download'),
+                          title: Text(l10n.download),
                           onTap: () async {
                             close();
                             await pinWithFeedback(
@@ -216,9 +217,7 @@ Future<void> showItemActions(
                         leading: Icon(
                           on ? Icons.favorite : Icons.favorite_border,
                         ),
-                        title: Text(
-                          on ? 'Remove from library' : 'Add to library',
-                        ),
+                        title: Text(on ? l10n.removeLibrary : l10n.addLibrary),
                         onTap: () async {
                           // The menu closes before the server answers, so the list of starred items is refreshed through the app's container.
                           final container = ProviderScope.containerOf(
@@ -231,9 +230,7 @@ Future<void> showItemActions(
                             container.invalidate(starredProvider);
                           } else {
                             messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text('The server refused the change'),
-                              ),
+                              SnackBar(content: Text(l10n.serverRefusedChange)),
                             );
                           }
                         },
@@ -243,7 +240,7 @@ Future<void> showItemActions(
                 if (info != null)
                   ListTile(
                     leading: const Icon(Icons.info_outline),
-                    title: const Text('Song info'),
+                    title: Text(l10n.songInfo),
                     onTap: () {
                       close();
                       info();
@@ -262,7 +259,7 @@ Future<void> showItemActions(
                 if (albumId != null && kind != PinKind.album)
                   ListTile(
                     leading: const Icon(Icons.album_outlined),
-                    title: const Text('Go to album'),
+                    title: Text(l10n.goAlbum),
                     onTap: () => openPage(context, '/album/$albumId'),
                   ),
                 // One entry per artist the item credits, named so a song by several artists leads to each of them. The menu of an artist leads to its own page.
@@ -271,8 +268,8 @@ Future<void> showItemActions(
                     leading: const Icon(Icons.person_outline),
                     title: Text(
                       artist.name.isEmpty
-                          ? 'Go to artist'
-                          : 'Go to ${artist.name}',
+                          ? l10n.goArtist
+                          : l10n.go(artist.name),
                     ),
                     onTap: () => openPage(context, '/artist/${artist.id}'),
                   ),
@@ -405,7 +402,7 @@ class _RatingStarsState extends State<RatingStars> {
     children: [
       for (var star = 1; star <= 5; star++)
         IconButton(
-          tooltip: '$star stars',
+          tooltip: l10n.starCount(star),
           iconSize: widget.large ? 30 : null,
           visualDensity: widget.large
               ? VisualDensity.standard

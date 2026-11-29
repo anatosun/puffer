@@ -28,6 +28,7 @@ import 'now_playing_below.dart';
 import 'sleep_timer_sheet.dart';
 import 'song_info.dart';
 import 'waveform.dart';
+import '../../l10n/l10n.dart';
 
 /// The artwork image of what is playing: the Subsonic cover when the track is known, otherwise the Music Assistant image.
 ImageProvider? _image(WidgetRef ref, NowPlaying np, {int size = 300}) {
@@ -516,7 +517,7 @@ class _DragHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Close the player',
+    label: l10n.closePlayer,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.pop(context),
@@ -905,7 +906,7 @@ class _FormatBadges extends StatelessWidget {
     final external = part == _BadgePart.codec && isExternalId(track.id);
     return Semantics(
       button: true,
-      label: external ? 'Song info, from an external provider' : 'Song info',
+      label: external ? l10n.songInfoExternalProvider : l10n.songInfo,
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
         onTap: () => showSongInfo(context, track),
@@ -978,7 +979,7 @@ class _Transport extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
-          tooltip: 'Previous',
+          tooltip: l10n.previous,
           iconSize: 44,
           color: onSurface,
           icon: const Icon(Icons.skip_previous_rounded),
@@ -1017,7 +1018,7 @@ class _Transport extends ConsumerWidget {
         ),
         const SizedBox(width: 28),
         IconButton(
-          tooltip: 'Next',
+          tooltip: l10n.next,
           iconSize: 44,
           color: onSurface,
           icon: const Icon(Icons.skip_next_rounded),
@@ -1156,7 +1157,7 @@ class _Toolbar extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Queue',
+                  tooltip: l10n.queue,
                   color: faint,
                   icon: const Icon(Icons.queue_music),
                   onPressed: () =>
@@ -1166,10 +1167,10 @@ class _Toolbar extends ConsumerWidget {
                 if (radio.available)
                   IconButton(
                     tooltip: radio.blocked
-                        ? 'Endless radio is off while repeat is on'
+                        ? l10n.endlessRadioOffWhileRepeat
                         : radio.on
-                        ? 'Endless radio on'
-                        : 'Endless radio off',
+                        ? l10n.endlessRadio2
+                        : l10n.endlessRadioOff,
                     color: radio.on ? color : faint,
                     icon: const Icon(Icons.all_inclusive),
                     onPressed: radio.blocked
@@ -1179,7 +1180,7 @@ class _Toolbar extends ConsumerWidget {
                           ),
                   ),
                 IconButton(
-                  tooltip: 'Shuffle',
+                  tooltip: l10n.shuffle,
                   color: np.shuffle ? color : faint,
                   icon: const Icon(Icons.shuffle),
                   onPressed: () => controller.setShuffle(!np.shuffle),
@@ -1197,7 +1198,7 @@ class _Toolbar extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Repeat',
+                  tooltip: l10n.repeat,
                   color: np.repeat == Repeat.off ? faint : color,
                   icon: Icon(
                     np.repeat == Repeat.one ? Icons.repeat_one : Icons.repeat,
@@ -1210,7 +1211,7 @@ class _Toolbar extends ConsumerWidget {
                 ),
                 if (mix)
                   IconButton(
-                    tooltip: 'Instant mix',
+                    tooltip: l10n.instantMix,
                     color: faint,
                     icon: const Icon(Icons.radio),
                     // The song plays on, and the mix follows it.
@@ -1219,7 +1220,7 @@ class _Toolbar extends ConsumerWidget {
                           .read(repositoryProvider)!
                           .instantMix(track);
                       if (!await playRadio(controller, songs)) {
-                        showMessage('The server found no similar songs');
+                        showMessage(l10n.serverFoundNoSimilarSongs);
                       }
                     }),
                   ),
@@ -1247,7 +1248,7 @@ class _PlayerMenuButton extends ConsumerWidget {
     final songIds = [for (final e in np.queue) ?e.trackId];
     final online = !ref.watch(isOfflineProvider);
     return IconButton(
-      tooltip: sleep == null ? 'More' : 'More, sleep timer on',
+      tooltip: sleep == null ? l10n.more : l10n.moreSleepTimer,
       color: context.muted,
       icon: Badge(
         isLabelVisible: sleep != null,
@@ -1263,20 +1264,20 @@ class _PlayerMenuButton extends ConsumerWidget {
               extras: [
                 (
                   icon: sleep == null ? Icons.bedtime_outlined : Icons.bedtime,
-                  label: 'Sleep timer',
-                  detail: sleep == null ? null : 'On',
+                  label: l10n.sleepTimer,
+                  detail: sleep == null ? null : l10n.onText,
                   onTap: () => showSleepTimerSheet(context),
                 ),
                 if (online && songIds.isNotEmpty)
                   (
                     icon: Icons.save_outlined,
-                    label: 'Save queue as playlist',
+                    label: l10n.saveQueuePlaylist,
                     detail: null,
                     onTap: () => createPlaylistFrom(context, ref, songIds),
                   ),
                 (
                   icon: Icons.clear_all,
-                  label: 'Clear queue',
+                  label: l10n.clearQueue,
                   detail: null,
                   onTap: () => ref.read(playbackControllerProvider).stop(),
                 ),
@@ -1296,7 +1297,7 @@ class _StopOnLongPress extends ConsumerWidget {
   @override
   // The tooltip also opens on a long press, so it wraps the detector: the inner recognizer wins the gesture.
   Widget build(BuildContext context, WidgetRef ref) => Tooltip(
-    message: 'Long press to stop',
+    message: l10n.longPressStop,
     child: GestureDetector(
       onLongPress: () {
         HapticFeedback.mediumImpact();

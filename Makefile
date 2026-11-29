@@ -7,7 +7,7 @@ DHU ?= $(ANDROID_SDK)/extras/google/auto/desktop-head-unit
 EMULATOR ?= $(ANDROID_SDK)/emulator/emulator
 
 .DEFAULT_GOAL := help
-.PHONY: help get gen format format-check analyze test check run car-preview run-android devices apk pair-qr pair connect dhu emulator
+.PHONY: help get gen l10n format format-check analyze test check run car-preview run-android devices apk pair-qr pair connect dhu emulator
 
 help: ## Lists the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -24,10 +24,13 @@ format: ## Formats the code
 format-check: ## Fails on unformatted code, as CI does
 	dart format --output=none --set-exit-if-changed .
 
-analyze: ## Runs the analyzer, which must report nothing
+l10n: ## Generates the strings of the interface from lib/l10n/*.arb
+	flutter gen-l10n
+
+analyze: l10n ## Runs the analyzer, which must report nothing
 	flutter analyze --fatal-infos
 
-test: ## Runs the tests; TEST=test/car_library_test.dart runs one file
+test: l10n ## Runs the tests; TEST=test/car_library_test.dart runs one file
 	flutter test $(TEST)
 
 check: format-check analyze test ## Runs what CI checks

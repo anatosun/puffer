@@ -75,8 +75,6 @@ final destructiveButton = FilledButton.styleFrom(
   foregroundColor: Colors.white,
 );
 
-String countOf(int n, String one) => '$n ${n == 1 ? one : '${one}s'}';
-
 String formatDuration(Duration d) {
   final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
   String two(int n) => n.toString().padLeft(2, '0');

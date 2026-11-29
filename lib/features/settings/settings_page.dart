@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../ui/widgets/backdrop.dart';
 import 'about_page.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -18,7 +19,7 @@ class SettingsPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Settings'),
+          title: Text(l10n.settings),
           actions: const [PageOutputButton()],
         ),
         body: ListView(
@@ -38,20 +39,20 @@ class SettingsPage extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.palette_outlined),
-              title: const Text('Experience'),
+              title: Text(l10n.experience),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/experience'),
             ),
             ListTile(
               leading: const Icon(Icons.play_circle_outline),
-              title: const Text('Playback'),
+              title: Text(l10n.playback),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/playback'),
             ),
             SwitchListTile(
               secondary: const Icon(Icons.cloud_off),
-              title: const Text('Offline mode'),
-              subtitle: const Text('Show and play only downloaded music'),
+              title: Text(l10n.offlineMode),
+              subtitle: Text(l10n.showPlayOnlyDownloadedMusic),
               value: ref.watch(manualOfflineProvider),
               onChanged: (v) => ref.read(manualOfflineProvider.notifier).set(v),
             ),
@@ -60,25 +61,25 @@ class SettingsPage extends ConsumerWidget {
               title: const Text('Music Assistant'),
               subtitle: Text(
                 ref.watch(maCredentialsProvider)?.baseUrl.host ??
-                    'Play on your speakers',
+                    l10n.playYourSpeakers,
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/music-assistant'),
             ),
             ListTile(
               leading: const Icon(Icons.arrow_circle_down_outlined),
-              title: const Text('Downloads'),
+              title: Text(l10n.downloads),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/downloads'),
             ),
             ListTile(
               leading: const Icon(Icons.info_outline),
-              title: const Text('About Puffer'),
+              title: Text(l10n.aboutPuffer),
               subtitle: Text(
                 [
                   if (ref.watch(packageInfoProvider).value case final info?)
-                    'Version ${versionLabel(info)}',
-                  'Source code and licences',
+                    l10n.version2(versionLabel(info)),
+                  l10n.sourceCodeLicences,
                 ].join(' · '),
               ),
               trailing: const Icon(Icons.chevron_right),
@@ -87,27 +88,25 @@ class SettingsPage extends ConsumerWidget {
             const Divider(),
             ListTile(
               leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text(
-                'Sign out',
+              title: Text(
+                l10n.signOut,
                 style: TextStyle(color: Colors.redAccent),
               ),
-              subtitle: const Text('Removes all downloads from this device'),
+              subtitle: Text(l10n.removesAllDownloadsDevice),
               onTap: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Sign out?'),
-                    content: const Text(
-                      'All downloads are removed from this device.',
-                    ),
+                    title: Text(l10n.signOut2),
+                    content: Text(l10n.allDownloadsAreRemovedDevice),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancel'),
+                        child: Text(l10n.cancel),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Sign out'),
+                        child: Text(l10n.signOut),
                       ),
                     ],
                   ),

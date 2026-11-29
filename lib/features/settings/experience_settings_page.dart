@@ -10,6 +10,7 @@ import '../home/shelves.dart';
 import 'settings_section.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 class ExperienceSettingsPage extends ConsumerWidget {
   const ExperienceSettingsPage({super.key});
@@ -20,27 +21,25 @@ class ExperienceSettingsPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Experience'),
+          title: Text(l10n.experience),
           actions: const [PageOutputButton()],
         ),
         body: ListView(
           children: [
-            const SettingsSection('Appearance'),
+            SettingsSection(l10n.appearance),
             const ThemeModePicker(),
             const AccentPicker(),
             SwitchListTile(
-              title: const Text('Colours from artwork'),
-              subtitle: const Text(
-                'Album pages and the player take their colours from the album artwork',
-              ),
+              title: Text(l10n.coloursArtwork),
+              subtitle: Text(l10n.albumPagesPlayerTakeTheir),
               value: ref.watch(artworkColoursProvider),
               onChanged: (v) =>
                   ref.read(artworkColoursProvider.notifier).set(v),
             ),
             ListTile(
               enabled: ref.watch(artworkColoursProvider),
-              title: const Text('When nothing plays'),
-              subtitle: const Text('The background behind the pages'),
+              title: Text(l10n.whenNothingPlays),
+              subtitle: Text(l10n.backgroundBehindPages),
               trailing: DropdownButton<IdleBackground>(
                 value: ref.watch(idleBackgroundProvider),
                 underline: const SizedBox.shrink(),
@@ -54,25 +53,21 @@ class ExperienceSettingsPage extends ConsumerWidget {
               ),
             ),
             SwitchListTile(
-              title: const Text('Title covers for playlists'),
-              subtitle: const Text(
-                'Playlists show their name and the pufferfish in the colours of the theme, in place of their artwork',
-              ),
+              title: Text(l10n.titleCoversPlaylists),
+              subtitle: Text(l10n.playlistsShowTheirNamePufferfish),
               value: ref.watch(titleCoversProvider),
               onChanged: (v) => ref.read(titleCoversProvider.notifier).set(v),
             ),
             SwitchListTile(
-              title: const Text('Start-up animation'),
-              subtitle: const Text(
-                'The pufferfish plays when the app opens. Applies at the next start',
-              ),
+              title: Text(l10n.startUpAnimation),
+              subtitle: Text(l10n.pufferfishPlaysWhenAppOpens2),
               value: ref.watch(launchAnimationProvider),
               onChanged: (v) =>
                   ref.read(launchAnimationProvider.notifier).set(v),
             ),
-            const SettingsSection('Layout'),
+            SettingsSection(l10n.layout),
             ListTile(
-              title: const Text('Start on'),
+              title: Text(l10n.start),
               trailing: DropdownButton<MainTab>(
                 value: ref.watch(effectiveStartTabProvider),
                 underline: const SizedBox.shrink(),
@@ -84,7 +79,7 @@ class ExperienceSettingsPage extends ConsumerWidget {
               ),
             ),
             ListTile(
-              title: const Text('Cover size'),
+              title: Text(l10n.coverSize),
               trailing: SegmentedButton<CoverSize>(
                 showSelectedIcon: false,
                 segments: [
@@ -97,8 +92,8 @@ class ExperienceSettingsPage extends ConsumerWidget {
               ),
             ),
             ListTile(
-              title: const Text('Interface size'),
-              subtitle: const Text('Text, icons and buttons together'),
+              title: Text(l10n.interfaceSize),
+              subtitle: Text(l10n.textIconsButtonsTogether),
               trailing: DropdownButton<InterfaceSize>(
                 value: ref.watch(interfaceSizeProvider),
                 underline: const SizedBox.shrink(),
@@ -113,37 +108,34 @@ class ExperienceSettingsPage extends ConsumerWidget {
             if (onScreenKeyboardAvailable)
               _Switch(
                 provider: onScreenKeyboardProvider,
-                title: 'On-screen keyboard',
-                subtitle: 'A keyboard opens at the bottom of the window when a text field is tapped, for a touchscreen without a keyboard',
+                title: l10n.screenKeyboard,
+                subtitle: l10n.keyboardOpensBottomWindowWhen,
               ),
-            const SettingsSection('Lists'),
+            SettingsSection(l10n.lists),
             _Switch(
               provider: trackStarsProvider,
-              title: 'Ratings',
-              subtitle: 'The stars of a song show next to its title in albums, playlists, search results and the queue',
+              title: l10n.ratings,
+              subtitle: l10n.starsSongShowNextTitle,
             ),
             _Switch(
               provider: trackHeartsProvider,
-              title: 'Hearts',
-              subtitle: 'Songs in your library show a heart at the right edge of their row',
+              title: l10n.hearts,
+              subtitle: l10n.songsYourLibraryShowHeart,
             ),
-            const SettingsSection('Player'),
+            SettingsSection(l10n.player),
             _Switch(
               provider: playerRatingProvider,
-              title: 'Rating',
-              subtitle: 'The stars of the current song, which a tap changes',
+              title: l10n.rating,
+              subtitle: l10n.starsCurrentSongWhichTap,
             ),
             _Switch(
               provider: playerFormatProvider,
-              title: 'Format badges',
-              subtitle:
-                  'The codec and the quality of what plays, above the title',
+              title: l10n.formatBadges,
+              subtitle: l10n.codecQualityWhatPlaysAbove,
             ),
             ListTile(
-              title: const Text('Waveform'),
-              subtitle: const Text(
-                'The loudness of the song in the seek bar, when the server offers it',
-              ),
+              title: Text(l10n.waveform),
+              subtitle: Text(l10n.loudnessSongSeekBarWhen),
               trailing: DropdownButton<WaveformStyle>(
                 value: ref.watch(waveformStyleProvider),
                 underline: const SizedBox.shrink(),
@@ -157,39 +149,37 @@ class ExperienceSettingsPage extends ConsumerWidget {
             ),
             _Switch(
               provider: remainingTimeProvider,
-              title: 'Remaining time',
-              subtitle: 'The time on the right counts down; off, it shows the length of the song',
+              title: l10n.remainingTime,
+              subtitle: l10n.timeRightCountsDownOff,
             ),
             _Switch(
               provider: swipeToSkipProvider,
-              title: 'Swipe the artwork to skip',
-              subtitle: 'Swiping sideways plays the next or previous song',
+              title: l10n.swipeArtworkSkip,
+              subtitle: l10n.swipingSidewaysPlaysNextPrevious,
             ),
-            const SettingsSection('Tabs'),
-            const _Hint('From two to five tabs. Press and drag to reorder.'),
+            SettingsSection(l10n.tabs),
+            _Hint(l10n.twoFiveTabsPressDrag),
             _ToggleList(
               provider: mainTabsProvider,
               label: (t) => t.label,
               icon: (t) => t.icon,
             ),
-            const SettingsSection('Library'),
+            SettingsSection(l10n.keyActionLibrary),
             _ToggleList(
               provider: librarySectionsProvider,
               label: (s) => s.title,
               icon: (s) => s.icon,
             ),
-            const SettingsSection('Home'),
+            SettingsSection(l10n.keyActionHome),
             SwitchListTile(
-              title: const Text('Greeting'),
-              subtitle: const Text(
-                'The title of Home greets you by the time of day',
-              ),
+              title: Text(l10n.greeting),
+              subtitle: Text(l10n.titleHomeGreetsYouTime),
               value: ref.watch(greetingProvider),
               onChanged: (v) => ref.read(greetingProvider.notifier).set(v),
             ),
             SwitchListTile(
-              title: const Text('Continue listening'),
-              subtitle: const Text('Home opens with the album you played last'),
+              title: Text(l10n.continueListening2),
+              subtitle: Text(l10n.homeOpensAlbumYouPlayed),
               value: ref.watch(continueListeningProvider),
               onChanged: (v) =>
                   ref.read(continueListeningProvider.notifier).set(v),
@@ -261,24 +251,24 @@ class _HomeShelfList extends ConsumerWidget {
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(entry.label),
             subtitle: pinned != null
-                ? const Text('Pinned')
+                ? Text(l10n.pinned)
                 : entry.shelf == HomeShelf.mixes && !canMix
-                ? const Text('Needs sonic similarity on the server')
+                ? Text(l10n.needsSonicSimilarityServer)
                 : entry.canReset
-                ? const Text('Filter changed')
+                ? Text(l10n.filterChanged)
                 : null,
             value: entry.visible,
             onChanged: (v) => notifier.setVisible(entry.key, v ?? false),
             secondary: pinned == null
                 ? null
                 : PopupMenuButton<String>(
-                    tooltip: 'Pinned shelf',
+                    tooltip: l10n.pinnedShelf,
                     onSelected: (action) async {
                       if (action == 'rename') {
                         final name = await askShelfName(
                           context,
                           initial: pinned.title,
-                          action: 'Rename',
+                          action: l10n.rename,
                         );
                         if (name != null) {
                           await notifier.rename(pinned.id, name);
@@ -287,11 +277,11 @@ class _HomeShelfList extends ConsumerWidget {
                         await notifier.unpin(pinned.id);
                       }
                     },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'rename', child: Text('Rename')),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
                       PopupMenuItem(
                         value: 'unpin',
-                        child: Text('Remove from Home'),
+                        child: Text(l10n.removeHome),
                       ),
                     ],
                   ),

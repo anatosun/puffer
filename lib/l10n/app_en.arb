@@ -1,0 +1,925 @@
+{
+  "@@locale": "en",
+  "recent": "Recent",
+  "playlists": "Playlists",
+  "artists": "Artists",
+  "albums": "Albums",
+  "speakerCouldNotStartE": "The speaker could not start: {e}",
+  "@speakerCouldNotStartE": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "keyboardShortcuts": "Keyboard shortcuts",
+  "mediaKeysKeyboardPlayPause": "The media keys of the keyboard play, pause and skip while Puffer has focus.",
+  "close": "Close",
+  "playlists2": "PLAYLISTS",
+  "settings": "Settings",
+  "tapSkip": "Tap to skip",
+  "delete": "Delete",
+  "hideKeyboard": "Hide keyboard",
+  "cancel": "Cancel",
+  "save": "Save",
+  "playNext": "Play next",
+  "addQueue": "Add to queue",
+  "addPlaylist": "Add to playlist",
+  "editDetails": "Edit details",
+  "deletePlaylist": "Delete playlist",
+  "removeDownload": "Remove download",
+  "download": "Download",
+  "serverRefusedChange": "The server refused the change",
+  "songInfo": "Song info",
+  "goAlbum": "Go to album",
+  "serverFoundNoSimilarSongs": "The server found no similar songs",
+  "makeYours": "Make it yours",
+  "youCanChangeAllThese": "You can change all of these later in Settings.",
+  "coloursArtwork": "Colours from artwork",
+  "albumPagesPlayerTakeTheir": "Album pages and the player take their colours from the album artwork",
+  "startUpAnimation": "Start-up animation",
+  "pufferfishPlaysWhenAppOpens": "The pufferfish plays when the app opens",
+  "downloadQuality": "Download quality",
+  "downloadOverCellular": "Download over cellular",
+  "automaticDownloads": "Automatic downloads",
+  "downloadSongsAlbumsArtistsWhen": "Download songs, albums and artists when you add them to your library",
+  "reportPlaysServer": "Report plays to the server",
+  "keepsRecentlyPlayedMostPlayed": "Keeps \"Recently played\" and \"Most played\" up to date",
+  "continueText": "Continue",
+  "favouritesOnly": "Favourites only",
+  "downloadedOnly": "Downloaded only",
+  "reset": "Reset",
+  "pinHome": "Pin to Home",
+  "done": "Done",
+  "from": "From",
+  "refinedListsShowWhatMatches": "Refined lists show what matches among the first 500 albums the server gives.",
+  "mixGivesOtherSongsEach": "A mix gives other songs each time it loads.",
+  "noPlaylistNamesOwner": "No playlist names its owner",
+  "genre": "Genre",
+  "any": "Any",
+  "years": "Years",
+  "before1950": "Before 1950",
+  "filterTolowercase": "Filter {section}",
+  "@filterTolowercase": {
+    "placeholders": {
+      "section": {
+        "type": "Object"
+      }
+    }
+  },
+  "pin": "Pin",
+  "nameHome": "“{name}” is on Home",
+  "@nameHome": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "shelfName": "Shelf name",
+  "rename": "Rename",
+  "removeHome": "Remove from Home",
+  "filter": "Filter",
+  "noMatchingAlbums": "No matching albums",
+  "noMatchingSongs": "No matching songs",
+  "noMatchingArtists": "No matching artists",
+  "noMatchingPlaylists": "No matching playlists",
+  "shelfNoLongerHome": "This shelf is no longer on Home",
+  "removeDownload2": "Remove download?",
+  "musicStaysYourLibraryCan": "The music stays in your library and can be streamed.",
+  "remove": "Remove",
+  "downloadFailedE": "Download failed: {e}",
+  "@downloadFailedE": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "topSongs": "Top songs",
+  "connectYourServer": "Connect to your server",
+  "subsonicOpensubsonicNavidromeGonic": "Subsonic, OpenSubsonic, Navidrome, Gonic, …",
+  "useApiKey": "Use an API key",
+  "connect": "Connect",
+  "serverAddress": "Server address",
+  "username": "Username",
+  "apiKey": "API key",
+  "password": "Password",
+  "newPlaylist": "New playlist",
+  "skipThem": "Skip them",
+  "addAnyway": "Add anyway",
+  "editPlaylist": "Edit playlist",
+  "public": "Public",
+  "otherUsersServerSee": "Other users of the server see it",
+  "deletePlaylist2": "Delete {playlist}?",
+  "@deletePlaylist2": {
+    "placeholders": {
+      "playlist": {
+        "type": "Object"
+      }
+    }
+  },
+  "playlistDeletedServerSongsStay": "The playlist is deleted on the server. Its songs stay in your library.",
+  "name": "Name",
+  "description": "Description",
+  "addedChoice": "Added to {choice}",
+  "@addedChoice": {
+    "placeholders": {
+      "choice": {
+        "type": "Object"
+      }
+    }
+  },
+  "createdName": "Created {name}",
+  "@createdName": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "skip": "Skip",
+  "playYourSpeakers": "Play on your speakers",
+  "optionalYouCanSignLater": "Optional. You can sign in later in Settings → Music Assistant.",
+  "streamingQuality": "Streaming quality",
+  "shuffle": "Shuffle",
+  "play": "Play",
+  "addSongsValue": "Add songs to {value}",
+  "@addSongsValue": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "playlist": "In the playlist",
+  "add": "Add",
+  "downloading": "Downloading",
+  "noDownloadedAlbums": "No downloaded albums",
+  "noDownloadedArtists": "No downloaded artists",
+  "noDownloadedPlaylists": "No downloaded playlists",
+  "noPlaylistsYet": "No playlists yet",
+  "noDownloadedSongs": "No downloaded songs",
+  "searchTolowercase": "Search {section}",
+  "@searchTolowercase": {
+    "placeholders": {
+      "section": {
+        "type": "Object"
+      }
+    }
+  },
+  "sort": "Sort",
+  "noMatchingGenres": "No matching genres",
+  "mix": "Mix",
+  "mixesYou": "Mixes for you",
+  "addMix": "Add a mix",
+  "addMixButton": "Add a mix with the + button",
+  "artistAlbumSong": "An artist, an album or a song",
+  "noSongsSoundLikeMix": "No songs sound like {mix} yet",
+  "@noSongsSoundLikeMix": {
+    "placeholders": {
+      "mix": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchWhatMixSoundsLike": "Search for what the mix sounds like",
+  "searchFailed": "The search failed",
+  "nothingFound": "Nothing found",
+  "previous": "Previous",
+  "next": "Next",
+  "queue": "Queue",
+  "retry": "Retry",
+  "yourLibrary": "In your library",
+  "playAlbum": "Play {album}",
+  "@playAlbum": {
+    "placeholders": {
+      "album": {
+        "type": "Object"
+      }
+    }
+  },
+  "playPlaylist": "Play {playlist}",
+  "@playPlaylist": {
+    "placeholders": {
+      "playlist": {
+        "type": "Object"
+      }
+    }
+  },
+  "moreOtherSources": "More from other sources",
+  "noDownloadsProgress": "No downloads in progress",
+  "closePlayer": "Close the player",
+  "repeat": "Repeat",
+  "instantMix": "Instant mix",
+  "sleepTimer": "Sleep timer",
+  "saveQueuePlaylist": "Save queue as playlist",
+  "clearQueue": "Clear queue",
+  "longPressStop": "Long press to stop",
+  "continueListening": "CONTINUE LISTENING",
+  "playAlbum2": "Play album",
+  "savePlaylist": "Save as playlist",
+  "earlierQueues": "Earlier queues",
+  "removeQueue": "Remove from queue",
+  "addedQueue": "Added to the queue",
+  "addSongs": "Add songs",
+  "undo": "Undo",
+  "removedIndex": "Removed {index}",
+  "@removedIndex": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
+  "experience": "Experience",
+  "whenNothingPlays": "When nothing plays",
+  "backgroundBehindPages": "The background behind the pages",
+  "titleCoversPlaylists": "Title covers for playlists",
+  "playlistsShowTheirNamePufferfish": "Playlists show their name and the pufferfish in the colours of the theme, in place of their artwork",
+  "pufferfishPlaysWhenAppOpens2": "The pufferfish plays when the app opens. Applies at the next start",
+  "start": "Start on",
+  "coverSize": "Cover size",
+  "interfaceSize": "Interface size",
+  "textIconsButtonsTogether": "Text, icons and buttons together",
+  "waveform": "Waveform",
+  "loudnessSongSeekBarWhen": "The loudness of the song in the seek bar, when the server offers it",
+  "greeting": "Greeting",
+  "titleHomeGreetsYouTime": "The title of Home greets you by the time of day",
+  "continueListening2": "Continue listening",
+  "homeOpensAlbumYouPlayed": "Home opens with the album you played last",
+  "pinned": "Pinned",
+  "needsSonicSimilarityServer": "Needs sonic similarity on the server",
+  "filterChanged": "Filter changed",
+  "screenKeyboard": "On-screen keyboard",
+  "keyboardOpensBottomWindowWhen": "A keyboard opens at the bottom of the window when a text field is tapped, for a touchscreen without a keyboard",
+  "ratings": "Ratings",
+  "starsSongShowNextTitle": "The stars of a song show next to its title in albums, playlists, search results and the queue",
+  "hearts": "Hearts",
+  "songsYourLibraryShowHeart": "Songs in your library show a heart at the right edge of their row",
+  "rating": "Rating",
+  "starsCurrentSongWhichTap": "The stars of the current song, which a tap changes",
+  "formatBadges": "Format badges",
+  "codecQualityWhatPlaysAbove": "The codec and the quality of what plays, above the title",
+  "remainingTime": "Remaining time",
+  "timeRightCountsDownOff": "The time on the right counts down; off, it shows the length of the song",
+  "swipeArtworkSkip": "Swipe the artwork to skip",
+  "swipingSidewaysPlaysNextPrevious": "Swiping sideways plays the next or previous song",
+  "pinnedShelf": "Pinned shelf",
+  "turnOff": "Turn off",
+  "endSong": "End of song",
+  "endAlbum": "End of album",
+  "playSpeaker": "Play as a speaker",
+  "musicAssistantCanPlayPhone": "Music Assistant can play on this phone in sync with your other speakers, over Sendspin.",
+  "speakerName": "Speaker name",
+  "pairingToken": "Pairing token",
+  "pasteIntoSettingsNamePlayer": "Paste it into the settings of the \"{name}\" player in Music Assistant, under Setup, for a secure connection.",
+  "@pasteIntoSettingsNamePlayer": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "copyPairingToken": "Copy pairing token",
+  "pairingTokenCopied": "Pairing token copied",
+  "goOnline": "Go online?",
+  "offlineModeTurnsOffPuffer": "Offline mode turns off, and Puffer streams from the server again.",
+  "stayOffline": "Stay offline",
+  "goOnline2": "Go online",
+  "play2": "Play on",
+  "disconnect": "Disconnect",
+  "offline": "Offline",
+  "ungroup": "Ungroup",
+  "device": "This device",
+  "stopSyncingDevice": "Stop syncing this device",
+  "deviceHasNoNetworkConnection": "This device has no network connection",
+  "musicAssistantRejectedAccessToken": "Music Assistant rejected the access token: it is invalid, expired or revoked. Sign in again or enter a new token.",
+  "musicAssistantPlaysYourMusic": "Music Assistant plays your music on speakers in sync over Sendspin, AirPlay, Chromecast and more. Puffer sends it what to play.",
+  "useAccessToken": "Use an access token",
+  "createOneMusicAssistantUnder": "Create one in Music Assistant under your profile",
+  "howTracksAreSent": "HOW TRACKS ARE SENT",
+  "streamUrls": "Stream URLs",
+  "takePausedMusicAlong": "Take paused music along",
+  "whenYouSwitchSpeakersPaused": "When you switch speakers, paused music moves to the new speaker and replaces what it has loaded. Off, paused music moves only to a speaker with nothing loaded. Playing music always moves.",
+  "staySpeaker": "Stay on the speaker",
+  "pufferStartsSpeakerLastPlayed": "Puffer starts on the speaker it last played on, and waits for it while Music Assistant or the speaker is out of reach. Off, Puffer starts on this device and comes back to it after 30 seconds out of reach.",
+  "serverUrl": "Server URL",
+  "longLivedAccessToken": "Long-lived access token",
+  "playback": "Playback",
+  "downloadedMusicAlwaysPlaysFile": "Downloaded music always plays from the file. The server transcodes streams below the original quality.",
+  "fetchUpcomingSongs": "Fetch upcoming songs",
+  "songPlaysNextThreeAre": "The song that plays and the next three are fetched in full, so the next ones play through gaps in the connection",
+  "spaceSongsAhead": "Space for songs ahead",
+  "aboveSongsPlayedLongestAgo": "Above it, the songs played longest ago are deleted first",
+  "clearSongsAhead": "Clear songs ahead",
+  "normaliseVolume": "Normalise volume",
+  "usesReplaygainValuesServerReports": "Uses the ReplayGain values the server reports. Album keeps the differences between the songs of an album.",
+  "crossfade": "Crossfade",
+  "oneSongFadesIntoNext": "One song fades into the next. Songs of the same album always follow each other without a fade.",
+  "endlessRadio": "Endless radio",
+  "whenQueueReachesLastSong": "When the queue reaches its last song, songs that sound like it are added",
+  "alsoMusicAssistant": "Also on Music Assistant",
+  "reportsWhatPlaysMusicAssistant": "Reports what plays on Music Assistant speakers as your plays",
+  "server": "Server",
+  "editConnection": "Edit connection",
+  "addressLocalAddressSignWithout": "Address, local address and sign-in, without losing downloads",
+  "testConnection": "Test connection",
+  "software": "Software",
+  "subsonicApi": "Subsonic API",
+  "opensubsonicExtensions": "OpenSubsonic extensions",
+  "skipExternalSongsBackground": "Skip external songs in the background",
+  "songsProxyLikeOctoFiesta": "Songs a proxy like octo-fiesta fetches from outside your library are left out",
+  "refreshLibraryCache": "Refresh library cache",
+  "refreshLibraryCache2": "Refresh library cache?",
+  "savedCopyLibraryClearedLoads": "The saved copy of the library is cleared and loads again from the server as you browse. Downloaded music stays and keeps working offline.",
+  "refresh": "Refresh",
+  "scanLibrary": "Scan library",
+  "downloadsLibraryCacheStayConnect": "Downloads and the library cache stay. To connect to another server, sign out instead.",
+  "localAddressOptional": "Local address (optional)",
+  "usedWiFiWhenServer": "Used on Wi-Fi when the server answers there, which is faster and works when the internet is down",
+  "discKey": "Disc {key}",
+  "@discKey": {
+    "placeholders": {
+      "key": {
+        "type": "Object"
+      }
+    }
+  },
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "recentSearches": "Recent searches",
+  "clear": "Clear",
+  "searchYourLibrary": "Search your library",
+  "about": "About",
+  "musicYourSubsonicServer": "Music from your Subsonic server",
+  "version": "Version",
+  "openSourceLicences": "Open-source licences",
+  "librariesPufferBuilt": "The libraries Puffer is built with",
+  "pufferVersion": "Puffer {version}",
+  "@pufferVersion": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  },
+  "issuesGithubCopyVersionAbove": "Issues on GitHub; copy the version above into your report",
+  "gnuGeneralPublicLicenseVersion": "GNU General Public License, version 3",
+  "noAppCouldOpenUrl": "No app could open {url}",
+  "@noAppCouldOpenUrl": {
+    "placeholders": {
+      "url": {
+        "type": "Object"
+      }
+    }
+  },
+  "versionCopied": "Version copied",
+  "offlineMode": "Offline mode",
+  "showPlayOnlyDownloadedMusic": "Show and play only downloaded music",
+  "downloads": "Downloads",
+  "aboutPuffer": "About Puffer",
+  "signOut": "Sign out",
+  "removesAllDownloadsDevice": "Removes all downloads from this device",
+  "signOut2": "Sign out?",
+  "allDownloadsAreRemovedDevice": "All downloads are removed from this device.",
+  "downloadedMusicDevice": "Downloaded music on this device",
+  "qualityAppliesNewDownloadsTranscoding": "The quality applies to new downloads. Transcoding is done by the server.",
+  "simultaneousDownloads": "Simultaneous downloads",
+  "keepScreen": "Keep the screen on",
+  "whileDownloadsProgressShow": "While downloads in progress show",
+  "optimizeStorage": "Optimize storage",
+  "removeAutomaticallyDownloadedSongsYou": "Remove automatically downloaded songs you have not played recently when downloads exceed the limit",
+  "storageLimit": "Storage limit",
+  "gbGb": "{gb} GB",
+  "@gbGb": {
+    "placeholders": {
+      "gb": {
+        "type": "Object"
+      }
+    }
+  },
+  "removeAllDownloads": "Remove all downloads?",
+  "yourLibraryStaysServerCan": "Your library stays on the server and can be streamed.",
+  "removeAll": "Remove all",
+  "songsGoMusicArtistAlbum": "Songs go in Music/Artist/Album/01 Title with the album cover, an M3U8 file for each downloaded playlist in Playlists, and an iTunes library at the top for other players and DJ software. Changing the folder moves the songs already downloaded.",
+  "folder": "Folder",
+  "movingDownloads": "Moving downloads…",
+  "removeAllDownloads2": "Remove all downloads",
+  "refreshDownloads": "Refresh downloads",
+  "pufferCannotWriteFolder": "Puffer cannot write to that folder",
+  "carPreview": "Car preview",
+  "signServerFirst": "Sign in to a server first.",
+  "nothingHere": "Nothing here",
+  "search": "Search",
+  "accentColourWallpaper": "Wallpaper",
+  "accentColourAmber": "Amber",
+  "accentColourCoral": "Coral",
+  "accentColourRose": "Rose",
+  "accentColourViolet": "Violet",
+  "accentColourBlue": "Blue",
+  "accentColourTeal": "Teal",
+  "accentColourGreen": "Green",
+  "mainTabHome": "Home",
+  "mainTabLibrary": "Library",
+  "mainTabSearch": "Search",
+  "mainTabPlaylists": "Playlists",
+  "mainTabArtists": "Artists",
+  "mainTabAlbums": "Albums",
+  "mainTabDownloaded": "Downloaded",
+  "idleBackgroundAccent": "Accent colour",
+  "idleBackgroundLastPlayed": "Last played album",
+  "idleBackgroundNone": "None",
+  "coverSizeSmall": "Small",
+  "coverSizeMedium": "Medium",
+  "coverSizeLarge": "Large",
+  "interfaceSizeSmallest": "80 %",
+  "interfaceSizeSmaller": "90 %",
+  "interfaceSizeStandard": "100 %",
+  "interfaceSizeLarger": "115 %",
+  "interfaceSizeLarge": "130 %",
+  "interfaceSizeLargest": "150 %",
+  "homeShelfRecent": "Recently played",
+  "homeShelfMixes": "Mixes for you",
+  "homeShelfNewest": "Recently added",
+  "homeShelfPlaylists": "Recent playlists",
+  "homeShelfFrequent": "Most played",
+  "homeShelfRandom": "Discover",
+  "homeShelfStarred": "Favourites",
+  "homeShelfDownloaded": "Downloaded",
+  "librarySectionPlaylists": "Playlists",
+  "librarySectionArtists": "Artists",
+  "librarySectionAlbums": "Albums",
+  "librarySectionGenres": "Genres",
+  "librarySectionYears": "Years",
+  "librarySectionSongs": "Songs",
+  "waveformStyleSmooth": "Smooth",
+  "waveformStyleDetailed": "Detailed",
+  "waveformStyleOff": "Off",
+  "albumSourceAlphabetical": "A to Z",
+  "albumSourceRecent": "Recently played",
+  "albumSourceNewest": "Recently added",
+  "albumSourceFrequent": "Most played",
+  "albumSourceRandom": "Random",
+  "albumSourceFavourites": "Favourites",
+  "albumSourceDownloaded": "Downloaded",
+  "albumSourceGenre": "A genre",
+  "albumSourceYears": "Years",
+  "songSourceDownloaded": "Downloaded",
+  "songSourceMix": "Mix",
+  "songSourceFavourites": "Favourites",
+  "playlistOwnerAll": "All",
+  "playlistOwnerMine": "Mine",
+  "playlistOwnerOthers": "Shared",
+  "playlistOwnerUsers": "By user",
+  "releaseKindAlbum": "Albums",
+  "releaseKindEp": "EPs",
+  "releaseKindSingle": "Singles",
+  "releaseKindLive": "Live",
+  "releaseKindCompilation": "Compilations",
+  "prefetchModeOff": "Off",
+  "prefetchModeWifi": "On Wi-Fi",
+  "prefetchModeAlways": "Always",
+  "downloadQualityOriginal": "Original",
+  "keyActionPlayPause": "Play or pause",
+  "keyActionNext": "Next track",
+  "keyActionPrevious": "Previous track",
+  "keyActionSeekForward": "Forward 10 seconds",
+  "keyActionSeekBack": "Back 10 seconds",
+  "keyActionVolumeUp": "Volume up",
+  "keyActionVolumeDown": "Volume down",
+  "keyActionShuffle": "Shuffle",
+  "keyActionRepeat": "Repeat",
+  "keyActionNowPlaying": "Open or close the player",
+  "keyActionHome": "Home",
+  "keyActionLibrary": "Library",
+  "keyActionSearch": "Search",
+  "keyActionBack": "Back",
+  "keyActionHelp": "Keyboard shortcuts",
+  "playlistSortRecent": "Recently played or changed",
+  "playlistSortChanged": "Recently changed",
+  "playlistSortName": "Name",
+  "playlistSortSongs": "Most songs",
+  "replayGainModeOff": "Off",
+  "replayGainModeTrack": "Track",
+  "replayGainModeAlbum": "Album",
+  "belowTabPlayed": "Played",
+  "belowTabQueue": "Queue",
+  "belowTabAlbum": "Album",
+  "belowTabArtist": "Artist",
+  "belowTabAbout": "About",
+  "belowTabSimilar": "Similar",
+  "favouriteSongs": "Favourite songs",
+  "downloadedSongs": "Downloaded songs",
+  "favouriteArtistsDownloaded": "Favourite artists · downloaded",
+  "favouriteArtists": "Favourite artists",
+  "downloadedArtists": "Downloaded artists",
+  "myPlaylists": "My playlists",
+  "sharedPlaylists": "Shared playlists",
+  "playlists3": "Playlists by {users}",
+  "@playlists3": {
+    "placeholders": {
+      "users": {
+        "type": "Object"
+      }
+    }
+  },
+  "unknownTitle": "Unknown title",
+  "unknownAlbum": "Unknown album",
+  "unknownArtist": "Unknown artist",
+  "untitledPlaylist": "Untitled playlist",
+  "enterFullUrlMusicAssistant": "Enter the full URL of Music Assistant, such as http://homeassistant.local:8095",
+  "serverClosedConnection": "The server closed the connection",
+  "musicAssistantRefused": "Music Assistant refused",
+  "wrongUsernamePassword": "Wrong username or password",
+  "musicAssistantRejectedTokenCheck": "Music Assistant rejected the token. Check it, or sign in with your username and password.",
+  "cannotReachMusicAssistantCheck": "Cannot reach Music Assistant at {url}. Check the URL, and that this device is on the same network.",
+  "@cannotReachMusicAssistantCheck": {
+    "placeholders": {
+      "url": {
+        "type": "Object"
+      }
+    }
+  },
+  "connectionMusicAssistantLost": "Connection to Music Assistant lost",
+  "commandFailed": "Command failed",
+  "notConnectedMusicAssistant": "Not connected to Music Assistant",
+  "httpSomethingFrontServerSuch": "HTTP {statusCode} from {endpoint}: something in front of the server, such as a proxy, asks for a login of its own",
+  "@httpSomethingFrontServerSuch": {
+    "placeholders": {
+      "statusCode": {
+        "type": "Object"
+      },
+      "endpoint": {
+        "type": "Object"
+      }
+    }
+  },
+  "http": "HTTP {statusCode} from {endpoint}",
+  "@http": {
+    "placeholders": {
+      "statusCode": {
+        "type": "Object"
+      },
+      "endpoint": {
+        "type": "Object"
+      }
+    }
+  },
+  "notSubsonicServer": "Not a Subsonic server",
+  "unknownError": "Unknown error",
+  "starting": "Starting…",
+  "removeLibrary": "Remove from library",
+  "addLibrary": "Add to library",
+  "startRadio": "Start radio",
+  "makePrivate": "Make private",
+  "makePublic": "Make public",
+  "onlyYouSee": "Only you see it",
+  "everyUserServerSees": "Every user of the server sees it",
+  "goArtist": "Go to artist",
+  "go": "Go to {artist}",
+  "@go": {
+    "placeholders": {
+      "artist": {
+        "type": "Object"
+      }
+    }
+  },
+  "nothingHereYet": "Nothing here yet",
+  "wrongUsernamePassword2": "Wrong username or password.",
+  "cannotReachServer": "Cannot reach the server: {e}",
+  "@cannotReachServer": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "appearance": "Appearance",
+  "cellular": "On cellular",
+  "listeningHistory": "Listening history",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "waitingWiFi": "Waiting for Wi-Fi",
+  "waiting": "Waiting",
+  "paused": "Paused",
+  "failed": "Failed",
+  "playlist2": "Playlist",
+  "mixBased": "Mix based on {name}",
+  "@mixBased": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "mixesNeedServer": "Mixes need the server",
+  "mixesNeedSonicSimilarityServer": "Mixes need sonic similarity on the server",
+  "suggested": "Suggested",
+  "addedYou": "Added by you",
+  "song": "Song",
+  "searchSongsAdd": "Search for songs to add",
+  "already": "Already in {name}",
+  "@already": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "someSongsAre": "Some songs are in {name}",
+  "@someSongsAre": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "songPlaylistAlready": "This song is in the playlist already.",
+  "theseSongsArePlaylistAlready": "These songs are in the playlist already.",
+  "playingPhone": "Playing on this phone",
+  "pause": "Pause",
+  "repeatOne": "Repeat one",
+  "repeatOff": "Repeat off",
+  "searchDownloadedMusic": "Search downloaded music",
+  "artistsAlbumsSongs": "Artists, albums, songs",
+  "noResultsYourLibrary": "No results in your library",
+  "noResults": "No results",
+  "pausesPlaybackAfterWhile": "Pauses playback after a while",
+  "pausesEndSong": "Pauses at the end of this song",
+  "pausesEndAlbum": "Pauses at the end of this album",
+  "pauses": "Pauses in {left}",
+  "@pauses": {
+    "placeholders": {
+      "left": {
+        "type": "Object"
+      }
+    }
+  },
+  "sourceCode": "Source code",
+  "releasesChanges": "Releases and changes",
+  "reportProblem": "Report a problem",
+  "licence": "Licence",
+  "layout": "Layout",
+  "lists": "Lists",
+  "player": "Player",
+  "tabs": "Tabs",
+  "twoFiveTabsPressDrag": "From two to five tabs. Press and drag to reorder.",
+  "enterAddressServer": "Enter the address of the server.",
+  "enterUsername": "Enter the username.",
+  "enterApiKey": "Enter the API key.",
+  "enterPassword": "Enter the password.",
+  "findsNewChangedMusicServer": "Finds new and changed music on the server",
+  "scanning": "Scanning…",
+  "scanningSongsSoFar": "Scanning… {count} songs so far",
+  "@scanningSongsSoFar": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "lastScan": "Last scan {dateTime}",
+  "@lastScan": {
+    "placeholders": {
+      "dateTime": {
+        "type": "Object"
+      }
+    }
+  },
+  "waitingMusicAssistant": "Waiting for Music Assistant",
+  "paired": "Paired",
+  "notPaired": "Not paired",
+  "group": "Group {groupName}",
+  "@group": {
+    "placeholders": {
+      "groupName": {
+        "type": "Object"
+      }
+    }
+  },
+  "musicAssistantFindsPhoneLocal": "Music Assistant finds the phone on the local network.",
+  "songInfoExternalProvider": "Song info, from an external provider",
+  "endlessRadioOffWhileRepeat": "Endless radio is off while repeat is on",
+  "endlessRadio2": "Endless radio on",
+  "endlessRadioOff": "Endless radio off",
+  "more": "More",
+  "moreSleepTimer": "More, sleep timer on",
+  "onText": "On",
+  "version2": "Version {info}",
+  "@version2": {
+    "placeholders": {
+      "info": {
+        "type": "Object"
+      }
+    }
+  },
+  "sourceCodeLicences": "Source code and licences",
+  "noLyrics": "No lyrics",
+  "noLyricsSong": "No lyrics for this song",
+  "recentlyDownloaded": "Recently downloaded",
+  "closeSearch": "Close search",
+  "source": "Source",
+  "downloadedFile": "Downloaded file",
+  "musicAssistantServer": "Music Assistant, from the server",
+  "streamTranscodedServer": "Stream, transcoded by the server",
+  "streamServer": "Stream from the server",
+  "format": "Format",
+  "bitRate": "Bit rate",
+  "typeText": "Type",
+  "sampleRate": "Sample rate",
+  "bitDepth": "Bit depth",
+  "channels": "Channels",
+  "mono": "Mono",
+  "stereo": "Stereo",
+  "size": "Size",
+  "length": "Length",
+  "trackGain": "Track gain",
+  "albumGain": "Album gain",
+  "year": "Year",
+  "plays": "Plays",
+  "lastPlayed": "Last played",
+  "added": "Added",
+  "file": "File",
+  "songsAhead": "Songs ahead",
+  "loudness": "Loudness",
+  "transitions": "Transitions",
+  "musicAssistantFetchesOriginalFile": "Music Assistant fetches the original file from the server and converts it for each speaker itself, so this setting applies to this device only.",
+  "songPlaysDownloadQualityDownloads": "This song plays from its download. The quality of downloads is under Settings, Downloads.",
+  "originalPlaysFileServerOthers": "Original plays the file as it is on the server. The others ask the server to transcode, which uses less data.",
+  "stopSyncing": "Stop syncing {player}",
+  "@stopSyncing": {
+    "placeholders": {
+      "player": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncText": "Sync {player} with {leaderName}",
+  "@syncText": {
+    "placeholders": {
+      "player": {
+        "type": "Object"
+      },
+      "leaderName": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncDevice": "Sync this device with {current}",
+  "@syncDevice": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      }
+    }
+  },
+  "musicAssistantRejectedSign": "Music Assistant rejected the sign-in",
+  "connectingMusicAssistant": "Connecting to Music Assistant…",
+  "musicAssistantNotReachable": "Music Assistant is not reachable",
+  "pause2": "Pause {name}",
+  "@pause2": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "play3": "Play {name}",
+  "@play3": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "connection": "Connection",
+  "localAddressUse": "Local address · in use",
+  "localAddressUsedHomeNetwork": "Local address · used on the home network",
+  "answeredMs": "Answered in {responseTime} ms",
+  "@answeredMs": {
+    "placeholders": {
+      "responseTime": {
+        "type": "Object"
+      }
+    }
+  },
+  "testing": "Testing…",
+  "aboutServer": "About the server",
+  "notReported": "Not reported",
+  "externalSources": "External sources",
+  "reloadsArtistsAlbumsPlaylistsServer": "Reloads artists, albums and playlists from the server. Downloads keep their details.",
+  "clearing": "Clearing…",
+  "reloadingDownloadedItems": "Reloading downloaded items… {done} of {total}",
+  "@reloadingDownloadedItems": {
+    "placeholders": {
+      "done": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "notAllowedUser": "Not allowed for this user",
+  "serverDoesNotAnswer": "The server does not answer",
+  "leaveEmptyKeep": "Leave empty to keep it",
+  "connecting": "Connecting…",
+  "accessTokenInvalidExpiredSign": "The access token is invalid or expired. Sign in again.",
+  "notReachablePufferRetriesBackground": "Not reachable. Puffer retries in the background.",
+  "streamUrlsYourSubsonicServer": "As stream URLs of your Subsonic server. Add the same server to Music Assistant as an OpenSubsonic provider for full metadata and gapless playback.",
+  "throughOpensubsonicProviderMusicAssistant": "Through the OpenSubsonic provider of Music Assistant.",
+  "quality": "Quality",
+  "libraryFolder": "Library folder",
+  "storageArtist": "Storage by artist",
+  "downloadsAreUpDate": "Downloads are up to date",
+  "noneDownloadsStayInsidePuffer": "None: downloads stay inside Puffer",
+  "useFolder": "Use this folder",
+  "fromServer": "From {server}",
+  "@fromServer": {
+    "placeholders": {
+      "server": {
+        "type": "Object"
+      }
+    }
+  },
+  "connectedTo": "Connected to {server}",
+  "@connectedTo": {
+    "placeholders": {
+      "server": {
+        "type": "Object"
+      }
+    }
+  },
+  "streamingQualityOnCellular": "Streaming quality on cellular",
+  "streamingQualityOnWifi": "Streaming quality on Wi-Fi",
+  "connected": "Connected",
+  "connectedVersion": "Connected · version {version}",
+  "@connectedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  },
+  "songCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@songCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumCount": "{count, plural, =1{1 album} other{{count} albums}}",
+  "@albumCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsCouldNotBeChecked": "{count, plural, =1{1 download could not be checked} other{{count} downloads could not be checked}}",
+  "@downloadsCouldNotBeChecked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stoppedAt": "stopped at {song}",
+  "@stoppedAt": {
+    "placeholders": {
+      "song": {
+        "type": "Object"
+      }
+    }
+  },
+  "decade": "{year}s",
+  "@decade": {
+    "description": "A decade, from its first year: 1990s.",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "starCount": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@starCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsFailed": "{count, plural, =1{1 download failed} other{{count} downloads failed}}",
+  "@downloadsFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playingNow": "playing"
+}

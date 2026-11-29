@@ -20,6 +20,7 @@ import '../home/home_page.dart';
 import 'add_songs_sheet.dart';
 import 'playlist_edit.dart';
 import '../../ui/widgets/backdrop.dart';
+import '../../l10n/l10n.dart';
 
 /// A playlist with its tracks: from the cache at once when there is one, then from the server. Large playlists thus open without waiting for the server, and downloaded ones always do.
 final playlistProvider = StreamProvider.autoDispose.family<Playlist, String>((
@@ -118,8 +119,8 @@ class _PlaylistBodyState extends ConsumerState<_PlaylistBody> {
     setState(() => _entries = [...before]..removeAt(index));
     _save(() => client.updatePlaylist(id, songIndexesToRemove: [index]));
     showMessage(
-      'Removed ${before[index].title}',
-      action: 'Undo',
+      l10n.removedIndex(before[index].title),
+      action: l10n.undo,
       onAction: () {
         // The order before the removal, which puts the song back where it was.
         Future<void> restore() =>
@@ -144,7 +145,7 @@ class _PlaylistBodyState extends ConsumerState<_PlaylistBody> {
       kind: PinKind.playlist,
       id: p.id,
       title: p.name,
-      subtitle: countOf(_entries.length, 'song'),
+      subtitle: l10n.songCount(_entries.length),
       coverArt: p.coverArt,
       cover: PlaylistArtwork(p, size: 48),
       playlist: p,
@@ -174,7 +175,7 @@ class _PlaylistBodyState extends ConsumerState<_PlaylistBody> {
                 ...playlist.entries.map((t) => t.coverArt).nonNulls,
               ],
               label: playlistLabel(playlist),
-              detail: countOf(_entries.length, 'song'),
+              detail: l10n.songCount(_entries.length),
               size: side,
               radius: 8,
             )
@@ -182,14 +183,14 @@ class _PlaylistBodyState extends ConsumerState<_PlaylistBody> {
       title: playlist.name,
       subtitle: playlist.owner,
       details:
-          '${countOf(_entries.length, 'song')} · ${formatDuration(playlist.duration)}',
+          '${l10n.songCount(_entries.length)} · ${formatDuration(playlist.duration)}',
       tracks: _entries,
       pinKind: PinKind.playlist,
       pinId: playlist.id,
       actions: [
         if (editable)
           IconButton(
-            tooltip: 'Add songs',
+            tooltip: l10n.addSongs,
             icon: const Icon(Icons.add),
             onPressed: _addSongs,
           ),
@@ -210,7 +211,7 @@ class _PlaylistBodyState extends ConsumerState<_PlaylistBody> {
               child: Center(
                 child: FilledButton.tonalIcon(
                   icon: const Icon(Icons.add),
-                  label: const Text('Add songs'),
+                  label: Text(l10n.addSongs),
                   onPressed: _addSongs,
                 ),
               ),

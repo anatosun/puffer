@@ -10,6 +10,7 @@ import 'settings_section.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 class PlaybackSettingsPage extends ConsumerWidget {
   const PlaybackSettingsPage({super.key});
@@ -20,27 +21,25 @@ class PlaybackSettingsPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Playback'),
+          title: Text(l10n.playback),
           actions: const [PageOutputButton()],
         ),
         body: ListView(
           children: [
-            const SettingsSection('Streaming quality'),
-            StreamingQualityTile('On Wi-Fi', wifiQualityProvider),
-            StreamingQualityTile('On cellular', cellularQualityProvider),
-            const Padding(
+            SettingsSection(l10n.streamingQuality),
+            StreamingQualityTile(l10n.prefetchModeWifi, wifiQualityProvider),
+            StreamingQualityTile(l10n.cellular, cellularQualityProvider),
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'Downloaded music always plays from the file. The server transcodes streams below the original quality.',
+                l10n.downloadedMusicAlwaysPlaysFile,
                 style: TextStyle(fontSize: 13),
               ),
             ),
-            const SettingsSection('Songs ahead'),
+            SettingsSection(l10n.songsAhead),
             ListTile(
-              title: const Text('Fetch upcoming songs'),
-              subtitle: const Text(
-                'The song that plays and the next three are fetched in full, so the next ones play through gaps in the connection',
-              ),
+              title: Text(l10n.fetchUpcomingSongs),
+              subtitle: Text(l10n.songPlaysNextThreeAre),
               trailing: DropdownButton<PrefetchMode>(
                 value: ref.watch(prefetchModeProvider),
                 underline: const SizedBox.shrink(),
@@ -53,10 +52,8 @@ class PlaybackSettingsPage extends ConsumerWidget {
               ),
             ),
             ListTile(
-              title: const Text('Space for songs ahead'),
-              subtitle: const Text(
-                'Above it, the songs played longest ago are deleted first',
-              ),
+              title: Text(l10n.spaceSongsAhead),
+              subtitle: Text(l10n.aboveSongsPlayedLongestAgo),
               trailing: DropdownButton<int>(
                 value: ref.watch(prefetchLimitProvider),
                 underline: const SizedBox.shrink(),
@@ -69,19 +66,17 @@ class PlaybackSettingsPage extends ConsumerWidget {
               ),
             ),
             ListTile(
-              title: const Text('Clear songs ahead'),
+              title: Text(l10n.clearSongsAhead),
               subtitle: Text(switch (ref.watch(prefetchSizeProvider)) {
                 AsyncData(:final value) => '${formatBytes(value)} in use',
                 _ => '…',
               }),
               onTap: () => ref.read(clearPrefetchCacheProvider)(),
             ),
-            const SettingsSection('Loudness'),
+            SettingsSection(l10n.loudness),
             ListTile(
-              title: const Text('Normalise volume'),
-              subtitle: const Text(
-                'Uses the ReplayGain values the server reports. Album keeps the differences between the songs of an album.',
-              ),
+              title: Text(l10n.normaliseVolume),
+              subtitle: Text(l10n.usesReplaygainValuesServerReports),
               trailing: DropdownButton<ReplayGainMode>(
                 value: ref.watch(replayGainProvider),
                 underline: const SizedBox.shrink(),
@@ -92,12 +87,10 @@ class PlaybackSettingsPage extends ConsumerWidget {
                 onChanged: (m) => ref.read(replayGainProvider.notifier).set(m!),
               ),
             ),
-            const SettingsSection('Transitions'),
+            SettingsSection(l10n.transitions),
             ListTile(
-              title: const Text('Crossfade'),
-              subtitle: const Text(
-                'One song fades into the next. Songs of the same album always follow each other without a fade.',
-              ),
+              title: Text(l10n.crossfade),
+              subtitle: Text(l10n.oneSongFadesIntoNext),
               trailing: DropdownButton<int>(
                 value: ref.watch(crossfadeProvider),
                 underline: const SizedBox.shrink(),
@@ -105,7 +98,7 @@ class PlaybackSettingsPage extends ConsumerWidget {
                   for (final s in CrossfadeNotifier.choices)
                     DropdownMenuItem(
                       value: s,
-                      child: Text(s == 0 ? 'Off' : '$s s'),
+                      child: Text(s == 0 ? l10n.replayGainModeOff : '$s s'),
                     ),
                 ],
                 onChanged: (s) => ref.read(crossfadeProvider.notifier).set(s!),
@@ -114,29 +107,23 @@ class PlaybackSettingsPage extends ConsumerWidget {
             // Endless radio picks songs that sound alike, which needs the `sonicSimilarity` extension.
             if (ref.watch(canMixProvider))
               SwitchListTile(
-                title: const Text('Endless radio'),
-                subtitle: const Text(
-                  'When the queue reaches its last song, songs that sound like it are added',
-                ),
+                title: Text(l10n.endlessRadio),
+                subtitle: Text(l10n.whenQueueReachesLastSong),
                 value: ref.watch(endlessRadioProvider),
                 onChanged: (v) =>
                     ref.read(endlessRadioProvider.notifier).set(v),
               ),
-            const SettingsSection('Listening history'),
+            SettingsSection(l10n.listeningHistory),
             SwitchListTile(
-              title: const Text('Report plays to the server'),
-              subtitle: const Text(
-                'Keeps "Recently played" and "Most played" up to date',
-              ),
+              title: Text(l10n.reportPlaysServer),
+              subtitle: Text(l10n.keepsRecentlyPlayedMostPlayed),
               value: ref.watch(scrobblingProvider),
               onChanged: (v) => ref.read(scrobblingProvider.notifier).set(v),
             ),
             if (ref.watch(maCredentialsProvider) != null)
               SwitchListTile(
-                title: const Text('Also on Music Assistant'),
-                subtitle: const Text(
-                  'Reports what plays on Music Assistant speakers as your plays',
-                ),
+                title: Text(l10n.alsoMusicAssistant),
+                subtitle: Text(l10n.reportsWhatPlaysMusicAssistant),
                 value:
                     ref.watch(scrobblingProvider) &&
                     ref.watch(maScrobblingProvider),

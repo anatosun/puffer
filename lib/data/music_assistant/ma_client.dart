@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'ma_models.dart';
+import '../../l10n/l10n.dart';
 
 class MaException implements Exception {
   const MaException(this.code, this.message);
@@ -39,9 +40,7 @@ Uri normaliseMaUrl(String input) {
   if (uri == null ||
       (uri.scheme != 'http' && uri.scheme != 'https') ||
       uri.host.isEmpty) {
-    throw const FormatException(
-      'Enter the full URL of Music Assistant, such as http://homeassistant.local:8095',
-    );
+    throw FormatException(l10n.enterFullUrlMusicAssistant);
   }
   final path = uri.path.endsWith('/')
       ? uri.path.substring(0, uri.path.length - 1)
@@ -72,7 +71,7 @@ Future<MaJson> _askOnce(
     );
     // Music Assistant speaks first, with its server info.
     if (!await iterator.moveNext()) {
-      throw const MaException(0, 'The server closed the connection');
+      throw MaException(0, l10n.serverClosedConnection);
     }
     channel.sink.add(
       jsonEncode({'message_id': 'once', 'command': command, 'args': args}),
@@ -83,12 +82,12 @@ Future<MaJson> _askOnce(
       if (message.containsKey('error_code')) {
         throw MaException(
           message['error_code'] as int,
-          message['details'] as String? ?? 'Music Assistant refused',
+          message['details'] as String? ?? l10n.musicAssistantRefused,
         );
       }
       return message['result'] as MaJson? ?? const <String, dynamic>{};
     }
-    throw const MaException(0, 'The server closed the connection');
+    throw MaException(0, l10n.serverClosedConnection);
   }
 
   try {
@@ -115,7 +114,7 @@ Future<String> maLogin(
   if (result['success'] != true || token == null) {
     throw MaException(
       401,
-      result['error'] as String? ?? 'Wrong username or password',
+      result['error'] as String? ?? l10n.wrongUsernamePassword,
     );
   }
   return token;
@@ -135,10 +134,9 @@ Future<void> maCheckToken(
 /// What a sign-in that failed with [error] tells the person, for Music Assistant at the address [url].
 String maSignInError(Object error, String url) => switch (error) {
   FormatException(:final message) => message,
-  MaException(code: 20 || 21 || 23) => 'Music Assistant rejected the token. Check it, or sign in with your username and password.',
+  MaException(code: 20 || 21 || 23) => l10n.musicAssistantRejectedTokenCheck,
   MaException(:final message) => message,
-  _ =>
-    'Cannot reach Music Assistant at $url. Check the URL, and that this device is on the same network.',
+  _ => l10n.cannotReachMusicAssistantCheck(url),
 };
 
 /// A connection to Music Assistant that authenticates with a token, reconnects after drops, and keeps the state of players and queues current from events.
@@ -288,9 +286,7 @@ class MusicAssistantClient {
     _channel = null;
     for (final c in _pending.values) {
       if (!c.isCompleted) {
-        c.completeError(
-          const MaException(0, 'Connection to Music Assistant lost'),
-        );
+        c.completeError(MaException(0, l10n.connectionMusicAssistantLost));
       }
     }
     _pending.clear();
@@ -323,7 +319,7 @@ class MusicAssistantClient {
       completer.completeError(
         MaException(
           message['error_code'] as int? ?? 0,
-          message['details'] as String? ?? 'Command failed',
+          message['details'] as String? ?? l10n.commandFailed,
         ),
       );
       return;
@@ -413,9 +409,7 @@ class MusicAssistantClient {
         : const Duration(seconds: 30);
     final channel = _channel;
     if (channel == null) {
-      return Future.error(
-        const MaException(0, 'Not connected to Music Assistant'),
-      );
+      return Future.error(MaException(0, l10n.notConnectedMusicAssistant));
     }
     final id = '${++_nextId}';
     final completer = Completer<Object?>();

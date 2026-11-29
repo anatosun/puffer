@@ -1,3 +1,5 @@
+import '../../l10n/l10n.dart';
+
 // Domain models built from Subsonic JSON. Each model keeps the JSON it was built from, so the cache stores and restores it unchanged.
 
 typedef Json = Map<String, dynamic>;
@@ -119,7 +121,7 @@ class Track {
   final Json json;
 
   String get id => json['id'] as String;
-  String get title => json['title'] as String? ?? 'Unknown title';
+  String get title => json['title'] as String? ?? l10n.unknownTitle;
   String? get album => json['album'] as String?;
   String? get albumId => json['albumId'] as String?;
   String? get artist => json['artist'] as String?;
@@ -147,7 +149,7 @@ class Album {
 
   String get id => json['id'] as String;
   String get name =>
-      json['name'] as String? ?? json['title'] as String? ?? 'Unknown album';
+      json['name'] as String? ?? json['title'] as String? ?? l10n.unknownAlbum;
   String? get artist => json['artist'] as String?;
   String? get artistId => json['artistId'] as String?;
   List<ArtistLink> get artists => _artistLinks(json);
@@ -186,15 +188,20 @@ class Album {
 
 /// Release kinds in the order the artist page lists them.
 enum ReleaseKind {
-  album('Albums'),
-  ep('EPs'),
-  single('Singles'),
-  live('Live'),
-  compilation('Compilations');
+  album,
+  ep,
+  single,
+  live,
+  compilation;
 
-  const ReleaseKind(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    ReleaseKind.album => l10n.releaseKindAlbum,
+    ReleaseKind.ep => l10n.releaseKindEp,
+    ReleaseKind.single => l10n.releaseKindSingle,
+    ReleaseKind.live => l10n.releaseKindLive,
+    ReleaseKind.compilation => l10n.releaseKindCompilation,
+  };
 }
 
 class Artist {
@@ -204,7 +211,7 @@ class Artist {
   final Json json;
 
   String get id => json['id'] as String;
-  String get name => json['name'] as String? ?? 'Unknown artist';
+  String get name => json['name'] as String? ?? l10n.unknownArtist;
   String? get coverArt => json['coverArt'] as String?;
   int get albumCount => json['albumCount'] as int? ?? 0;
   bool get starred => json['starred'] != null;
@@ -220,7 +227,7 @@ class Playlist {
   final Json json;
 
   String get id => json['id'] as String;
-  String get name => json['name'] as String? ?? 'Untitled playlist';
+  String get name => json['name'] as String? ?? l10n.untitledPlaylist;
   String? get owner => json['owner'] as String?;
   String? get coverArt => json['coverArt'] as String?;
   int get songCount => json['songCount'] as int? ?? 0;

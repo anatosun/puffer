@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../ui/theme.dart';
 import '../../app/playlist_history.dart';
 import '../../app/providers.dart';
 import '../../data/subsonic/models.dart';
@@ -12,6 +11,7 @@ import '../../ui/widgets/tiles.dart';
 import '../home/home_page.dart';
 import 'playlist_page.dart';
 import '../../ui/sheets.dart';
+import '../../l10n/l10n.dart';
 
 /// Whether the signed-in person may edit [playlist].
 bool ownsPlaylist(WidgetRef ref, Playlist playlist) {
@@ -39,7 +39,7 @@ Future<String?> _askName(
   BuildContext context, {
   required String title,
   String initial = '',
-}) => askText(context, title: title, initial: initial, label: 'Name');
+}) => askText(context, title: title, initial: initial, label: l10n.name);
 
 /// Lets the person pick one of their playlists, or create one, and adds the tracks to it.
 Future<void> showAddToPlaylist(
@@ -70,7 +70,7 @@ Future<void> showAddToPlaylist(
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
-                'Add to playlist',
+                l10n.addPlaylist,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
@@ -85,14 +85,14 @@ Future<void> showAddToPlaylist(
                 ),
                 child: const Icon(Icons.add),
               ),
-              title: const Text('New playlist'),
+              title: Text(l10n.newPlaylist),
               onTap: () => Navigator.pop(context, 'new'),
             ),
             for (final p in playlists)
               ListTile(
                 leading: PlaylistArtwork(p, size: 48),
                 title: Text(p.name),
-                subtitle: Text(countOf(p.songCount, 'song')),
+                subtitle: Text(l10n.songCount(p.songCount)),
                 onTap: () => Navigator.pop(context, p),
               ),
           ],
@@ -139,7 +139,7 @@ Future<void> addToPlaylist(
     if (add == null || add.isEmpty) return;
     await client.updatePlaylist(choice.id, songIdsToAdd: add);
     await playlistsChanged(container, choice.id);
-    showMessage('Added to ${choice.name}');
+    showMessage(l10n.addedChoice(choice.name));
   } on Exception catch (e) {
     showMessage('$e');
   }
@@ -171,27 +171,27 @@ Future<List<String>?> _confirmDuplicates(
   final choice = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(all ? 'Already in $name' : 'Some songs are in $name'),
+      title: Text(all ? l10n.already(name) : l10n.someSongsAre(name)),
       content: Text(
         all
             ? total == 1
-                  ? 'This song is in the playlist already.'
-                  : 'These songs are in the playlist already.'
+                  ? l10n.songPlaylistAlready
+                  : l10n.theseSongsArePlaylistAlready
             : '${split.duplicates} of $total songs are in the playlist already.',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         if (!all)
           TextButton(
             onPressed: () => Navigator.pop(context, 'new'),
-            child: const Text('Skip them'),
+            child: Text(l10n.skipThem),
           ),
         FilledButton(
           onPressed: () => Navigator.pop(context, 'all'),
-          child: const Text('Add anyway'),
+          child: Text(l10n.addAnyway),
         ),
       ],
     ),
@@ -214,7 +214,7 @@ Future<void> createPlaylistFrom(
   final container = ProviderScope.containerOf(context, listen: false);
   final name = await _askName(
     context,
-    title: 'New playlist',
+    title: l10n.newPlaylist,
     initial: initialName,
   );
   if (name == null || name.isEmpty) return;
@@ -223,7 +223,7 @@ Future<void> createPlaylistFrom(
         .read(clientProvider)!
         .createPlaylist(name: name, songIds: ids);
     await playlistsChanged(container);
-    showMessage('Created $name');
+    showMessage(l10n.createdName(name));
   } on Exception catch (e) {
     showMessage('$e');
   }
@@ -233,12 +233,12 @@ Future<void> createPlaylistFrom(
 Future<void> createPlaylist(BuildContext context, WidgetRef ref) async {
   // The ref of a menu that closed before a dialog returns is unusable; the container of the app is not.
   final container = ProviderScope.containerOf(context, listen: false);
-  final name = await _askName(context, title: 'New playlist');
+  final name = await _askName(context, title: l10n.newPlaylist);
   if (name == null || name.isEmpty) return;
   try {
     await container.read(clientProvider)!.createPlaylist(name: name);
     await playlistsChanged(container);
-    showMessage('Created $name');
+    showMessage(l10n.createdName(name));
   } on Exception catch (e) {
     showMessage('$e');
   }
@@ -328,7 +328,7 @@ class _DetailsDialogState extends State<_DetailsDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Edit playlist'),
+    title: Text(l10n.editPlaylist),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -337,20 +337,20 @@ class _DetailsDialogState extends State<_DetailsDialog> {
             controller: _name,
             autofocus: true,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: InputDecoration(labelText: l10n.name),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _comment,
             minLines: 1,
             maxLines: 4,
-            decoration: const InputDecoration(labelText: 'Description'),
+            decoration: InputDecoration(labelText: l10n.description),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Public'),
-            subtitle: const Text('Other users of the server see it'),
+            title: Text(l10n.public),
+            subtitle: Text(l10n.otherUsersServerSee),
             value: _public,
             onChanged: (v) => setState(() => _public = v),
           ),
@@ -360,9 +360,9 @@ class _DetailsDialogState extends State<_DetailsDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(l10n.cancel),
       ),
-      FilledButton(onPressed: _save, child: const Text('Save')),
+      FilledButton(onPressed: _save, child: Text(l10n.save)),
     ],
   );
 }
@@ -378,18 +378,16 @@ Future<bool> deletePlaylist(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('Delete ${playlist.name}?'),
-      content: const Text(
-        'The playlist is deleted on the server. Its songs stay in your library.',
-      ),
+      title: Text(l10n.deletePlaylist2(playlist.name)),
+      content: Text(l10n.playlistDeletedServerSongsStay),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Delete'),
+          child: Text(l10n.delete),
         ),
       ],
     ),

@@ -9,6 +9,7 @@ import '../../ui/widgets/backdrop.dart';
 import 'server_settings.dart';
 import 'settings_section.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 class ServerSettingsPage extends ConsumerWidget {
   const ServerSettingsPage({super.key});
@@ -27,19 +28,19 @@ class ServerSettingsPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Server'),
+          title: Text(l10n.server),
           actions: const [PageOutputButton()],
         ),
         body: ListView(
           children: [
-            const SettingsSection('Connection'),
+            SettingsSection(l10n.connection),
             ListTile(
               leading: const Icon(Icons.dns_outlined),
               title: Text(credentials.baseUrl),
               subtitle: Text(
                 [
                   credentials.username,
-                  if (credentials.apiKey != null) 'API key',
+                  if (credentials.apiKey != null) l10n.apiKey,
                 ].join(' · '),
               ),
             ),
@@ -49,40 +50,40 @@ class ServerSettingsPage extends ConsumerWidget {
                 title: Text(local),
                 subtitle: Text(
                   active == local
-                      ? 'Local address · in use'
-                      : 'Local address · used on the home network',
+                      ? l10n.localAddressUse
+                      : l10n.localAddressUsedHomeNetwork,
                 ),
               ),
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('Edit connection'),
-              subtitle: const Text(
-                'Address, local address and sign-in, without losing downloads',
-              ),
+              title: Text(l10n.editConnection),
+              subtitle: Text(l10n.addressLocalAddressSignWithout),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/server/connection'),
             ),
             ListTile(
               leading: const Icon(Icons.network_check),
-              title: const Text('Test connection'),
+              title: Text(l10n.testConnection),
               subtitle: Text(switch (info) {
-                _ when offline => 'Offline',
-                AsyncData(value: final i?) =>
-                  'Answered in ${i.responseTime.inMilliseconds} ms',
+                _ when offline => l10n.offline,
+                AsyncData(value: final i?) => l10n.answeredMs(
+                  i.responseTime.inMilliseconds,
+                ),
                 AsyncError(:final error) => _errorText(error),
-                _ => 'Testing…',
+                _ => l10n.testing,
               }),
               onTap: offline ? null : () => ref.invalidate(serverInfoProvider),
             ),
-            const SettingsSection('About the server'),
+            SettingsSection(l10n.aboutServer),
             ListTile(
-              title: const Text('Software'),
+              title: Text(l10n.software),
               subtitle: Text(
-                info.value?.server ?? (offline ? 'Offline' : 'Not reported'),
+                info.value?.server ??
+                    (offline ? l10n.offline : l10n.notReported),
               ),
             ),
             ListTile(
-              title: const Text('Subsonic API'),
+              title: Text(l10n.subsonicApi),
               subtitle: Text(
                 [
                   if (info.value case final i?) i.apiVersion,
@@ -92,7 +93,7 @@ class ServerSettingsPage extends ConsumerWidget {
             ),
             if (extensions.isNotEmpty)
               ExpansionTile(
-                title: const Text('OpenSubsonic extensions'),
+                title: Text(l10n.opensubsonicExtensions),
                 subtitle: Text('${extensions.length}'),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
@@ -109,30 +110,31 @@ class ServerSettingsPage extends ConsumerWidget {
             // A person who switched the setting on keeps the switch, even when the proxy stops reporting itself.
             if (reportsOctoFiesta(extensions) ||
                 ref.watch(externalInBackgroundProvider)) ...[
-              const SettingsSection('External sources'),
+              SettingsSection(l10n.externalSources),
               SwitchListTile(
                 secondary: const Icon(Icons.cloud_download_outlined),
-                title: const Text('Skip external songs in the background'),
-                subtitle: const Text(
-                  'Songs a proxy like octo-fiesta fetches from outside your library are left out',
-                ),
+                title: Text(l10n.skipExternalSongsBackground),
+                subtitle: Text(l10n.songsProxyLikeOctoFiesta),
                 value: !ref.watch(externalInBackgroundProvider),
                 onChanged: (skip) =>
                     ref.read(externalInBackgroundProvider.notifier).set(!skip),
               ),
             ],
-            const SettingsSection('Library'),
+            SettingsSection(l10n.keyActionLibrary),
             if (!offline && (ref.watch(isAdminProvider).value ?? false))
               const _ScanTile(),
             ListTile(
               leading: const Icon(Icons.refresh),
-              title: const Text('Refresh library cache'),
+              title: Text(l10n.refreshLibraryCache),
               subtitle: Text(
                 refresh == null
-                    ? 'Reloads artists, albums and playlists from the server. Downloads keep their details.'
+                    ? l10n.reloadsArtistsAlbumsPlaylistsServer
                     : refresh.total == 0
-                    ? 'Clearing…'
-                    : 'Reloading downloaded items… ${refresh.done} of ${refresh.total}',
+                    ? l10n.clearing
+                    : l10n.reloadingDownloadedItems(
+                        refresh.done,
+                        refresh.total,
+                      ),
               ),
               trailing: refresh == null
                   ? null
@@ -154,18 +156,16 @@ class ServerSettingsPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Refresh library cache?'),
-        content: const Text(
-          'The saved copy of the library is cleared and loads again from the server as you browse. Downloaded music stays and keeps working offline.',
-        ),
+        title: Text(l10n.refreshLibraryCache2),
+        content: Text(l10n.savedCopyLibraryClearedLoads),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Refresh'),
+            child: Text(l10n.refresh),
           ),
         ],
       ),
@@ -183,7 +183,7 @@ class _ScanTile extends ConsumerWidget {
     final scanning = scan.value?.scanning ?? false;
     return ListTile(
       leading: const Icon(Icons.manage_search),
-      title: const Text('Scan library'),
+      title: Text(l10n.scanLibrary),
       subtitle: Text(switch (scan) {
         AsyncError(:final error) => _errorText(error),
         _ => scanStatusLabel(scan.value),
@@ -202,10 +202,10 @@ class _ScanTile extends ConsumerWidget {
 }
 
 String _errorText(Object error) => switch (error) {
-  SubsonicException(code: 40) => 'Wrong username or password',
-  SubsonicException(code: 50) => 'Not allowed for this user',
+  SubsonicException(code: 40) => l10n.wrongUsernamePassword,
+  SubsonicException(code: 50) => l10n.notAllowedUser,
   SubsonicException(:final message) => message,
-  _ => 'The server does not answer',
+  _ => l10n.serverDoesNotAnswer,
 };
 
 extension on String {
@@ -265,7 +265,7 @@ class _ConnectionSettingsPageState
     } on SubsonicException catch (e) {
       setState(() => _error = _errorText(e));
     } on Exception catch (e) {
-      setState(() => _error = 'Cannot reach the server: $e');
+      setState(() => _error = l10n.cannotReachServer(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -273,12 +273,12 @@ class _ConnectionSettingsPageState
 
   @override
   Widget build(BuildContext context) {
-    final keepHint = _current.apiKey == null ? 'Leave empty to keep it' : null;
+    final keepHint = _current.apiKey == null ? l10n.leaveEmptyKeep : null;
     return Backdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Edit connection'),
+          title: Text(l10n.editConnection),
           actions: const [PageOutputButton()],
         ),
         body: ListView(
@@ -288,8 +288,8 @@ class _ConnectionSettingsPageState
               controller: _url,
               keyboardType: TextInputType.url,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Server address',
+              decoration: InputDecoration(
+                labelText: l10n.serverAddress,
                 hintText: 'https://music.example.com',
               ),
             ),
@@ -298,10 +298,10 @@ class _ConnectionSettingsPageState
               controller: _local,
               keyboardType: TextInputType.url,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Local address (optional)',
+              decoration: InputDecoration(
+                labelText: l10n.localAddressOptional,
                 hintText: 'http://192.168.1.10:4533',
-                helperText: 'Used on Wi-Fi when the server answers there, which is faster and works when the internet is down',
+                helperText: l10n.usedWiFiWhenServer,
                 helperMaxLines: 3,
               ),
             ),
@@ -309,7 +309,7 @@ class _ConnectionSettingsPageState
             TextField(
               controller: _username,
               autocorrect: false,
-              decoration: const InputDecoration(labelText: 'Username'),
+              decoration: InputDecoration(labelText: l10n.username),
             ),
             const SizedBox(height: 12),
             if (_useApiKey)
@@ -317,9 +317,9 @@ class _ConnectionSettingsPageState
                 controller: _apiKey,
                 obscureText: true,
                 decoration: InputDecoration(
-                  labelText: 'API key',
+                  labelText: l10n.apiKey,
                   helperText: _current.apiKey != null
-                      ? 'Leave empty to keep it'
+                      ? l10n.leaveEmptyKeep
                       : null,
                 ),
               )
@@ -328,19 +328,19 @@ class _ConnectionSettingsPageState
                 controller: _password,
                 obscureText: true,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: l10n.password,
                   helperText: keepHint,
                 ),
                 onSubmitted: (_) => _save(),
               ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Use an API key'),
+              title: Text(l10n.useApiKey),
               value: _useApiKey,
               onChanged: (v) => setState(() => _useApiKey = v),
             ),
             Text(
-              'Downloads and the library cache stay. To connect to another server, sign out instead.',
+              l10n.downloadsLibraryCacheStayConnect,
               style: TextStyle(color: context.muted, fontSize: 13),
             ),
             const SizedBox(height: 16),
@@ -362,7 +362,7 @@ class _ConnectionSettingsPageState
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Save'),
+                  : Text(l10n.save),
             ),
           ],
         ),

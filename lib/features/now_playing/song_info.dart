@@ -8,6 +8,7 @@ import '../../playback/audio_format.dart';
 import '../../ui/theme.dart';
 import 'quality_sheet.dart';
 import '../../ui/sheets.dart';
+import '../../l10n/l10n.dart';
 
 /// What the server reports about [track], as label and value, in reading order. Fields the server leaves out are skipped. With [delivery], the rows describe what this device gets: a transcoded stream or download shows its own format, bit rate and size, and the file on the server moves to an "Original" row.
 List<(String, String)> songInfo(Track track, {Delivery? delivery}) {
@@ -41,61 +42,60 @@ List<(String, String)> songInfo(Track track, {Delivery? delivery}) {
   return [
     if (delivery != null)
       (
-        'Source',
+        l10n.source,
         switch (delivery.source) {
-          PlayingSource.download => 'Downloaded file',
-          PlayingSource.musicAssistant => 'Music Assistant, from the server',
-          PlayingSource.stream when transcoded =>
-            'Stream, transcoded by the server',
-          PlayingSource.stream => 'Stream from the server',
+          PlayingSource.download => l10n.downloadedFile,
+          PlayingSource.musicAssistant => l10n.musicAssistantServer,
+          PlayingSource.stream when transcoded => l10n.streamTranscodedServer,
+          PlayingSource.stream => l10n.streamServer,
         },
       ),
     if (transcoded) ...[
-      ('Format', delivery.format!.toUpperCase()),
+      (l10n.format, delivery.format!.toUpperCase()),
       if (deliveredBitRate(track, delivery) case final bitRate?)
-        ('Bit rate', '$bitRate kbps'),
+        (l10n.bitRate, '$bitRate kbps'),
     ] else ...[
-      ('Format', track.suffix.toUpperCase()),
-      if (text('contentType') case final type?) ('Type', type),
+      (l10n.format, track.suffix.toUpperCase()),
+      if (text('contentType') case final type?) (l10n.typeText, type),
       if (number('bitRate') case final bitRate? when bitRate > 0)
-        ('Bit rate', '$bitRate kbps'),
+        (l10n.bitRate, '$bitRate kbps'),
       if (rate != null && rate > 0)
         (
-          'Sample rate',
+          l10n.sampleRate,
           '${(rate / 1000).toStringAsFixed(rate % 1000 == 0 ? 0 : 1)} kHz',
         ),
       if (number('bitDepth') case final depth? when depth > 0)
-        ('Bit depth', '$depth-bit'),
+        (l10n.bitDepth, '$depth-bit'),
     ],
     if (channels != null && channels > 0)
       (
-        'Channels',
+        l10n.channels,
         switch (channels) {
-          1 => 'Mono',
-          2 => 'Stereo',
+          1 => l10n.mono,
+          2 => l10n.stereo,
           _ => '$channels',
         },
       ),
     if (deliveredSize != null && deliveredSize > 0)
-      ('Size', megabytes(deliveredSize)),
+      (l10n.size, megabytes(deliveredSize)),
     if (transcoded)
       (
-        'Original',
+        l10n.downloadQualityOriginal,
         [
           original.codec,
           ?original.quality,
           if (size != null && size > 0) megabytes(size),
         ].join(' · '),
       ),
-    ('Length', formatDuration(track.duration)),
-    if (decibels(gain?['trackGain'] as num?) case final g?) ('Track gain', g),
-    if (decibels(gain?['albumGain'] as num?) case final g?) ('Album gain', g),
-    if (text('genre') case final genre?) ('Genre', genre),
-    if (track.year case final year?) ('Year', '$year'),
-    if (number('playCount') case final plays?) ('Plays', '$plays'),
-    if (date('played') case final played?) ('Last played', played),
-    if (date('created') case final added?) ('Added', added),
-    if (text('path') case final path?) ('File', path),
+    (l10n.length, formatDuration(track.duration)),
+    if (decibels(gain?['trackGain'] as num?) case final g?) (l10n.trackGain, g),
+    if (decibels(gain?['albumGain'] as num?) case final g?) (l10n.albumGain, g),
+    if (text('genre') case final genre?) (l10n.genre, genre),
+    if (track.year case final year?) (l10n.year, '$year'),
+    if (number('playCount') case final plays?) (l10n.plays, '$plays'),
+    if (date('played') case final played?) (l10n.lastPlayed, played),
+    if (date('created') case final added?) (l10n.added, added),
+    if (text('path') case final path?) (l10n.file, path),
   ];
 }
 
@@ -138,7 +138,7 @@ class _SongInfo extends ConsumerWidget {
             if (!ref.watch(isOfflineProvider)) ...[
               ListTile(
                 leading: const Icon(Icons.tune),
-                title: const Text('Streaming quality'),
+                title: Text(l10n.streamingQuality),
                 subtitle: Text(ref.watch(streamingQualityProvider).label),
                 trailing: Icon(Icons.chevron_right, color: context.faint),
                 onTap: () {

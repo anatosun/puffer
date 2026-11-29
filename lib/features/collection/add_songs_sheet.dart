@@ -11,6 +11,7 @@ import '../../ui/widgets/artwork.dart';
 import '../../ui/widgets/tiles.dart';
 import 'playlist_edit.dart';
 import '../../ui/sheets.dart';
+import '../../l10n/l10n.dart';
 
 /// Songs on the server matching a search of the "Add songs" sheet.
 final songSearchProvider = FutureProvider.autoDispose
@@ -114,7 +115,7 @@ class _AddSongsState extends ConsumerState<_AddSongs> {
                 autofocus: true,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Add songs to ${widget.name}',
+                  hintText: l10n.addSongsValue(widget.name),
                   prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: _typed,
@@ -127,8 +128,8 @@ class _AddSongsState extends ConsumerState<_AddSongs> {
                 data: (tracks) => tracks.isEmpty
                     ? MessageView(
                         _query.trim().isEmpty
-                            ? 'Search for songs to add'
-                            : 'No matching songs',
+                            ? l10n.searchSongsAdd
+                            : l10n.noMatchingSongs,
                       )
                     : ListView.builder(
                         itemCount: tracks.length,
@@ -150,11 +151,11 @@ class _AddSongsState extends ConsumerState<_AddSongs> {
                                     child: Icon(
                                       Icons.check_circle,
                                       color: context.colors.primary,
-                                      semanticLabel: 'In the playlist',
+                                      semanticLabel: l10n.playlist,
                                     ),
                                   )
                                 : IconButton(
-                                    tooltip: 'Add',
+                                    tooltip: l10n.add,
                                     icon: const Icon(Icons.add_circle_outline),
                                     onPressed: () {
                                       setState(() {});

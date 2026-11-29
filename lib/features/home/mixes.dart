@@ -20,6 +20,7 @@ import '../cast/output_sheet.dart';
 import '../library/album_lists.dart';
 import '../library/library_page.dart';
 import 'home_page.dart';
+import '../../l10n/l10n.dart';
 
 /// What a mix starts from.
 enum MixKind { artist, album, song }
@@ -51,7 +52,7 @@ class MixSeed {
   /// How the order and the removed suggestions name the mix.
   String get key => '${kind.name}:$id';
 
-  String get title => 'Mix based on $name';
+  String get title => l10n.mixBased(name);
 
   Map<String, Object?> toJson() => {
     'kind': kind.name,
@@ -278,7 +279,7 @@ Future<void> playMix(WidgetRef ref, MixSeed mix) => runPlayback(() async {
   if (repository == null) return;
   final songs = await loadMix(repository, mix);
   if (songs.isEmpty) {
-    showMessage('No songs sound like ${mix.name} yet');
+    showMessage(l10n.noSongsSoundLikeMix(mix.name));
     return;
   }
   await playFrom(ref, songs, 0);
@@ -345,7 +346,7 @@ class MixCard extends ConsumerWidget {
                       color: Colors.black54,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -353,7 +354,7 @@ class MixCard extends ConsumerWidget {
                           Icon(Icons.graphic_eq, size: 14, color: Colors.white),
                           SizedBox(width: 4),
                           Text(
-                            'Mix',
+                            l10n.mix,
                             style: TextStyle(color: Colors.white, fontSize: 12),
                           ),
                         ],
@@ -391,12 +392,12 @@ class MixesPage extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Mixes for you'),
+          title: Text(l10n.mixesYou),
           actions: const [PageOutputButton()],
         ),
         floatingActionButton: available
             ? FloatingActionButton(
-                tooltip: 'Add a mix',
+                tooltip: l10n.addMix,
                 onPressed: () => showAddMix(context),
                 child: const Icon(Icons.add),
               )
@@ -404,8 +405,8 @@ class MixesPage extends ConsumerWidget {
         body: !available
             ? MessageView(
                 ref.watch(isOfflineProvider)
-                    ? 'Mixes need the server'
-                    : 'Mixes need sonic similarity on the server',
+                    ? l10n.mixesNeedServer
+                    : l10n.mixesNeedSonicSimilarityServer,
               )
             : AsyncList(
                 mixes,
@@ -438,7 +439,7 @@ class MixesPage extends ConsumerWidget {
                         ),
                         title: Text(mix.title),
                         subtitle: Text(
-                          mix.suggested ? 'Suggested' : 'Added by you',
+                          mix.suggested ? l10n.suggested : l10n.addedYou,
                           style: TextStyle(color: context.muted),
                         ),
                         onTap: () => playMix(ref, mix),
@@ -450,7 +451,7 @@ class MixesPage extends ConsumerWidget {
                     );
                   },
                 ),
-                empty: 'Add a mix with the + button',
+                empty: l10n.addMixButton,
               ),
       ),
     );
@@ -546,8 +547,8 @@ class _AddMixSheetState extends ConsumerState<_AddMixSheet> {
               child: TextField(
                 autofocus: true,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'An artist, an album or a song',
+                decoration: InputDecoration(
+                  hintText: l10n.artistAlbumSong,
                   prefixIcon: Icon(Icons.search),
                 ),
                 onChanged: _typed,
@@ -555,12 +556,12 @@ class _AddMixSheetState extends ConsumerState<_AddMixSheet> {
             ),
             Expanded(
               child: _results == null
-                  ? const MessageView('Search for what the mix sounds like')
+                  ? MessageView(l10n.searchWhatMixSoundsLike)
                   : FutureBuilder(
                       future: _results,
                       builder: (context, snapshot) {
                         if (snapshot.hasError) {
-                          return const MessageView('The search failed');
+                          return MessageView(l10n.searchFailed);
                         }
                         final found = snapshot.data;
                         if (found == null) {
@@ -569,7 +570,7 @@ class _AddMixSheetState extends ConsumerState<_AddMixSheet> {
                           );
                         }
                         if (found.isEmpty) {
-                          return const MessageView('Nothing found');
+                          return MessageView(l10n.nothingFound);
                         }
                         return ListView.builder(
                           itemCount: found.length,
@@ -577,9 +578,9 @@ class _AddMixSheetState extends ConsumerState<_AddMixSheet> {
                             leading: Artwork(found[i].coverArt, size: 44),
                             title: Text(found[i].name),
                             subtitle: Text(switch (found[i].kind) {
-                              MixKind.artist => 'Artist',
-                              MixKind.album => 'Album',
-                              MixKind.song => 'Song',
+                              MixKind.artist => l10n.belowTabArtist,
+                              MixKind.album => l10n.belowTabAlbum,
+                              MixKind.song => l10n.song,
                             }),
                             trailing: const Icon(Icons.add),
                             onTap: () => _add(found[i]),

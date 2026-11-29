@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/db/database.dart';
 import '../../downloads/download_manager.dart';
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// The download states shared by every item, so tracks, albums, playlists and artists use the same icons.
 enum DownloadDisplay { none, queued, downloading, complete, partial }
@@ -113,7 +114,7 @@ class PinButton extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return IconButton(
-      tooltip: state.pinned ? 'Remove download' : 'Download',
+      tooltip: state.pinned ? l10n.removeDownload : l10n.download,
       iconSize: 28,
       onPressed: manager == null || (offline && !state.pinned)
           ? null
@@ -146,19 +147,17 @@ Future<bool> confirmRemoveDownload(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove download?'),
-        content: const Text(
-          'The music stays in your library and can be streamed.',
-        ),
+        title: Text(l10n.removeDownload2),
+        content: Text(l10n.musicStaysYourLibraryCan),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             style: destructiveButton,
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(l10n.remove),
           ),
         ],
       ),
@@ -174,6 +173,6 @@ Future<void> pinWithFeedback(
     await pin();
   } catch (e) {
     // Errors as well as exceptions, so a download never fails without a word.
-    messenger.showSnackBar(SnackBar(content: Text('Download failed: $e')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.downloadFailedE(e))));
   }
 }

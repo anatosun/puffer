@@ -1,0 +1,8 @@
+# The English strings in app_en.arb are the template; each other language has its own app_<code>.arb beside it.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+# The generated code is written formatted, so `dart format` leaves it alone.
+format: true

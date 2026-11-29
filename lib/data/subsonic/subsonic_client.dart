@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'models.dart';
 import 'transcoding.dart';
+import '../../l10n/l10n.dart';
 
 const _apiVersion = '1.16.1';
 const clientName = 'Puffer';
@@ -153,19 +154,23 @@ class SubsonicClient {
       body = null;
     }
     if (body == null && response.statusCode != 200) {
-      throw SubsonicException(response.statusCode, switch (response
-          .statusCode) {
-        401 || 403 =>
-          'HTTP ${response.statusCode} from $endpoint: something in front of the server, such as a proxy, asks for a login of its own',
-        _ => 'HTTP ${response.statusCode} from $endpoint',
-      });
+      throw SubsonicException(
+        response.statusCode,
+        switch (response.statusCode) {
+          401 || 403 => l10n.httpSomethingFrontServerSuch(
+            response.statusCode,
+            endpoint,
+          ),
+          _ => l10n.http(response.statusCode, endpoint),
+        },
+      );
     }
-    if (body == null) throw const SubsonicException(0, 'Not a Subsonic server');
+    if (body == null) throw SubsonicException(0, l10n.notSubsonicServer);
     if (body['status'] != 'ok') {
       final error = body['error'] as Json? ?? const {};
       throw SubsonicException(
         error['code'] as int? ?? 0,
-        error['message'] as String? ?? 'Unknown error',
+        error['message'] as String? ?? l10n.unknownError,
       );
     }
     return body;

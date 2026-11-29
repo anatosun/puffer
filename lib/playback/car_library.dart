@@ -4,6 +4,7 @@ import 'package:audio_service/audio_service.dart';
 
 import '../data/repositories/library_repository.dart';
 import '../data/subsonic/models.dart';
+import '../l10n/l10n.dart';
 
 /// Plays [tracks] on this device from [index].
 typedef CarPlay = Future<void> Function(
@@ -212,21 +213,22 @@ class CarLibrary {
     await play(tracks, index: index.clamp(0, tracks.length - 1));
   }
 
-  static const _tabs = [
-    MediaItem(id: 'recentAlbums', title: 'Recent', playable: false),
+  // A getter, so the tabs follow the language of the app.
+  static List<MediaItem> get _tabs => [
+    MediaItem(id: 'recentAlbums', title: l10n.recent, playable: false),
     MediaItem(
       id: 'playlists',
-      title: 'Playlists',
+      title: l10n.playlists,
       playable: false,
       extras: _listChildren,
     ),
     MediaItem(
       id: 'artists',
-      title: 'Artists',
+      title: l10n.artists,
       playable: false,
       extras: _listChildren,
     ),
-    MediaItem(id: 'albums', title: 'Albums', playable: false),
+    MediaItem(id: 'albums', title: l10n.albums, playable: false),
   ];
 
   List<MediaItem> _resumeItems() {

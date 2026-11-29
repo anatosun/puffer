@@ -12,6 +12,7 @@ import '../home/home_page.dart';
 import '../home/shelves.dart';
 import 'filters.dart';
 import 'library_page.dart';
+import '../../l10n/l10n.dart';
 
 /// The decades a filter offers, newest first, and the years before 1950.
 List<({String label, YearRange years})> get filterDecades => [
@@ -20,8 +21,8 @@ List<({String label, YearRange years})> get filterDecades => [
     decade >= 1950;
     decade -= 10
   )
-    (label: '${decade}s', years: (from: decade, to: decade + 9)),
-  (label: 'Before 1950', years: (from: 1000, to: 1949)),
+    (label: l10n.decade(decade), years: (from: decade, to: decade + 9)),
+  (label: l10n.before1950, years: (from: 1000, to: 1949)),
 ];
 
 /// What a filter sheet changes: the filter of a view of the library, which can be pinned to Home, or that of a shelf of Home.
@@ -64,7 +65,7 @@ Future<void> showSectionFilter(
   return showFilterSheet(
     context,
     FilterTarget(
-      title: 'Filter ${section.title.toLowerCase()}',
+      title: l10n.filterTolowercase(section.title.toLowerCase()),
       filter: sectionFilterProvider(section),
       set: notifier.set,
       canReset: (_, f) => !f.isDefault,
@@ -117,14 +118,14 @@ class _FilterSheet extends ConsumerWidget {
       SongFilter f => _songControls(f, set, genres),
       ArtistFilter f => [
         SwitchListTile(
-          title: const Text('Favourites only'),
+          title: Text(l10n.favouritesOnly),
           value: f.favouritesOnly,
           onChanged: (v) => set(
             ArtistFilter(favouritesOnly: v, downloadedOnly: f.downloadedOnly),
           ),
         ),
         SwitchListTile(
-          title: const Text('Downloaded only'),
+          title: Text(l10n.downloadedOnly),
           value: f.downloadedOnly,
           onChanged: (v) => set(
             ArtistFilter(favouritesOnly: f.favouritesOnly, downloadedOnly: v),
@@ -147,7 +148,7 @@ class _FilterSheet extends ConsumerWidget {
         if (f.owner == PlaylistOwner.users)
           _OwnerChips(f, (users) => set(f.copyWith(users: users))),
         SwitchListTile(
-          title: const Text('Downloaded only'),
+          title: Text(l10n.downloadedOnly),
           value: f.downloadedOnly,
           onChanged: (v) => set(f.copyWith(downloadedOnly: v)),
         ),
@@ -175,19 +176,19 @@ class _FilterSheet extends ConsumerWidget {
                   if (target.canReset(ref, filter))
                     TextButton(
                       onPressed: target.reset,
-                      child: const Text('Reset'),
+                      child: Text(l10n.reset),
                     ),
                   const Spacer(),
                   if (target.pinnable)
                     FilledButton.tonalIcon(
                       icon: const Icon(Icons.push_pin_outlined),
-                      label: const Text('Pin to Home'),
+                      label: Text(l10n.pinHome),
                       onPressed: () => _pin(context, ref, filter),
                     )
                   else
                     FilledButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Done'),
+                      child: Text(l10n.done),
                     ),
                 ],
               ),
@@ -208,11 +209,11 @@ class _FilterSheet extends ConsumerWidget {
     final name = await askShelfName(
       context,
       initial: filter.label,
-      action: 'Pin',
+      action: l10n.pin,
     );
     if (name == null) return;
     await layout.pin(name, filter);
-    showMessage('“$name” is on Home');
+    showMessage(l10n.nameHome(name));
     if (context.mounted) Navigator.pop(context);
   }
 
@@ -222,7 +223,7 @@ class _FilterSheet extends ConsumerWidget {
     List<String> genres,
   ) => [
     ListTile(
-      title: const Text('From'),
+      title: Text(l10n.from),
       trailing: DropdownButton<AlbumSource>(
         value: f.source,
         underline: const SizedBox.shrink(),
@@ -276,21 +277,21 @@ class _FilterSheet extends ConsumerWidget {
     ),
     if (f.source != AlbumSource.favourites)
       SwitchListTile(
-        title: const Text('Favourites only'),
+        title: Text(l10n.favouritesOnly),
         value: f.favouritesOnly,
         onChanged: (v) => set(f.copyWith(favouritesOnly: v)),
       ),
     if (!f.fromDevice)
       SwitchListTile(
-        title: const Text('Downloaded only'),
+        title: Text(l10n.downloadedOnly),
         value: f.downloadedOnly,
         onChanged: (v) => set(f.copyWith(downloadedOnly: v)),
       ),
     if (f.refines && !f.fromDevice)
-      const Padding(
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: Text(
-          'Refined lists show what matches among the first 500 albums the server gives.',
+          l10n.refinedListsShowWhatMatches,
           style: TextStyle(fontSize: 13),
         ),
       ),
@@ -325,10 +326,10 @@ class _FilterSheet extends ConsumerWidget {
       onChanged: (y) => set(f.copyWith(years: () => y)),
     ),
     if (f.source == SongSource.mix)
-      const Padding(
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: Text(
-          'A mix gives other songs each time it loads.',
+          l10n.mixGivesOtherSongsEach,
           style: TextStyle(fontSize: 13),
         ),
       ),
@@ -352,7 +353,7 @@ class _OwnerChips extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: owners.isEmpty
-          ? const Text('No playlist names its owner')
+          ? Text(l10n.noPlaylistNamesOwner)
           : Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -390,13 +391,13 @@ class _GenreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    title: const Text('Genre'),
+    title: Text(l10n.genre),
     trailing: DropdownButton<String?>(
       // A genre the server no longer lists still shows as chosen.
       value: value,
       underline: const SizedBox.shrink(),
       items: [
-        if (any) const DropdownMenuItem<String?>(child: Text('Any')),
+        if (any) DropdownMenuItem<String?>(child: Text(l10n.any)),
         for (final g in {...genres, ?value})
           DropdownMenuItem<String?>(value: g, child: Text(g)),
       ],
@@ -420,12 +421,12 @@ class _DecadeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final decades = filterDecades;
     return ListTile(
-      title: const Text('Years'),
+      title: Text(l10n.years),
       trailing: DropdownButton<YearRange?>(
         value: value,
         underline: const SizedBox.shrink(),
         items: [
-          if (any) const DropdownMenuItem<YearRange?>(child: Text('Any')),
+          if (any) DropdownMenuItem<YearRange?>(child: Text(l10n.any)),
           for (final d in decades)
             DropdownMenuItem<YearRange?>(value: d.years, child: Text(d.label)),
           if (value != null && decades.every((d) => d.years != value))

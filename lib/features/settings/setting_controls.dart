@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/experience.dart';
 import '../../app/providers.dart';
 import '../../downloads/download_settings.dart';
+import '../../l10n/l10n.dart';
 
 // Controls that Settings and the first setup share.
 
@@ -18,20 +19,20 @@ class ThemeModePicker extends ConsumerWidget {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     child: SegmentedButton<ThemeMode>(
       showSelectedIcon: false,
-      segments: const [
+      segments: [
         ButtonSegment(
           value: ThemeMode.system,
-          label: Text('System'),
+          label: Text(l10n.system),
           icon: Icon(Icons.brightness_auto),
         ),
         ButtonSegment(
           value: ThemeMode.light,
-          label: Text('Light'),
+          label: Text(l10n.light),
           icon: Icon(Icons.light_mode_outlined),
         ),
         ButtonSegment(
           value: ThemeMode.dark,
-          label: Text('Dark'),
+          label: Text(l10n.dark),
           icon: Icon(Icons.dark_mode_outlined),
         ),
       ],

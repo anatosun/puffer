@@ -13,6 +13,7 @@ import '../../ui/widgets/tiles.dart';
 import '../../ui/widgets/star_button.dart';
 import 'collection_header.dart';
 import '../../ui/widgets/backdrop.dart';
+import '../../l10n/l10n.dart';
 
 /// An album with its tracks: from the cache at once when there is one, then from the server.
 final albumProvider = StreamProvider.autoDispose.family<Album, String>((
@@ -63,7 +64,7 @@ class AlbumPage extends ConsumerWidget {
                   details: [
                     album.genre,
                     album.year,
-                    countOf(songs.length, 'song'),
+                    l10n.songCount(songs.length),
                     // The songs shown, since octo-fiesta counts the external songs it mixes in.
                     formatDuration(
                       songs.fold(Duration.zero, (sum, t) => sum + t.duration),
@@ -84,7 +85,7 @@ class AlbumPage extends ConsumerWidget {
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                               child: Text(
-                                'Disc ${disc.key}',
+                                l10n.discKey(disc.key),
                                 style: TextStyle(
                                   color: context.muted,
                                   fontWeight: FontWeight.w600,

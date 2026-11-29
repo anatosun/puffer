@@ -14,6 +14,7 @@ import '../../ui/widgets/playing_bars.dart';
 import '../../ui/sheets.dart';
 import '../../ui/layout.dart';
 import '../../ui/widgets/marquee.dart';
+import '../../l10n/l10n.dart';
 
 /// Opens the output picker. It shows once Music Assistant is set up, highlighted while a player is the output.
 class OutputButton extends ConsumerWidget {
@@ -37,7 +38,7 @@ class OutputButton extends ConsumerWidget {
     // Offline, nothing can play on a speaker; an icon in the place of the button tells why, and offers to go online.
     if (ref.watch(isOfflineProvider)) {
       return IconButton(
-        tooltip: 'Offline',
+        tooltip: l10n.offline,
         icon: Icon(Icons.cloud_off, color: idleColor),
         onPressed: () => promptOnline(context, ref),
       );
@@ -77,7 +78,7 @@ class OutputButton extends ConsumerWidget {
       );
     }
     return IconButton(
-      tooltip: 'Play on',
+      tooltip: l10n.play2,
       icon: icon,
       onPressed: () => showOutputSheet(context),
     );
@@ -100,24 +101,22 @@ class PageOutputButton extends ConsumerWidget {
 /// Offers to turn offline mode off. When the device has no network, there is nothing to turn off, and a message says so.
 Future<void> promptOnline(BuildContext context, WidgetRef ref) async {
   if (!ref.read(manualOfflineProvider)) {
-    showMessage('This device has no network connection');
+    showMessage(l10n.deviceHasNoNetworkConnection);
     return;
   }
   final online = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Go online?'),
-      content: const Text(
-        'Offline mode turns off, and Puffer streams from the server again.',
-      ),
+      title: Text(l10n.goOnline),
+      content: Text(l10n.offlineModeTurnsOffPuffer),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Stay offline'),
+          child: Text(l10n.stayOffline),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Go online'),
+          child: Text(l10n.goOnline2),
         ),
       ],
     ),
@@ -288,15 +287,15 @@ class _OutputSheet extends ConsumerWidget {
         final leaderName = onThisDevice ? 'this device' : current.name;
         return IconButton(
           tooltip: member
-              ? 'Stop syncing ${player.name}'
-              : 'Sync ${player.name} with $leaderName',
+              ? l10n.stopSyncing(player.name)
+              : l10n.syncText(player.name, leaderName),
           icon: Icon(member ? Icons.link_off : Icons.link),
           onPressed: () => toggleMember(player, !member),
         );
       }
       if (following) {
         return IconButton(
-          tooltip: 'Ungroup',
+          tooltip: l10n.ungroup,
           icon: const Icon(Icons.link_off),
           onPressed: () => ungroup([player.id]),
         );
@@ -351,7 +350,7 @@ class _OutputSheet extends ConsumerWidget {
       final speakers = [
         leader.name,
         for (final m in members) m.name,
-        if (phoneInGroup) 'This device',
+        if (phoneInGroup) l10n.device,
       ];
       final speakerNames = speakers.join(', ');
       rows.add(
@@ -377,7 +376,7 @@ class _OutputSheet extends ConsumerWidget {
               : groupControl(leader, following: false) ??
                     (syncGroup
                         ? IconButton(
-                            tooltip: 'Ungroup',
+                            tooltip: l10n.ungroup,
                             icon: const Icon(Icons.link_off),
                             onPressed: () => ungroup([
                               for (final m in members) m.id,
@@ -409,7 +408,7 @@ class _OutputSheet extends ConsumerWidget {
         rows.add(
           _OutputTile(
             icon: 'smartphone',
-            title: 'This device',
+            title: l10n.device,
             indent: true,
             selected: false,
             // Plays the group here: the phone follows it as the output.
@@ -419,7 +418,7 @@ class _OutputSheet extends ConsumerWidget {
             trailing: fixed
                 ? null
                 : IconButton(
-                    tooltip: 'Stop syncing this device',
+                    tooltip: l10n.stopSyncingDevice,
                     icon: const Icon(Icons.link_off),
                     onPressed: () => runPlayback(() async {
                       await client?.command('players/cmd/set_members', {
@@ -447,7 +446,7 @@ class _OutputSheet extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Play on',
+                      l10n.play2,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
@@ -455,7 +454,7 @@ class _OutputSheet extends ConsumerWidget {
                   if (output != null && !own.contains(output))
                     TextButton.icon(
                       icon: const Icon(Icons.link_off),
-                      label: const Text('Disconnect'),
+                      label: Text(l10n.disconnect),
                       onPressed: () {
                         ref.read(outputSwitcherProvider).disconnect();
                         Navigator.pop(context);
@@ -468,7 +467,7 @@ class _OutputSheet extends ConsumerWidget {
             if (!(phoneListed && status == MaConnectionStatus.connected))
               _OutputTile(
                 icon: 'smartphone',
-                title: 'This device',
+                title: l10n.device,
                 // While the phone is a speaker, the name Music Assistant shows for it.
                 detail: [
                   if (ref.watch(sendspinEnabledProvider))
@@ -491,8 +490,8 @@ class _OutputSheet extends ConsumerWidget {
                 trailing: ownSyncable && !ownSynced
                     ? IconButton(
                         tooltip: ownSynced
-                            ? 'Stop syncing this device'
-                            : 'Sync this device with ${current.name}',
+                            ? l10n.stopSyncingDevice
+                            : l10n.syncDevice(current.name),
                         icon: Icon(ownSynced ? Icons.link_off : Icons.link),
                         onPressed: () => toggleMember(ownPlayer, !ownSynced),
                       )
@@ -512,7 +511,7 @@ class _OutputSheet extends ConsumerWidget {
                 membersOf(ownPlayer).isNotEmpty)
               _OutputTile(
                 icon: 'smartphone',
-                title: 'This device',
+                title: l10n.device,
                 indent: true,
                 selected: false,
                 onTap: () => select(null),
@@ -545,10 +544,10 @@ class _OutputSheet extends ConsumerWidget {
                       ),
                 title: Text(switch (status) {
                   MaConnectionStatus.unauthorized =>
-                    'Music Assistant rejected the sign-in',
+                    l10n.musicAssistantRejectedSign,
                   MaConnectionStatus.connecting =>
-                    'Connecting to Music Assistant…',
-                  _ => 'Music Assistant is not reachable',
+                    l10n.connectingMusicAssistant,
+                  _ => l10n.musicAssistantNotReachable,
                 }),
                 onTap: () {
                   Navigator.pop(context);
@@ -711,7 +710,9 @@ class _OutputTile extends StatelessWidget {
                       child: onPlayPause == null
                           ? null
                           : IconButton(
-                              tooltip: playing ? 'Pause $name' : 'Play $name',
+                              tooltip: playing
+                                  ? l10n.pause2(name)
+                                  : l10n.play3(name),
                               color: accent,
                               icon: Icon(
                                 playing

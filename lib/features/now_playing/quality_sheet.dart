@@ -7,6 +7,7 @@ import '../../downloads/download_settings.dart';
 import '../../ui/messages.dart';
 import '../../ui/theme.dart';
 import '../../ui/sheets.dart';
+import '../../l10n/l10n.dart';
 
 /// Opens the streaming quality of the current network, from the format badges of the player.
 Future<void> showQualitySheet(BuildContext context) =>
@@ -21,9 +22,9 @@ class _QualitySheet extends ConsumerWidget {
     final quality = ref.watch(streamingQualityProvider);
     final source = ref.watch(playingSourceProvider);
     final note = switch (source) {
-      PlayingSource.musicAssistant => 'Music Assistant fetches the original file from the server and converts it for each speaker itself, so this setting applies to this device only.',
-      PlayingSource.download => 'This song plays from its download. The quality of downloads is under Settings, Downloads.',
-      _ => 'Original plays the file as it is on the server. The others ask the server to transcode, which uses less data.',
+      PlayingSource.musicAssistant => l10n.musicAssistantFetchesOriginalFile,
+      PlayingSource.download => l10n.songPlaysDownloadQualityDownloads,
+      _ => l10n.originalPlaysFileServerOthers,
     };
     return SafeArea(
       child: Column(
@@ -33,7 +34,9 @@ class _QualitySheet extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Text(
-              'Streaming quality on ${cellular ? 'cellular' : 'Wi-Fi'}',
+              cellular
+                  ? l10n.streamingQualityOnCellular
+                  : l10n.streamingQualityOnWifi,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),

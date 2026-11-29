@@ -17,6 +17,7 @@ import '../cast/output_sheet.dart';
 import '../../data/library_filter.dart';
 import '../library/filters.dart';
 import 'shelves.dart';
+import '../../l10n/l10n.dart';
 
 /// The first albums of the server list [type], as a shelf shows them: from the cache at once, then from the server ([serverAlbumsProvider]). The type `starred` gives the Favourites.
 final albumListProvider = Provider.family<AsyncValue<List<Album>>, String>(
@@ -46,9 +47,9 @@ final recentPlaylistsProvider = Provider<AsyncValue<List<Playlist>>>((ref) {
 });
 
 String _greeting(DateTime now) => switch (now.hour) {
-  >= 5 && < 12 => 'Good morning',
-  >= 12 && < 18 => 'Good afternoon',
-  _ => 'Good evening',
+  >= 5 && < 12 => l10n.goodMorning,
+  >= 12 && < 18 => l10n.goodAfternoon,
+  _ => l10n.goodEvening,
 };
 
 /// A large card for the album played last, coloured by its artwork, with a play button.
@@ -88,7 +89,7 @@ class _ContinueListening extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'CONTINUE LISTENING',
+                          l10n.continueListening,
                           style: TextStyle(
                             fontSize: 11,
                             letterSpacing: 1,
@@ -128,7 +129,7 @@ class _ContinueListening extends ConsumerWidget {
                   ),
                   IconButton.filled(
                     iconSize: 32,
-                    tooltip: 'Play',
+                    tooltip: l10n.play,
                     style: IconButton.styleFrom(
                       backgroundColor: scheme?.primary,
                       foregroundColor: scheme?.onPrimary,
@@ -174,7 +175,9 @@ class HomePage extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
-            ref.watch(greetingProvider) ? _greeting(DateTime.now()) : 'Home',
+            ref.watch(greetingProvider)
+                ? _greeting(DateTime.now())
+                : l10n.keyActionHome,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           actions: const [PageOutputButton()],

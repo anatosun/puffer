@@ -9,6 +9,7 @@ import '../../downloads/download_settings.dart';
 import '../../ui/theme.dart';
 import '../settings/setting_controls.dart';
 import '../settings/settings_section.dart';
+import '../../l10n/l10n.dart';
 
 /// The last step of the first setup: the options a person most likely wants to choose at once. Each control is the one in Settings, so a choice here shows there, and each already holds its default, so Continue with nothing changed keeps the defaults.
 class PreferencesSetupPage extends ConsumerWidget {
@@ -35,7 +36,7 @@ class PreferencesSetupPage extends ConsumerWidget {
                   child: ListView(
                     children: [
                       Text(
-                        'Make it yours',
+                        l10n.makeYours,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
@@ -43,41 +44,40 @@ class PreferencesSetupPage extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
-                          'You can change all of these later in Settings.',
+                          l10n.youCanChangeAllThese,
                           textAlign: TextAlign.center,
                           style: TextStyle(color: context.muted),
                         ),
                       ),
-                      const SettingsSection('Appearance'),
+                      SettingsSection(l10n.appearance),
                       const ThemeModePicker(),
                       const AccentPicker(),
                       SwitchListTile(
-                        title: const Text('Colours from artwork'),
-                        subtitle: const Text(
-                          'Album pages and the player take their colours from the album artwork',
-                        ),
+                        title: Text(l10n.coloursArtwork),
+                        subtitle: Text(l10n.albumPagesPlayerTakeTheir),
                         value: ref.watch(artworkColoursProvider),
                         onChanged: (v) =>
                             ref.read(artworkColoursProvider.notifier).set(v),
                       ),
                       SwitchListTile(
-                        title: const Text('Start-up animation'),
-                        subtitle: const Text(
-                          'The pufferfish plays when the app opens',
-                        ),
+                        title: Text(l10n.startUpAnimation),
+                        subtitle: Text(l10n.pufferfishPlaysWhenAppOpens),
                         value: ref.watch(launchAnimationProvider),
                         onChanged: (v) =>
                             ref.read(launchAnimationProvider.notifier).set(v),
                       ),
-                      const SettingsSection('Streaming quality'),
-                      StreamingQualityTile('On Wi-Fi', wifiQualityProvider),
+                      SettingsSection(l10n.streamingQuality),
                       StreamingQualityTile(
-                        'On cellular',
+                        l10n.prefetchModeWifi,
+                        wifiQualityProvider,
+                      ),
+                      StreamingQualityTile(
+                        l10n.cellular,
                         cellularQualityProvider,
                       ),
-                      const SettingsSection('Downloads'),
+                      SettingsSection(l10n.downloads),
                       ListTile(
-                        title: const Text('Download quality'),
+                        title: Text(l10n.downloadQuality),
                         trailing: DropdownButton<DownloadQuality>(
                           value: downloads.quality,
                           underline: const SizedBox.shrink(),
@@ -90,27 +90,23 @@ class PreferencesSetupPage extends ConsumerWidget {
                         ),
                       ),
                       SwitchListTile(
-                        title: const Text('Download over cellular'),
+                        title: Text(l10n.downloadOverCellular),
                         value: downloads.overCellular,
                         onChanged: (v) =>
                             updater.update(downloads.copyWith(overCellular: v)),
                       ),
                       SwitchListTile(
-                        title: const Text('Automatic downloads'),
-                        subtitle: const Text(
-                          'Download songs, albums and artists when you add them to your library',
-                        ),
+                        title: Text(l10n.automaticDownloads),
+                        subtitle: Text(l10n.downloadSongsAlbumsArtistsWhen),
                         value: downloads.automaticDownloads,
                         onChanged: (v) => updater.update(
                           downloads.copyWith(automaticDownloads: v),
                         ),
                       ),
-                      const SettingsSection('Listening history'),
+                      SettingsSection(l10n.listeningHistory),
                       SwitchListTile(
-                        title: const Text('Report plays to the server'),
-                        subtitle: const Text(
-                          'Keeps "Recently played" and "Most played" up to date',
-                        ),
+                        title: Text(l10n.reportPlaysServer),
+                        subtitle: Text(l10n.keepsRecentlyPlayedMostPlayed),
                         value: ref.watch(scrobblingProvider),
                         onChanged: (v) =>
                             ref.read(scrobblingProvider.notifier).set(v),
@@ -125,7 +121,7 @@ class PreferencesSetupPage extends ConsumerWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
-                    child: const Text('Continue'),
+                    child: Text(l10n.continueText),
                   ),
                 ),
               ],

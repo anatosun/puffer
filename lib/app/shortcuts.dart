@@ -5,28 +5,46 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../playback/playback_controller.dart';
 import 'app.dart';
 import 'playback_providers.dart';
+import '../l10n/l10n.dart';
 
 /// What a keyboard shortcut does, with the keys the shortcut list shows for it.
 enum KeyAction {
-  playPause('Play or pause', 'Space'),
-  next('Next track', 'Ctrl + →'),
-  previous('Previous track', 'Ctrl + ←'),
-  seekForward('Forward 10 seconds', '→'),
-  seekBack('Back 10 seconds', '←'),
-  volumeUp('Volume up', 'Ctrl + ↑'),
-  volumeDown('Volume down', 'Ctrl + ↓'),
-  shuffle('Shuffle', 'Ctrl + S'),
-  repeat('Repeat', 'Ctrl + R'),
-  nowPlaying('Open or close the player', 'Ctrl + P'),
-  home('Home', 'Ctrl + 1'),
-  library('Library', 'Ctrl + 2'),
-  search('Search', 'Ctrl + 3 or Ctrl + F'),
-  back('Back', 'Esc or Alt + ←'),
-  help('Keyboard shortcuts', 'Ctrl + /');
+  playPause('Space'),
+  next('Ctrl + →'),
+  previous('Ctrl + ←'),
+  seekForward('→'),
+  seekBack('←'),
+  volumeUp('Ctrl + ↑'),
+  volumeDown('Ctrl + ↓'),
+  shuffle('Ctrl + S'),
+  repeat('Ctrl + R'),
+  nowPlaying('Ctrl + P'),
+  home('Ctrl + 1'),
+  library('Ctrl + 2'),
+  search('Ctrl + 3 or Ctrl + F'),
+  back('Esc or Alt + ←'),
+  help('Ctrl + /');
 
-  const KeyAction(this.label, this.keys);
+  const KeyAction(this.keys);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    KeyAction.playPause => l10n.keyActionPlayPause,
+    KeyAction.next => l10n.keyActionNext,
+    KeyAction.previous => l10n.keyActionPrevious,
+    KeyAction.seekForward => l10n.keyActionSeekForward,
+    KeyAction.seekBack => l10n.keyActionSeekBack,
+    KeyAction.volumeUp => l10n.keyActionVolumeUp,
+    KeyAction.volumeDown => l10n.keyActionVolumeDown,
+    KeyAction.shuffle => l10n.keyActionShuffle,
+    KeyAction.repeat => l10n.keyActionRepeat,
+    KeyAction.nowPlaying => l10n.keyActionNowPlaying,
+    KeyAction.home => l10n.keyActionHome,
+    KeyAction.library => l10n.keyActionLibrary,
+    KeyAction.search => l10n.keyActionSearch,
+    KeyAction.back => l10n.keyActionBack,
+    KeyAction.help => l10n.keyActionHelp,
+  };
   final String keys;
 }
 

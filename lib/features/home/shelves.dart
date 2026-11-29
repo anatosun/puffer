@@ -19,6 +19,7 @@ import '../library/filter_sheet.dart';
 import '../library/filters.dart';
 import 'home_page.dart';
 import 'mixes.dart';
+import '../../l10n/l10n.dart';
 
 /// Asks for the name of a shelf, starting from [initial]. Null when the person cancels or leaves it empty.
 Future<String?> askShelfName(
@@ -30,7 +31,7 @@ Future<String?> askShelfName(
   final name = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Shelf name'),
+      title: Text(l10n.shelfName),
       content: TextField(
         controller: controller,
         autofocus: true,
@@ -40,7 +41,7 @@ Future<String?> askShelfName(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, controller.text),
@@ -149,7 +150,7 @@ class ShelfFilterButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: 'Filter',
+    tooltip: l10n.filter,
     iconSize: small ? 20 : null,
     color: small ? context.faint : null,
     icon: Badge(
@@ -175,7 +176,7 @@ class ShelfPage extends ConsumerWidget {
     if (entry == null || filter == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const MessageView('This shelf is no longer on Home'),
+        body: MessageView(l10n.shelfNoLongerHome),
       );
     }
     final offline = ref.watch(isOfflineProvider);
@@ -193,7 +194,7 @@ class ShelfPage extends ConsumerWidget {
       AlbumFilter f => AsyncList(
         ref.watch(filteredAlbumsProvider((f, pageLimit))),
         (albums) => AlbumGrid(albums),
-        empty: 'No matching albums',
+        empty: l10n.noMatchingAlbums,
       ),
       SongFilter f => AsyncList(
         ref.watch(filteredSongsProvider((f, pageLimit))),
@@ -201,7 +202,7 @@ class ShelfPage extends ConsumerWidget {
           itemCount: tracks.length,
           itemBuilder: (_, i) => TrackTile(tracks: tracks, index: i),
         ),
-        empty: 'No matching songs',
+        empty: l10n.noMatchingSongs,
       ),
       ArtistFilter f => AsyncList(
         ref.watch(filteredArtistsProvider((f, pageLimit))),
@@ -209,7 +210,7 @@ class ShelfPage extends ConsumerWidget {
           itemCount: artists.length,
           itemBuilder: (_, i) => ArtistTile(artists[i]),
         ),
-        empty: 'No matching artists',
+        empty: l10n.noMatchingArtists,
       ),
       PlaylistFilter f => AsyncList(
         ref.watch(filteredPlaylistsProvider((f, pageLimit))),
@@ -217,7 +218,7 @@ class ShelfPage extends ConsumerWidget {
           itemCount: playlists.length,
           itemBuilder: (_, i) => PlaylistTile(playlists[i]),
         ),
-        empty: 'No matching playlists',
+        empty: l10n.noMatchingPlaylists,
         onRetry: () => ref.invalidate(playlistsProvider),
       ),
     };
@@ -237,7 +238,7 @@ class ShelfPage extends ConsumerWidget {
                     final name = await askShelfName(
                       context,
                       initial: pinned.title,
-                      action: 'Rename',
+                      action: l10n.rename,
                     );
                     if (name != null) await notifier.rename(pinned.id, name);
                   } else {
@@ -245,12 +246,9 @@ class ShelfPage extends ConsumerWidget {
                     if (context.mounted) context.pop();
                   }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'rename', child: Text('Rename')),
-                  PopupMenuItem(
-                    value: 'unpin',
-                    child: Text('Remove from Home'),
-                  ),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+                  PopupMenuItem(value: 'unpin', child: Text(l10n.removeHome)),
                 ],
               ),
             const PageOutputButton(),

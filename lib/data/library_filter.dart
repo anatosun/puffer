@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'subsonic/models.dart';
+import '../l10n/l10n.dart';
 
 /// A filter of one view of the library: albums, songs, artists or playlists. It is what the filter button of the view sets, and what a shelf pinned to Home shows. It is stored as JSON, and two filters with the same JSON are equal.
 ///
@@ -52,24 +53,35 @@ bool _ofGenre(String? genre, String? wanted) =>
 
 String _yearsLabel(YearRange years) =>
     years.from % 10 == 0 && years.to == years.from + 9
-    ? '${years.from}s'
+    ? l10n.decade(years.from)
     : '${years.from}–${years.to}';
 
 /// The list an album filter starts from. [type] is its `getAlbumList2` type; favourites come from `getStarred2` with the albums of starred songs, and downloaded albums from this device.
 enum AlbumSource {
-  alphabetical('A to Z', 'alphabeticalByName'),
-  recent('Recently played', 'recent'),
-  newest('Recently added', 'newest'),
-  frequent('Most played', 'frequent'),
-  random('Random', 'random'),
-  favourites('Favourites', null),
-  downloaded('Downloaded', null),
-  genre('A genre', 'byGenre'),
-  years('Years', 'byYear');
+  alphabetical('alphabeticalByName'),
+  recent('recent'),
+  newest('newest'),
+  frequent('frequent'),
+  random('random'),
+  favourites(null),
+  downloaded(null),
+  genre('byGenre'),
+  years('byYear');
 
-  const AlbumSource(this.label, this.type);
+  const AlbumSource(this.type);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    AlbumSource.alphabetical => l10n.albumSourceAlphabetical,
+    AlbumSource.recent => l10n.albumSourceRecent,
+    AlbumSource.newest => l10n.albumSourceNewest,
+    AlbumSource.frequent => l10n.albumSourceFrequent,
+    AlbumSource.random => l10n.albumSourceRandom,
+    AlbumSource.favourites => l10n.albumSourceFavourites,
+    AlbumSource.downloaded => l10n.albumSourceDownloaded,
+    AlbumSource.genre => l10n.albumSourceGenre,
+    AlbumSource.years => l10n.albumSourceYears,
+  };
   final String? type;
 }
 
@@ -148,7 +160,7 @@ class AlbumFilter extends LibraryFilter {
     final base = switch (source) {
       AlbumSource.genre when genre != null => genre!,
       AlbumSource.years when years != null => _yearsLabel(years!),
-      AlbumSource.alphabetical => 'Albums',
+      AlbumSource.alphabetical => l10n.releaseKindAlbum,
       _ => source.label,
     };
     final kind = kinds.length == 1 ? ' · ${kinds.single.label}' : '';
@@ -210,17 +222,20 @@ YearRange? _years(Object? value) => value is List && value.length == 2
 /// Where the songs of a song filter come from.
 enum SongSource {
   /// The downloaded songs, as the Songs view lists without a filter.
-  downloaded('Downloaded'),
+  downloaded,
 
   /// A random mix from the server, of the genre and years when given.
-  mix('Mix'),
+  mix,
 
   /// The starred songs.
-  favourites('Favourites');
+  favourites;
 
-  const SongSource(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    SongSource.downloaded => l10n.songSourceDownloaded,
+    SongSource.mix => l10n.songSourceMix,
+    SongSource.favourites => l10n.songSourceFavourites,
+  };
 }
 
 class SongFilter extends LibraryFilter {
@@ -246,9 +261,10 @@ class SongFilter extends LibraryFilter {
   String get label {
     final parts = [?genre, if (years case final y?) _yearsLabel(y)];
     final base = switch (source) {
-      SongSource.mix => parts.isEmpty ? 'Mix' : '${parts.join(' ')} mix',
-      SongSource.favourites => 'Favourite songs',
-      SongSource.downloaded => 'Downloaded songs',
+      SongSource.mix =>
+        parts.isEmpty ? l10n.songSourceMix : '${parts.join(' ')} mix',
+      SongSource.favourites => l10n.favouriteSongs,
+      SongSource.downloaded => l10n.downloadedSongs,
     };
     return source == SongSource.mix || parts.isEmpty
         ? base
@@ -299,10 +315,10 @@ class ArtistFilter extends LibraryFilter {
 
   @override
   String get label => switch ((favouritesOnly, downloadedOnly)) {
-    (true, true) => 'Favourite artists · downloaded',
-    (true, false) => 'Favourite artists',
-    (false, true) => 'Downloaded artists',
-    (false, false) => 'Artists',
+    (true, true) => l10n.favouriteArtistsDownloaded,
+    (true, false) => l10n.favouriteArtists,
+    (false, true) => l10n.downloadedArtists,
+    (false, false) => l10n.librarySectionArtists,
   };
 
   @override
@@ -320,16 +336,20 @@ class ArtistFilter extends LibraryFilter {
 
 /// Whose playlists a playlist filter keeps. Navidrome lists the public playlists of every user to everyone.
 enum PlaylistOwner {
-  all('All'),
-  mine('Mine'),
-  others('Shared'),
+  all,
+  mine,
+  others,
 
   /// The users of [PlaylistFilter.users].
-  users('By user');
+  users;
 
-  const PlaylistOwner(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    PlaylistOwner.all => l10n.playlistOwnerAll,
+    PlaylistOwner.mine => l10n.playlistOwnerMine,
+    PlaylistOwner.others => l10n.playlistOwnerOthers,
+    PlaylistOwner.users => l10n.playlistOwnerUsers,
+  };
 }
 
 class PlaylistFilter extends LibraryFilter {
@@ -377,12 +397,13 @@ class PlaylistFilter extends LibraryFilter {
   @override
   String get label {
     final base = switch (owner) {
-      PlaylistOwner.all => 'Playlists',
-      PlaylistOwner.mine => 'My playlists',
-      PlaylistOwner.others => 'Shared playlists',
-      PlaylistOwner.users when users.isNotEmpty =>
-        'Playlists by ${(users.toList()..sort()).join(', ')}',
-      PlaylistOwner.users => 'Playlists',
+      PlaylistOwner.all => l10n.librarySectionPlaylists,
+      PlaylistOwner.mine => l10n.myPlaylists,
+      PlaylistOwner.others => l10n.sharedPlaylists,
+      PlaylistOwner.users when users.isNotEmpty => l10n.playlists3(
+        (users.toList()..sort()).join(', '),
+      ),
+      PlaylistOwner.users => l10n.librarySectionPlaylists,
     };
     return downloadedOnly ? '$base · downloaded' : base;
   }

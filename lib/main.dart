@@ -19,6 +19,7 @@ import 'data/db/database.dart';
 import 'playback/car_library.dart';
 import 'playback/player_handler.dart';
 import 'playback/system_media_handler.dart';
+import 'l10n/l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -108,9 +109,9 @@ Future<(PlayerHandler, SystemMediaHandler)> _initAudio() async {
   try {
     await AudioService.init(
       builder: () => system,
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'io.github.anatosun.puffer.playback',
-        androidNotificationChannelName: 'Playback',
+        androidNotificationChannelName: l10n.playback,
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
         androidBrowsableRootExtras: carRootExtras,

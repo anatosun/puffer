@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Asks for one line of text, with [initial] filled in. Null when the person cancels; otherwise the text without surrounding spaces.
 Future<String?> askText(
   BuildContext context, {
@@ -51,9 +53,9 @@ class _TextInputDialogState extends State<_TextInputDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(l10n.cancel),
       ),
-      FilledButton(onPressed: _save, child: const Text('Save')),
+      FilledButton(onPressed: _save, child: Text(l10n.save)),
     ],
   );
 }

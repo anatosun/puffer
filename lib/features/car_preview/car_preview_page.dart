@@ -8,6 +8,7 @@ import '../../app/car_providers.dart';
 import '../../app/playback_providers.dart';
 import '../../playback/car_library.dart';
 import '../../ui/widgets/artwork.dart';
+import '../../l10n/l10n.dart';
 
 /// The app opens on [CarPreviewPage], and has it at all, only when built with `--dart-define=PUFFER_CAR_PREVIEW=true`, as `make car-preview` does.
 const carPreviewEnabled = bool.fromEnvironment('PUFFER_CAR_PREVIEW');
@@ -73,9 +74,9 @@ class _CarPreviewPageState extends ConsumerState<CarPreviewPage> {
     }
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: const Text('Car preview')),
+      appBar: AppBar(title: Text(l10n.carPreview)),
       body: car == null
-          ? const Center(child: Text('Sign in to a server first.'))
+          ? Center(child: Text(l10n.signServerFirst))
           : Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -130,8 +131,8 @@ class _CarPreviewPageState extends ConsumerState<CarPreviewPage> {
                   controller: _search,
                   autofocus: true,
                   style: const TextStyle(fontSize: 20),
-                  decoration: const InputDecoration(
-                    hintText: 'Search',
+                  decoration: InputDecoration(
+                    hintText: l10n.search,
                     border: InputBorder.none,
                   ),
                   onSubmitted: (q) => setState(() => _query = q.trim()),
@@ -185,7 +186,7 @@ class _CarPreviewPageState extends ConsumerState<CarPreviewPage> {
           return const Center(child: CircularProgressIndicator());
         }
         if (list.isEmpty) {
-          return const Center(child: Text('Nothing here'));
+          return Center(child: Text(l10n.nothingHere));
         }
         if (carShowsGrid(parent, list)) {
           return GridView.builder(

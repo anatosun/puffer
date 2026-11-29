@@ -20,6 +20,7 @@ import '../../ui/widgets/tiles.dart';
 import '../collection/album_page.dart';
 import '../collection/artist_page.dart';
 import '../collection/playlist_edit.dart';
+import '../../l10n/l10n.dart';
 
 /// The Subsonic cover when [coverArt] is known, otherwise the Music Assistant image at [imageUrl].
 class NowPlayingArtwork extends ConsumerWidget {
@@ -56,16 +57,22 @@ class NowPlayingArtwork extends ConsumerWidget {
 }
 
 enum BelowTab {
-  played('Played'),
-  queue('Queue'),
-  album('Album'),
-  artist('Artist'),
-  about('About'),
-  similar('Similar');
+  played,
+  queue,
+  album,
+  artist,
+  about,
+  similar;
 
-  const BelowTab(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    BelowTab.played => l10n.belowTabPlayed,
+    BelowTab.queue => l10n.belowTabQueue,
+    BelowTab.album => l10n.belowTabAlbum,
+    BelowTab.artist => l10n.belowTabArtist,
+    BelowTab.about => l10n.belowTabAbout,
+    BelowTab.similar => l10n.belowTabSimilar,
+  };
 }
 
 class BelowTabNotifier extends Notifier<BelowTab> {
@@ -208,7 +215,7 @@ class BelowContent extends ConsumerWidget {
               // The queue becomes the album, carrying on with the song that plays; an album without it starts from its first song.
               trailing: FilledButton.tonalIcon(
                 icon: const Icon(Icons.queue_music),
-                label: const Text('Play album'),
+                label: Text(l10n.playAlbum2),
                 onPressed: () => runPlayback(() async {
                   final np = ref.read(nowPlayingProvider).value;
                   final at = songs.indexWhere((t) => t.id == np?.track?.id);
@@ -245,7 +252,7 @@ class BelowContent extends ConsumerWidget {
               subtitle: Text(
                 [
                   if (album.year != null) '${album.year}',
-                  countOf(album.songCount, 'song'),
+                  l10n.songCount(album.songCount),
                 ].join(' · '),
                 style: TextStyle(color: context.muted),
               ),
@@ -380,7 +387,7 @@ class _QueueSliverState extends ConsumerState<_QueueSliver> {
         if (removable)
           (
             icon: Icons.playlist_remove,
-            label: 'Remove from queue',
+            label: l10n.removeQueue,
             detail: null,
             onTap: () => controller.removeAt(index),
           ),
@@ -552,14 +559,14 @@ class _QueueSliverState extends ConsumerState<_QueueSliver> {
         SliverToBoxAdapter(
           child: ListTile(
             title: Text(
-              countOf(queue.length, 'song'),
+              l10n.songCount(queue.length),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             trailing: FilledButton.tonalIcon(
               icon: const Icon(Icons.save_outlined),
-              label: const Text('Save as playlist'),
+              label: Text(l10n.savePlaylist),
               // The whole queue, the songs played included, in its order.
               onPressed: () => createPlaylistFrom(context, ref, songIds),
             ),
@@ -584,7 +591,7 @@ class _PastQueues extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
           child: Text(
-            'Earlier queues',
+            l10n.earlierQueues,
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
@@ -602,14 +609,14 @@ class _PastQueues extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              '${countOf(queue.tracks.length, 'song')} · stopped at ${queue.tracks[queue.index].title}',
+              '${l10n.songCount(queue.tracks.length)} · ${l10n.stoppedAt(queue.tracks[queue.index].title)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             trailing: ref.watch(isOfflineProvider)
                 ? null
                 : IconButton(
-                    tooltip: 'Save as playlist',
+                    tooltip: l10n.savePlaylist,
                     icon: const Icon(Icons.save_outlined),
                     onPressed: () => createPlaylistFrom(context, ref, [
                       for (final t in queue.tracks) t.id,
@@ -639,7 +646,7 @@ class QueuePanel extends ConsumerWidget {
       await ref
           .read(playbackControllerProvider)
           .addTracks(await details.data.tracks());
-      showMessage('Added to the queue');
+      showMessage(l10n.addedQueue);
     }),
     builder: (context, candidates, _) => Material(
       color: candidates.isEmpty
@@ -650,13 +657,13 @@ class QueuePanel extends ConsumerWidget {
             ),
       child: SizedBox(
         width: width,
-        child: const CustomScrollView(
+        child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: EdgeInsets.fromLTRB(16, 20, 16, 4),
               sliver: SliverToBoxAdapter(
                 child: Text(
-                  'Queue',
+                  l10n.queue,
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
                 ),
               ),

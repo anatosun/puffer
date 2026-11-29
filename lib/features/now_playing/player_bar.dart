@@ -7,6 +7,7 @@ import '../../ui/theme.dart';
 import '../cast/output_sheet.dart';
 import 'now_playing.dart';
 import 'now_playing_below.dart';
+import '../../l10n/l10n.dart';
 
 /// The player along the bottom of a wide window: the song, the seek bar and the controls, and the volume and the output. A click on the song opens the full player.
 class PlayerBar extends ConsumerWidget {
@@ -121,20 +122,20 @@ class _Controls extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                tooltip: 'Shuffle',
+                tooltip: l10n.shuffle,
                 iconSize: 20,
                 color: np.shuffle ? accent : context.muted,
                 icon: const Icon(Icons.shuffle_rounded),
                 onPressed: () => controller.setShuffle(!np.shuffle),
               ),
               IconButton(
-                tooltip: 'Previous',
+                tooltip: l10n.previous,
                 color: onSurface,
                 icon: const Icon(Icons.skip_previous_rounded),
                 onPressed: controller.previous,
               ),
               IconButton.filled(
-                tooltip: np.playing ? 'Pause' : 'Play',
+                tooltip: np.playing ? l10n.pause : l10n.play,
                 style: IconButton.styleFrom(
                   backgroundColor: onSurface,
                   foregroundColor: context.colors.surface,
@@ -155,16 +156,16 @@ class _Controls extends ConsumerWidget {
                 onPressed: np.playing ? controller.pause : controller.play,
               ),
               IconButton(
-                tooltip: 'Next',
+                tooltip: l10n.next,
                 color: onSurface,
                 icon: const Icon(Icons.skip_next_rounded),
                 onPressed: controller.next,
               ),
               IconButton(
                 tooltip: switch (np.repeat) {
-                  Repeat.off => 'Repeat',
-                  Repeat.all => 'Repeat one',
-                  Repeat.one => 'Repeat off',
+                  Repeat.off => l10n.keyActionRepeat,
+                  Repeat.all => l10n.repeatOne,
+                  Repeat.one => l10n.repeatOff,
                 },
                 iconSize: 20,
                 color: np.repeat == Repeat.off ? context.muted : accent,
@@ -198,7 +199,7 @@ class _Extras extends ConsumerWidget {
     mainAxisAlignment: MainAxisAlignment.end,
     children: [
       IconButton(
-        tooltip: 'Queue',
+        tooltip: l10n.queue,
         isSelected: ref.watch(queuePanelProvider),
         color: context.muted,
         selectedIcon: Icon(Icons.queue_music_rounded, color: accent),

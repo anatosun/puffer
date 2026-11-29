@@ -10,6 +10,7 @@ import '../../ui/widgets/keep_screen_on.dart';
 import 'album_lists.dart';
 import 'downloaded.dart';
 import '../cast/output_sheet.dart';
+import '../../l10n/l10n.dart';
 
 /// The songs in transfer, one row each with its progress, and a retry for the failed ones.
 class TransfersPage extends ConsumerWidget {
@@ -30,7 +31,7 @@ class TransfersPage extends ConsumerWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('Downloading'),
+            title: Text(l10n.downloading),
             actions: const [PageOutputButton()],
           ),
           body: AsyncList(transfers, (transfers) {
@@ -50,7 +51,7 @@ class TransfersPage extends ConsumerWidget {
                       waitingForWifi: waitingForWifi,
                     ),
             );
-          }, empty: 'No downloads in progress'),
+          }, empty: l10n.noDownloadsProgress),
         ),
       ),
     );
@@ -79,7 +80,7 @@ class _Summary extends StatelessWidget {
           title: Text(
             failed == 1 ? '1 download failed' : '$failed downloads failed',
           ),
-          trailing: TextButton(onPressed: onRetry, child: const Text('Retry')),
+          trailing: TextButton(onPressed: onRetry, child: Text(l10n.retry)),
         ),
     ],
   );

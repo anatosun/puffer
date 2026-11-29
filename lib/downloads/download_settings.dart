@@ -1,17 +1,22 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
+
 /// Download quality: the original file, or a transcoded stream in [format] at [maxBitRate] kbit/s.
 enum DownloadQuality {
-  original(null, null, 'Original'),
+  original(null, null, null),
   opus192('opus', 192, 'Opus 192 kbit/s'),
   opus128('opus', 128, 'Opus 128 kbit/s'),
   mp3320('mp3', 320, 'MP3 320 kbit/s');
 
-  const DownloadQuality(this.format, this.maxBitRate, this.label);
+  const DownloadQuality(this.format, this.maxBitRate, this._label);
 
   final String? format;
   final int? maxBitRate;
-  final String label;
+  final String? _label;
+
+  /// The name shown: the codec and bit rate, the same in every language, or "Original" in the language of the app.
+  String get label => _label ?? l10n.downloadQualityOriginal;
 }
 
 class DownloadSettings {

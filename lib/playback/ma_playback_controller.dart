@@ -4,6 +4,7 @@ import '../data/music_assistant/ma_client.dart';
 import '../data/music_assistant/ma_models.dart';
 import '../data/subsonic/models.dart';
 import 'playback_controller.dart';
+import '../l10n/l10n.dart';
 
 /// Plays on a Music Assistant player. Music Assistant fetches the audio from the Subsonic server and sends it to the speakers.
 ///
@@ -157,7 +158,7 @@ class MusicAssistantPlaybackController implements PlaybackController {
     final track = pending.track;
     return NowPlaying(
       track: track,
-      title: track?.title ?? 'Starting…',
+      title: track?.title ?? l10n.starting,
       artist: track?.artist,
       album: track?.album,
       coverArt: track?.coverArt,

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
+
 /// Replaces the selection of [value] with [text], or inserts it at the end when the field has no selection yet.
 TextEditingValue insertText(TextEditingValue value, String text) {
   final selection = value.selection.isValid
@@ -307,7 +309,7 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard> {
                                 _Key(
                                   flex: 3,
                                   icon: Icons.backspace_outlined,
-                                  tooltip: 'Delete',
+                                  tooltip: l10n.delete,
                                   repeat: true,
                                   onPressed: widget.control.backspace,
                                 ),
@@ -330,7 +332,7 @@ class _OnScreenKeyboardState extends State<OnScreenKeyboard> {
                             _Key(
                               flex: 2,
                               icon: Icons.keyboard_hide_outlined,
-                              tooltip: 'Hide keyboard',
+                              tooltip: l10n.hideKeyboard,
                               onPressed: widget.control.hide,
                             ),
                             _Key(

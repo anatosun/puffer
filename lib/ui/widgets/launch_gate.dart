@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'launch_animation.dart';
+import '../../l10n/l10n.dart';
 
 /// Shows [PufferLaunchAnimation] over [child] when the app starts cold, then fades it out over 250 ms once it ends. A tap skips it. Start-up work runs before the first frame, so nothing waits for the animation; returning from the background keeps this widget, so it does not play again.
 class LaunchGate extends StatefulWidget {
@@ -52,7 +53,7 @@ class _LaunchGateState extends State<LaunchGate> {
               onTap: _finish,
               child: Semantics(
                 label: 'Puffer',
-                hint: 'Tap to skip',
+                hint: l10n.tapSkip,
                 child: PufferLaunchAnimation(
                   markSize: markSize,
                   onFinished: _finish,

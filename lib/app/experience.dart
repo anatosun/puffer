@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/library_filter.dart';
 import 'providers.dart';
 import 'provisioning.dart';
+import '../l10n/l10n.dart';
 
 /// An enum setting stored by name under [key].
 class EnumSettingNotifier<T extends Enum> extends Notifier<T> {
@@ -28,18 +29,28 @@ class EnumSettingNotifier<T extends Enum> extends Notifier<T> {
 
 enum AccentColour {
   /// The colour of the wallpaper on Android 12 and later (Material You), amber elsewhere.
-  wallpaper('Wallpaper', Color(0xFFE5A00D)),
-  amber('Amber', Color(0xFFE5A00D)),
-  coral('Coral', Color(0xFFFF6B5A)),
-  rose('Rose', Color(0xFFE5487B)),
-  violet('Violet', Color(0xFF8C6CF0)),
-  blue('Blue', Color(0xFF3D8BF2)),
-  teal('Teal', Color(0xFF1FB5A3)),
-  green('Green', Color(0xFF4CAF50));
+  wallpaper(Color(0xFFE5A00D)),
+  amber(Color(0xFFE5A00D)),
+  coral(Color(0xFFFF6B5A)),
+  rose(Color(0xFFE5487B)),
+  violet(Color(0xFF8C6CF0)),
+  blue(Color(0xFF3D8BF2)),
+  teal(Color(0xFF1FB5A3)),
+  green(Color(0xFF4CAF50));
 
-  const AccentColour(this.label, this.color);
+  const AccentColour(this.color);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    AccentColour.wallpaper => l10n.accentColourWallpaper,
+    AccentColour.amber => l10n.accentColourAmber,
+    AccentColour.coral => l10n.accentColourCoral,
+    AccentColour.rose => l10n.accentColourRose,
+    AccentColour.violet => l10n.accentColourViolet,
+    AccentColour.blue => l10n.accentColourBlue,
+    AccentColour.teal => l10n.accentColourTeal,
+    AccentColour.green => l10n.accentColourGreen,
+  };
   final Color color;
 }
 
@@ -54,32 +65,34 @@ final accentProvider =
 
 /// A tab of the navigation bar. Home, Library and Search show by default; the others open a library list straight from the bar.
 enum MainTab {
-  home('Home', '/home', Icons.home_outlined, Icons.home),
-  library(
-    'Library',
-    '/library',
-    Icons.library_music_outlined,
-    Icons.library_music,
-  ),
-  search('Search', '/search', Icons.search, Icons.search),
+  home('/home', Icons.home_outlined, Icons.home),
+  library('/library', Icons.library_music_outlined, Icons.library_music),
+  search('/search', Icons.search, Icons.search),
   playlists(
-    'Playlists',
     '/library/playlists',
     Icons.queue_music_outlined,
     Icons.queue_music,
   ),
-  artists('Artists', '/library/artists', Icons.mic_none, Icons.mic),
-  albums('Albums', '/library/albums', Icons.album_outlined, Icons.album),
+  artists('/library/artists', Icons.mic_none, Icons.mic),
+  albums('/library/albums', Icons.album_outlined, Icons.album),
   downloaded(
-    'Downloaded',
     '/library/downloaded',
     Icons.arrow_circle_down_outlined,
     Icons.arrow_circle_down,
   );
 
-  const MainTab(this.label, this.path, this.icon, this.selectedIcon);
+  const MainTab(this.path, this.icon, this.selectedIcon);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    MainTab.home => l10n.mainTabHome,
+    MainTab.library => l10n.mainTabLibrary,
+    MainTab.search => l10n.mainTabSearch,
+    MainTab.playlists => l10n.mainTabPlaylists,
+    MainTab.artists => l10n.mainTabArtists,
+    MainTab.albums => l10n.mainTabAlbums,
+    MainTab.downloaded => l10n.mainTabDownloaded,
+  };
   final String path;
   final IconData icon;
   final IconData selectedIcon;
@@ -116,13 +129,16 @@ final effectiveStartTabProvider = Provider<MainTab>((ref) {
 
 /// The background of the pages when nothing is playing.
 enum IdleBackground {
-  accent('Accent colour'),
-  lastPlayed('Last played album'),
-  none('None');
+  accent,
+  lastPlayed,
+  none;
 
-  const IdleBackground(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    IdleBackground.accent => l10n.idleBackgroundAccent,
+    IdleBackground.lastPlayed => l10n.idleBackgroundLastPlayed,
+    IdleBackground.none => l10n.idleBackgroundNone,
+  };
 }
 
 final idleBackgroundProvider =
@@ -136,13 +152,18 @@ final idleBackgroundProvider =
 
 /// Cover size of album grids and shelves: the target column width of grids and the card width of shelves.
 enum CoverSize {
-  small('Small', 130, 120),
-  medium('Medium', 180, 150),
-  large('Large', 240, 190);
+  small(130, 120),
+  medium(180, 150),
+  large(240, 190);
 
-  const CoverSize(this.label, this.gridWidth, this.shelfWidth);
+  const CoverSize(this.gridWidth, this.shelfWidth);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    CoverSize.small => l10n.coverSizeSmall,
+    CoverSize.medium => l10n.coverSizeMedium,
+    CoverSize.large => l10n.coverSizeLarge,
+  };
   final double gridWidth;
   final double shelfWidth;
 
@@ -160,16 +181,24 @@ final coverSizeProvider =
 
 /// The size of the whole interface, text, icons and touch targets together: larger on a small screen of many pixels, such as a five-inch panel of a Raspberry Pi, smaller to fit more on a large one.
 enum InterfaceSize {
-  smallest('80 %', 0.8),
-  smaller('90 %', 0.9),
-  standard('100 %', 1),
-  larger('115 %', 1.15),
-  large('130 %', 1.3),
-  largest('150 %', 1.5);
+  smallest(0.8),
+  smaller(0.9),
+  standard(1),
+  larger(1.15),
+  large(1.3),
+  largest(1.5);
 
-  const InterfaceSize(this.label, this.scale);
+  const InterfaceSize(this.scale);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    InterfaceSize.smallest => l10n.interfaceSizeSmallest,
+    InterfaceSize.smaller => l10n.interfaceSizeSmaller,
+    InterfaceSize.standard => l10n.interfaceSizeStandard,
+    InterfaceSize.larger => l10n.interfaceSizeLarger,
+    InterfaceSize.large => l10n.interfaceSizeLarge,
+    InterfaceSize.largest => l10n.interfaceSizeLargest,
+  };
   final double scale;
 }
 
@@ -192,20 +221,30 @@ final onScreenKeyboardProvider = NotifierProvider<BoolSettingNotifier, bool>(
 
 /// A shelf of Home that the app offers. Each but Mixes for you is a [filter], which the person can change ([HomeLayoutNotifier.setFilter]); the shelf keeps its place and its name.
 enum HomeShelf {
-  recent('Recently played', AlbumFilter(source: AlbumSource.recent)),
+  recent(AlbumFilter(source: AlbumSource.recent)),
 
   /// Mixes of songs that sound like the person's, only where the server has sonic similarity. Not a filter.
-  mixes('Mixes for you', null),
-  newest('Recently added', AlbumFilter(source: AlbumSource.newest)),
-  playlists('Recent playlists', PlaylistFilter()),
-  frequent('Most played', AlbumFilter(source: AlbumSource.frequent)),
-  random('Discover', AlbumFilter(source: AlbumSource.random)),
-  starred('Favourites', AlbumFilter(source: AlbumSource.favourites)),
-  downloaded('Downloaded', AlbumFilter(source: AlbumSource.downloaded));
+  mixes(null),
+  newest(AlbumFilter(source: AlbumSource.newest)),
+  playlists(PlaylistFilter()),
+  frequent(AlbumFilter(source: AlbumSource.frequent)),
+  random(AlbumFilter(source: AlbumSource.random)),
+  starred(AlbumFilter(source: AlbumSource.favourites)),
+  downloaded(AlbumFilter(source: AlbumSource.downloaded));
 
-  const HomeShelf(this.label, this.filter);
+  const HomeShelf(this.filter);
 
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    HomeShelf.recent => l10n.homeShelfRecent,
+    HomeShelf.mixes => l10n.homeShelfMixes,
+    HomeShelf.newest => l10n.homeShelfNewest,
+    HomeShelf.playlists => l10n.homeShelfPlaylists,
+    HomeShelf.frequent => l10n.homeShelfFrequent,
+    HomeShelf.random => l10n.homeShelfRandom,
+    HomeShelf.starred => l10n.homeShelfStarred,
+    HomeShelf.downloaded => l10n.homeShelfDownloaded,
+  };
 
   /// What the shelf shows unless the person changed it.
   final LibraryFilter? filter;
@@ -213,16 +252,24 @@ enum HomeShelf {
 
 /// A section of the Library tab.
 enum LibrarySection {
-  playlists('Playlists', Icons.queue_music),
-  artists('Artists', Icons.mic_none),
-  albums('Albums', Icons.album_outlined),
-  genres('Genres', Icons.category_outlined),
-  years('Years', Icons.calendar_month_outlined),
-  songs('Songs', Icons.music_note_outlined);
+  playlists(Icons.queue_music),
+  artists(Icons.mic_none),
+  albums(Icons.album_outlined),
+  genres(Icons.category_outlined),
+  years(Icons.calendar_month_outlined),
+  songs(Icons.music_note_outlined);
 
-  const LibrarySection(this.title, this.icon);
+  const LibrarySection(this.icon);
 
-  final String title;
+  /// The name shown, in the language of the app.
+  String get title => switch (this) {
+    LibrarySection.playlists => l10n.librarySectionPlaylists,
+    LibrarySection.artists => l10n.librarySectionArtists,
+    LibrarySection.albums => l10n.librarySectionAlbums,
+    LibrarySection.genres => l10n.librarySectionGenres,
+    LibrarySection.years => l10n.librarySectionYears,
+    LibrarySection.songs => l10n.librarySectionSongs,
+  };
   final IconData icon;
 }
 
@@ -381,13 +428,16 @@ final swipeToSkipProvider = NotifierProvider<BoolSettingNotifier, bool>(
 
 /// How the seek bar draws the loudness of the song, when the server offers waveforms.
 enum WaveformStyle {
-  smooth('Smooth'),
-  detailed('Detailed'),
-  off('Off');
+  smooth,
+  detailed,
+  off;
 
-  const WaveformStyle(this.label);
-
-  final String label;
+  /// The name shown, in the language of the app.
+  String get label => switch (this) {
+    WaveformStyle.smooth => l10n.waveformStyleSmooth,
+    WaveformStyle.detailed => l10n.waveformStyleDetailed,
+    WaveformStyle.off => l10n.waveformStyleOff,
+  };
 }
 
 final waveformStyleProvider =

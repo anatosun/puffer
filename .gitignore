@@ -56,3 +56,6 @@ key.properties
 
 # Miscellaneous
 todos.md
+
+# Generated from lib/l10n/*.arb by `flutter gen-l10n`, which the builds and `make l10n` run.
+lib/l10n/app_localizations*.dart
