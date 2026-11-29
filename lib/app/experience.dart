@@ -192,6 +192,9 @@ final onScreenKeyboardProvider = NotifierProvider<BoolSettingNotifier, bool>(
 /// A shelf of the home screen. [albumList] is the `getAlbumList2` type of album shelves.
 enum HomeShelf {
   recent('Recently played', 'recent'),
+
+  /// Mixes of songs that sound like the person's, only where the server has sonic similarity.
+  mixes('Mixes for you', null),
   newest('Recently added', 'newest'),
   playlists('Recent playlists', null),
   frequent('Most played', 'frequent'),

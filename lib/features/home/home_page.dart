@@ -18,6 +18,7 @@ import '../../app/home_layout.dart';
 import '../cast/output_sheet.dart';
 import '../library/album_lists.dart';
 import '../library/downloaded.dart';
+import 'mixes.dart';
 import 'pinned_shelf.dart';
 
 /// The albums of a Home shelf. They stay in memory for the session and show from the cache at start-up while the server answers; pull to refresh reloads them.
@@ -233,6 +234,12 @@ class HomePage extends ConsumerWidget {
                         items: ref.watch(downloadedAlbumsProvider),
                         builder: (albums, loading) =>
                             AlbumShelf(albums, loading: loading),
+                      ),
+                      HomeShelf.mixes => _Shelf(
+                        shelf: entry.shelf!,
+                        items: ref.watch(mixesForYouProvider),
+                        builder: (mixes, loading) =>
+                            MixShelf(mixes, loading: loading),
                       ),
                       HomeShelf.playlists => _Shelf(
                         shelf: entry.shelf!,

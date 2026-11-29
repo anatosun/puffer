@@ -10,6 +10,7 @@ import '../features/collection/album_page.dart';
 import '../features/collection/artist_page.dart';
 import '../features/collection/playlist_page.dart';
 import '../features/home/home_page.dart';
+import '../features/home/mixes.dart';
 import '../features/home/pinned_shelf.dart';
 import '../features/library/album_lists.dart';
 import '../features/library/library_page.dart';
@@ -95,7 +96,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/home/:shelf',
             builder: (_, s) =>
-                ShelfPage(HomeShelf.values.byName(s.pathParameters['shelf']!)),
+                switch (HomeShelf.values.byName(s.pathParameters['shelf']!)) {
+                  HomeShelf.mixes => const MixesPage(),
+                  final shelf => ShelfPage(shelf),
+                },
           ),
           GoRoute(
             path: '/genre/:name',

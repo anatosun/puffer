@@ -244,6 +244,7 @@ class _HomeShelfList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final entries = ref.watch(homeLayoutProvider);
     final notifier = ref.read(homeLayoutProvider.notifier);
+    final canMix = ref.watch(canMixProvider);
     return ReorderableListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -259,7 +260,11 @@ class _HomeShelfList extends ConsumerWidget {
           child: CheckboxListTile(
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(entry.label),
-            subtitle: pinned == null ? null : const Text('Pinned'),
+            subtitle: pinned != null
+                ? const Text('Pinned')
+                : entry.shelf == HomeShelf.mixes && !canMix
+                ? const Text('Needs sonic similarity on the server')
+                : null,
             value: entry.visible,
             onChanged: (v) => notifier.setVisible(entry.key, v ?? false),
             secondary: pinned == null

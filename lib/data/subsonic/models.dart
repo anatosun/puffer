@@ -136,6 +136,7 @@ class Track {
   String? get coverArt => json['coverArt'] as String?;
   bool get starred => json['starred'] != null;
   int get rating => json['userRating'] as int? ?? 0;
+  int get playCount => json['playCount'] as int? ?? 0;
 }
 
 class Album {
