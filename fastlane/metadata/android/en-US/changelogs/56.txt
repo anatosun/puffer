@@ -1,0 +1,3 @@
+- Puffer speaks 26 languages: French, Spanish, Portuguese (Brazil and Portugal), Russian, Ukrainian, Chinese, Hindi, Arabic, Bengali, Urdu, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Greek, Hungarian, Romanian, Turkish and Catalan
+- Optionally leave the speaker as soon as the phone leaves the local network
+- The Music Assistant address suggested at sign-in no longer names Home Assistant
