@@ -256,6 +256,33 @@ class LibraryRepository {
     decode: (j) => jsonList(j).map(Album.new).toList(),
   );
 
+  /// The songs a person starred, cached for offline use.
+  Future<List<Track>> starredSongs() => _fetch(
+    kind: 'list',
+    id: 'starredSongs',
+    remote: () async => (await client.getStarred()).tracks,
+    encode: (l) => [for (final t in l) t.json],
+    decode: (j) => jsonList(j).map(Track.new).toList(),
+    alsoCache: cacheTracks,
+  );
+
+  /// Random songs of [genre] and of the years [fromYear] to [toYear], for a mix. Each call gives other songs, so nothing is cached but the songs themselves.
+  Future<List<Track>> randomSongs({
+    int size = 50,
+    String? genre,
+    int? fromYear,
+    int? toYear,
+  }) async {
+    final tracks = await client.getRandomSongs(
+      size: size,
+      genre: genre,
+      fromYear: fromYear,
+      toYear: toYear,
+    );
+    await cacheTracks(tracks);
+    return tracks;
+  }
+
   /// The cached [favourites], without asking the server.
   Future<List<Album>?> cachedFavourites() async {
     final json = await _cached('list', 'favouriteAlbums');

@@ -16,6 +16,9 @@ import '../cast/output_sheet.dart';
 import '../home/home_page.dart';
 import 'album_lists.dart';
 import 'downloaded.dart';
+import 'filter_sheet.dart';
+import 'filters.dart';
+import '../../data/library_filter.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../../ui/widgets/keep_screen_on.dart';
@@ -264,103 +267,214 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
           );
   }
 
+  Widget _songs(List<Track> tracks) {
+    final shown = _filter(tracks, (t) => [t.title, t.artist, t.album]);
+    return shown.isEmpty
+        ? const MessageView('No matching songs')
+        : ListView.builder(
+            itemCount: shown.length,
+            itemBuilder: (_, i) => TrackTile(tracks: shown, index: i),
+          );
+  }
+
+  Widget _albums(List<Album> albums) {
+    final shown = _filter(albums, (a) => [a.name, a.artist]);
+    return shown.isEmpty
+        ? const MessageView('No matching albums')
+        : AlbumGrid(shown);
+  }
+
+  /// No limit for the lists of a view, which show every match.
+  static const _all = 1 << 30;
+
+  /// The view of [filter], when one is set. [downloaded] applies it to the downloaded music, as the Downloaded section and offline mode show.
+  Widget _filtered(LibraryFilter filter, bool downloaded) => switch (filter) {
+    AlbumFilter f when downloaded => AsyncList(
+      ref
+          .watch(downloadedAlbumsProvider)
+          .whenData((l) => l.where(f.keepsOffline).toList()),
+      _albums,
+      empty: 'No matching albums',
+    ),
+    // A server list without refinements still loads page by page.
+    AlbumFilter(refines: false, serverList: final list?) => PagedAlbumGrid(
+      albumQuery(
+        list.type,
+        genre: list.genre,
+        fromYear: list.fromYear,
+        toYear: list.toYear,
+      ),
+    ),
+    AlbumFilter f => AsyncList(
+      ref.watch(filteredAlbumsProvider((f, pageLimit))),
+      _albums,
+      empty: 'No matching albums',
+    ),
+    SongFilter f when downloaded => AsyncList(
+      ref
+          .watch(downloadedTracksProvider)
+          .whenData(
+            (l) => l
+                .where(f.copyWith(source: SongSource.downloaded).keeps)
+                .toList(),
+          ),
+      _songs,
+      empty: 'No matching songs',
+    ),
+    SongFilter f => AsyncList(
+      ref.watch(filteredSongsProvider((f, pageLimit))),
+      _songs,
+      empty: 'No matching songs',
+    ),
+    ArtistFilter f when downloaded => AsyncList(
+      ref
+          .watch(downloadedArtistsProvider)
+          .whenData(
+            (l) => l
+                .where((a) => f.keeps(a, downloaded: {for (final x in l) x.id}))
+                .toList(),
+          ),
+      _artists,
+      empty: 'No matching artists',
+    ),
+    ArtistFilter f => AsyncList(
+      ref.watch(filteredArtistsProvider((f, _all))),
+      _artists,
+      empty: 'No matching artists',
+    ),
+    PlaylistFilter f when downloaded => AsyncList(
+      ref
+          .watch(downloadedPlaylistsProvider)
+          .whenData(
+            (l) => l
+                .where(
+                  (p) => f.keeps(
+                    p,
+                    username: ref.watch(credentialsProvider)?.username,
+                    downloaded: {for (final x in l) x.id},
+                  ),
+                )
+                .toList(),
+          ),
+      _playlists,
+      empty: 'No matching playlists',
+    ),
+    PlaylistFilter f => AsyncList(
+      ref.watch(filteredPlaylistsProvider((f, _all))),
+      _playlists,
+      empty: 'No matching playlists',
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
     final section = widget.section;
     final offline = ref.watch(isOfflineProvider);
     final downloaded = widget.downloaded || offline;
-    final body = switch ((section, downloaded)) {
-      (LibrarySection.albums, true) => AsyncList(
-        ref.watch(downloadedAlbumsProvider),
-        (albums) {
-          final shown = _filter(albums, (a) => [a.name, a.artist]);
-          return shown.isEmpty
-              ? const MessageView('No matching albums')
-              : AlbumGrid(shown);
-        },
-        empty: 'No downloaded albums',
-      ),
-      (LibrarySection.albums, false) when _query.isNotEmpty => AsyncList(
-        ref.watch(albumSearchProvider(_query)),
-        (albums) => AlbumGrid(albums),
-        empty: 'No matching albums',
-        onRetry: () => ref.invalidate(albumSearchProvider(_query)),
-      ),
-      (LibrarySection.albums, false) => PagedAlbumGrid(
-        albumQuery('alphabeticalByName'),
-      ),
-      (LibrarySection.artists, true) => AsyncList(
-        ref.watch(downloadedArtistsProvider),
-        _artists,
-        empty: 'No downloaded artists',
-      ),
-      (LibrarySection.artists, false) => AsyncList(
-        ref.watch(artistsProvider),
-        _artists,
-        onRetry: () => ref.invalidate(artistsProvider),
-      ),
-      (LibrarySection.playlists, true) => AsyncList(
-        ref.watch(downloadedPlaylistsProvider),
-        _playlists,
-        empty: 'No downloaded playlists',
-      ),
-      (LibrarySection.playlists, false) => AsyncList(
-        ref.watch(recentPlaylistsProvider),
-        _playlists,
-        empty: 'No playlists yet',
-        onRetry: () => ref.invalidate(playlistsProvider),
-      ),
-      (LibrarySection.genres, _) => AsyncList(ref.watch(genresProvider), (
-        genres,
-      ) {
-        final shown = _filter(genres, (g) => [g.name]);
-        return shown.isEmpty
-            ? const MessageView('No matching genres')
-            : ListView.builder(
-                itemCount: shown.length,
-                itemBuilder: (_, i) => ListTile(
-                  title: Text(shown[i].name),
-                  subtitle: Text(
-                    countOf(shown[i].albumCount, 'album'),
-                    style: TextStyle(color: context.muted),
-                  ),
-                  onTap: () => context.push(
-                    '/genre/${Uri.encodeComponent(shown[i].name)}',
-                  ),
-                ),
-              );
-      }, onRetry: () => ref.invalidate(genresProvider)),
-      (LibrarySection.years, _) => ListView(
-        children: [
-          for (
-            var decade = DateTime.now().year ~/ 10 * 10;
-            decade >= 1950;
-            decade -= 10
-          )
-            ListTile(
-              title: Text('${decade}s'),
-              onTap: () => context.push('/years/$decade/${decade + 9}'),
+    final filter = hasFilter(section)
+        ? ref.watch(sectionFilterProvider(section))
+        : null;
+    // Searching the albums of the server searches the whole library, past any filter.
+    final serverSearch =
+        section == LibrarySection.albums && !downloaded && _query.isNotEmpty;
+    final body = filter != null && !filter.isDefault && !serverSearch
+        ? _filtered(filter, downloaded)
+        : switch ((section, downloaded)) {
+            (LibrarySection.albums, true) => AsyncList(
+              ref.watch(downloadedAlbumsProvider),
+              (albums) {
+                final shown = _filter(albums, (a) => [a.name, a.artist]);
+                return shown.isEmpty
+                    ? const MessageView('No matching albums')
+                    : AlbumGrid(shown);
+              },
+              empty: 'No downloaded albums',
             ),
-          ListTile(
-            title: const Text('Before 1950'),
-            onTap: () => context.push('/years/1000/1949'),
-          ),
-        ],
-      ),
-      (LibrarySection.songs, _) => AsyncList(
-        ref.watch(downloadedTracksProvider),
-        (tracks) {
-          final shown = _filter(tracks, (t) => [t.title, t.artist, t.album]);
-          return shown.isEmpty
-              ? const MessageView('No matching songs')
-              : ListView.builder(
-                  itemCount: shown.length,
-                  itemBuilder: (_, i) => TrackTile(tracks: shown, index: i),
+            (LibrarySection.albums, false) when _query.isNotEmpty => AsyncList(
+              ref.watch(albumSearchProvider(_query)),
+              (albums) => AlbumGrid(albums),
+              empty: 'No matching albums',
+              onRetry: () => ref.invalidate(albumSearchProvider(_query)),
+            ),
+            (LibrarySection.albums, false) => PagedAlbumGrid(
+              albumQuery('alphabeticalByName'),
+            ),
+            (LibrarySection.artists, true) => AsyncList(
+              ref.watch(downloadedArtistsProvider),
+              _artists,
+              empty: 'No downloaded artists',
+            ),
+            (LibrarySection.artists, false) => AsyncList(
+              ref.watch(artistsProvider),
+              _artists,
+              onRetry: () => ref.invalidate(artistsProvider),
+            ),
+            (LibrarySection.playlists, true) => AsyncList(
+              ref.watch(downloadedPlaylistsProvider),
+              _playlists,
+              empty: 'No downloaded playlists',
+            ),
+            (LibrarySection.playlists, false) => AsyncList(
+              ref.watch(recentPlaylistsProvider),
+              _playlists,
+              empty: 'No playlists yet',
+              onRetry: () => ref.invalidate(playlistsProvider),
+            ),
+            (LibrarySection.genres, _) => AsyncList(ref.watch(genresProvider), (
+              genres,
+            ) {
+              final shown = _filter(genres, (g) => [g.name]);
+              return shown.isEmpty
+                  ? const MessageView('No matching genres')
+                  : ListView.builder(
+                      itemCount: shown.length,
+                      itemBuilder: (_, i) => ListTile(
+                        title: Text(shown[i].name),
+                        subtitle: Text(
+                          countOf(shown[i].albumCount, 'album'),
+                          style: TextStyle(color: context.muted),
+                        ),
+                        onTap: () => context.push(
+                          '/genre/${Uri.encodeComponent(shown[i].name)}',
+                        ),
+                      ),
+                    );
+            }, onRetry: () => ref.invalidate(genresProvider)),
+            (LibrarySection.years, _) => ListView(
+              children: [
+                for (
+                  var decade = DateTime.now().year ~/ 10 * 10;
+                  decade >= 1950;
+                  decade -= 10
+                )
+                  ListTile(
+                    title: Text('${decade}s'),
+                    onTap: () => context.push('/years/$decade/${decade + 9}'),
+                  ),
+                ListTile(
+                  title: const Text('Before 1950'),
+                  onTap: () => context.push('/years/1000/1949'),
+                ),
+              ],
+            ),
+            (LibrarySection.songs, _) => AsyncList(
+              ref.watch(downloadedTracksProvider),
+              (tracks) {
+                final shown = _filter(
+                  tracks,
+                  (t) => [t.title, t.artist, t.album],
                 );
-        },
-        empty: 'No downloaded songs',
-      ),
-    };
+                return shown.isEmpty
+                    ? const MessageView('No matching songs')
+                    : ListView.builder(
+                        itemCount: shown.length,
+                        itemBuilder: (_, i) =>
+                            TrackTile(tracks: shown, index: i),
+                      );
+              },
+              empty: 'No downloaded songs',
+            ),
+          };
     final playlists = section == LibrarySection.playlists;
     // As a tab of the navigation bar the page has no back button and takes the large title of the other tabs.
     final isTab = !(GoRouter.maybeOf(context)?.canPop() ?? false);
@@ -393,6 +507,16 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
                 onPressed: _searching
                     ? _closeSearch
                     : () => setState(() => _searching = true),
+              ),
+            if (filter != null && !_searching)
+              IconButton(
+                tooltip: 'Filter',
+                icon: Badge(
+                  isLabelVisible: !filter.isDefault,
+                  smallSize: 8,
+                  child: const Icon(Icons.filter_list),
+                ),
+                onPressed: () => showFilterSheet(context, section),
               ),
             if (playlists && !_searching) const _PlaylistMenu(),
             const PageOutputButton(),

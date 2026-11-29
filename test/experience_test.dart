@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puffer/app/experience.dart';
+import 'package:puffer/app/home_layout.dart';
 import 'package:puffer/app/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,9 +16,9 @@ Future<ProviderContainer> container(Map<String, Object> stored) async {
 void main() {
   test('shelves default to every shelf but favourites, in order', () async {
     final c = await container({});
-    final shelves = c.read(homeShelvesProvider);
-    expect(shelves.map((s) => s.item), HomeShelf.values);
-    expect(shelves.where((s) => !s.visible).map((s) => s.item), [
+    final shelves = c.read(homeLayoutProvider);
+    expect(shelves.map((s) => s.shelf), HomeShelf.values);
+    expect(shelves.where((s) => !s.visible).map((s) => s.shelf), [
       HomeShelf.starred,
     ]);
   });
@@ -29,15 +30,13 @@ void main() {
         'experience.homeShelves': ['downloaded:1', 'recent:0'],
       });
       expect(
-        c.read(homeShelvesProvider).take(2).map((s) => (s.item, s.visible)),
+        c.read(homeLayoutProvider).take(2).map((s) => (s.shelf, s.visible)),
         [(HomeShelf.downloaded, true), (HomeShelf.recent, false)],
       );
-      expect(c.read(homeShelvesProvider), hasLength(HomeShelf.values.length));
+      expect(c.read(homeLayoutProvider), hasLength(HomeShelf.values.length));
 
-      await c.read(homeShelvesProvider.notifier).move(0, 1);
-      await c
-          .read(homeShelvesProvider.notifier)
-          .setVisible(HomeShelf.recent, true);
+      await c.read(homeLayoutProvider.notifier).move(0, 1);
+      await c.read(homeLayoutProvider.notifier).setVisible('recent', true);
       final prefs = c.read(sharedPreferencesProvider);
       expect(prefs.getStringList('experience.homeShelves')!.take(2), [
         'recent:1',

@@ -10,6 +10,7 @@ import '../features/collection/album_page.dart';
 import '../features/collection/artist_page.dart';
 import '../features/collection/playlist_page.dart';
 import '../features/home/home_page.dart';
+import '../features/home/pinned_shelf.dart';
 import '../features/library/album_lists.dart';
 import '../features/library/library_page.dart';
 import '../features/library/transfers_page.dart';
@@ -86,6 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/library',
             pageBuilder: (_, _) => const NoTransitionPage(child: LibraryPage()),
+          ),
+          GoRoute(
+            path: '/home/pin/:id',
+            builder: (_, s) => PinnedShelfPage(s.pathParameters['id']!),
           ),
           GoRoute(
             path: '/home/:shelf',

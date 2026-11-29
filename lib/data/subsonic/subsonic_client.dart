@@ -393,6 +393,24 @@ class SubsonicClient {
     );
   }
 
+  /// Up to [size] random songs, of [genre] and released from [fromYear] to [toYear] when given.
+  Future<List<Track>> getRandomSongs({
+    int size = 50,
+    String? genre,
+    int? fromYear,
+    int? toYear,
+  }) async {
+    final body = await _get('getRandomSongs', {
+      'size': size,
+      'genre': ?genre,
+      'fromYear': ?fromYear,
+      'toYear': ?toYear,
+    });
+    return jsonList((body['randomSongs'] as Json?)?['song'])
+        .map(Track.new)
+        .toList();
+  }
+
   Future<Starred> getStarred() async {
     final body = await _get('getStarred2');
     final result = body['starred2'] as Json? ?? const {};

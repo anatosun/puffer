@@ -132,6 +132,7 @@ class Track {
   int? get size => json['size'] as int?;
   int? get bitRate => json['bitRate'] as int?;
   int? get year => json['year'] as int?;
+  String? get genre => json['genre'] as String?;
   String? get coverArt => json['coverArt'] as String?;
   bool get starred => json['starred'] != null;
   int get rating => json['userRating'] as int? ?? 0;

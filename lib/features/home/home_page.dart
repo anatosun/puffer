@@ -14,9 +14,11 @@ import '../../ui/widgets/item_actions.dart';
 import '../../ui/widgets/pressable.dart';
 import '../../ui/widgets/tiles.dart';
 import '../../app/experience.dart';
+import '../../app/home_layout.dart';
 import '../cast/output_sheet.dart';
 import '../library/album_lists.dart';
 import '../library/downloaded.dart';
+import 'pinned_shelf.dart';
 
 /// The albums of a Home shelf. They stay in memory for the session and show from the cache at start-up while the server answers; pull to refresh reloads them.
 final albumListProvider = StreamProvider.family<List<Album>, String>((
@@ -220,32 +222,33 @@ class HomePage extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               if (last != null) _ContinueListening(last),
-              for (final setting in ref.watch(homeShelvesProvider))
-                if (setting.visible)
-                  switch (setting.item) {
-                    HomeShelf.downloaded => _Shelf(
-                      shelf: setting.item,
-                      items: ref.watch(downloadedAlbumsProvider),
-                      builder: (albums, loading) =>
-                          AlbumShelf(albums, loading: loading),
-                    ),
-                    HomeShelf.playlists => _Shelf(
-                      shelf: setting.item,
-                      items: ref.watch(shelfPlaylistsProvider),
-                      builder: (playlists, loading) => PlaylistShelf(
-                        playlists.take(20).toList(),
-                        loading: loading,
+              for (final entry in ref.watch(homeLayoutProvider))
+                if (entry.visible)
+                  if (entry.pinned case final pinned?)
+                    PinnedShelfView(pinned, key: ValueKey(pinned.id))
+                  else
+                    switch (entry.shelf!) {
+                      HomeShelf.downloaded => _Shelf(
+                        shelf: entry.shelf!,
+                        items: ref.watch(downloadedAlbumsProvider),
+                        builder: (albums, loading) =>
+                            AlbumShelf(albums, loading: loading),
                       ),
-                    ),
-                    _ => _Shelf(
-                      shelf: setting.item,
-                      items: ref.watch(
-                        shelfAlbumsProvider(setting.item.albumList!),
+                      HomeShelf.playlists => _Shelf(
+                        shelf: entry.shelf!,
+                        items: ref.watch(shelfPlaylistsProvider),
+                        builder: (playlists, loading) => PlaylistShelf(
+                          playlists.take(20).toList(),
+                          loading: loading,
+                        ),
                       ),
-                      builder: (albums, loading) =>
-                          AlbumShelf(albums, loading: loading),
-                    ),
-                  },
+                      final shelf => _Shelf(
+                        shelf: shelf,
+                        items: ref.watch(shelfAlbumsProvider(shelf.albumList!)),
+                        builder: (albums, loading) =>
+                            AlbumShelf(albums, loading: loading),
+                      ),
+                    },
             ],
           ),
         ),

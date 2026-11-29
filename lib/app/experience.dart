@@ -307,19 +307,6 @@ class OrderedToggleNotifier<T extends Enum>
   }
 }
 
-/// The home shelves in display order. Favourites, added later, start hidden.
-final homeShelvesProvider =
-    NotifierProvider<
-      OrderedToggleNotifier<HomeShelf>,
-      List<ToggleItem<HomeShelf>>
-    >(
-      () => OrderedToggleNotifier(
-        'experience.homeShelves',
-        HomeShelf.values,
-        shownByDefault: (s) => s != HomeShelf.starred,
-      ),
-    );
-
 /// The tabs of the navigation bar in order: from two to five shown, as the Material navigation bar allows. Library always shows, since Settings open from it.
 final mainTabsProvider =
     NotifierProvider<OrderedToggleNotifier<MainTab>, List<ToggleItem<MainTab>>>(

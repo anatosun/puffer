@@ -5,6 +5,8 @@ import '../../app/experience.dart';
 import '../../app/providers.dart';
 import '../../ui/theme.dart';
 import 'setting_controls.dart';
+import '../../app/home_layout.dart';
+import '../home/pinned_shelf.dart';
 import 'settings_section.dart';
 import '../../ui/widgets/backdrop.dart';
 import '../cast/output_sheet.dart';
@@ -192,7 +194,7 @@ class ExperienceSettingsPage extends ConsumerWidget {
               onChanged: (v) =>
                   ref.read(continueListeningProvider.notifier).set(v),
             ),
-            _ToggleList(provider: homeShelvesProvider, label: (s) => s.label),
+            const _HomeShelfList(),
           ],
         ),
       ),
@@ -234,6 +236,65 @@ class _Hint extends StatelessWidget {
 }
 
 /// An ordered list of settings: the checkbox shows or hides an entry, pressing and dragging moves it. A checkbox greys out when the change would cross the limits of the list.
+/// The shelves of Home, those of the app and those pinned from filters, to order and to show or hide. A pinned shelf can be renamed or removed.
+class _HomeShelfList extends ConsumerWidget {
+  const _HomeShelfList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entries = ref.watch(homeLayoutProvider);
+    final notifier = ref.read(homeLayoutProvider.notifier);
+    return ReorderableListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      itemCount: entries.length,
+      onReorderItem: notifier.move,
+      itemBuilder: (context, i) {
+        final entry = entries[i];
+        final pinned = entry.pinned;
+        return ReorderableDelayedDragStartListener(
+          key: ValueKey(entry.key),
+          index: i,
+          child: CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(entry.label),
+            subtitle: pinned == null ? null : const Text('Pinned'),
+            value: entry.visible,
+            onChanged: (v) => notifier.setVisible(entry.key, v ?? false),
+            secondary: pinned == null
+                ? null
+                : PopupMenuButton<String>(
+                    tooltip: 'Pinned shelf',
+                    onSelected: (action) async {
+                      if (action == 'rename') {
+                        final name = await askShelfName(
+                          context,
+                          initial: pinned.title,
+                          action: 'Rename',
+                        );
+                        if (name != null) {
+                          await notifier.rename(pinned.id, name);
+                        }
+                      } else {
+                        await notifier.unpin(pinned.id);
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'rename', child: Text('Rename')),
+                      PopupMenuItem(
+                        value: 'unpin',
+                        child: Text('Remove from Home'),
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _ToggleList<T extends Enum> extends ConsumerWidget {
   const _ToggleList({required this.provider, required this.label, this.icon});
 
