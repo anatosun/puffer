@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "När du byter högtalare flyttas pausad musik till den nya högtalaren och ersätter det som var laddat där. Av flyttas pausad musik bara till en högtalare utan något laddat. Musik som spelas flyttas alltid.",
   "staySpeaker": "Stanna på högtalaren",
   "pufferStartsSpeakerLastPlayed": "Puffer startar på högtalaren den senast spelade på och väntar på den så länge Music Assistant eller högtalaren är utom räckhåll. Av startar Puffer på den här enheten och går tillbaka efter 30 sekunder utom räckhåll.",
+  "leaveSpeakerAway": "Lämna högtalaren borta från hemmet",
+  "whenPhoneLeavesLocalNetwork": "När telefonen varken har wifi eller Ethernet går Puffer genast tillbaka till den här enheten, även när Stanna på högtalaren är på. Högtalaren fortsätter som den är.",
   "serverUrl": "Serverns URL",
   "longLivedAccessToken": "Långlivad åtkomsttoken",
   "playback": "Uppspelning",

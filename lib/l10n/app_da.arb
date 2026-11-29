@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Når du skifter højttaler, flyttes musik på pause til den nye højttaler og erstatter det, der var indlæst der. Slået fra flyttes musik på pause kun til en højttaler uden noget indlæst. Musik, der spiller, flyttes altid.",
   "staySpeaker": "Bliv på højttaleren",
   "pufferStartsSpeakerLastPlayed": "Puffer starter på den højttaler, den sidst spillede på, og venter på den, så længe Music Assistant eller højttaleren er uden for rækkevidde. Slået fra starter Puffer på denne enhed og vender tilbage efter 30 sekunder uden forbindelse.",
+  "leaveSpeakerAway": "Forlad højttaleren væk hjemmefra",
+  "whenPhoneLeavesLocalNetwork": "Når telefonen hverken har wi-fi eller Ethernet, vender Puffer straks tilbage til denne enhed, også når Bliv på højttaleren er slået til. Højttaleren fortsætter, som den er.",
   "serverUrl": "Server-URL",
   "longLivedAccessToken": "Langtidsholdbart adgangstoken",
   "playback": "Afspilning",

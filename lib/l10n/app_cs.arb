@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Při změně reproduktoru přejde pozastavená hudba na nový reproduktor a nahradí, co na něm bylo načtené. Vypnuto přejde pozastavená hudba jen na reproduktor, na kterém nic načtené není. Hrající hudba přechází vždy.",
   "staySpeaker": "Zůstat u reproduktoru",
   "pufferStartsSpeakerLastPlayed": "Puffer se spouští na naposledy použitém reproduktoru a čeká na něj, dokud jsou Music Assistant nebo reproduktor mimo dosah. Vypnuto se Puffer spustí na tomto zařízení a vrátí se k němu po 30 sekundách mimo dosah.",
+  "leaveSpeakerAway": "Opustit reproduktor mimo domov",
+  "whenPhoneLeavesLocalNetwork": "Když telefon nemá Wi-Fi ani Ethernet, Puffer se hned vrátí na toto zařízení, i když je zapnuté zůstávání na reproduktoru. Reproduktor pokračuje, jak je.",
   "serverUrl": "URL serveru",
   "longLivedAccessToken": "Dlouhodobý přístupový token",
   "playback": "Přehrávání",

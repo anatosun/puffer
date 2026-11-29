@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Als je van speaker wisselt, gaat gepauzeerde muziek naar de nieuwe speaker en vervangt wat daar geladen is. Uit gaat gepauzeerde muziek alleen naar een speaker zonder iets geladen. Spelende muziek gaat altijd mee.",
   "staySpeaker": "Op de speaker blijven",
   "pufferStartsSpeakerLastPlayed": "Puffer start op de speaker waarop het laatst speelde en wacht erop zolang Music Assistant of de speaker onbereikbaar is. Uit start Puffer op dit apparaat en keert terug na 30 seconden onbereikbaar.",
+  "leaveSpeakerAway": "Speaker loslaten buitenshuis",
+  "whenPhoneLeavesLocalNetwork": "Als de telefoon geen wifi en geen ethernet heeft, keert Puffer meteen terug naar dit apparaat, ook als Op de speaker blijven aan staat. De speaker gaat door zoals hij is.",
   "serverUrl": "Server-URL",
   "longLivedAccessToken": "Langdurig toegangstoken",
   "playback": "Afspelen",

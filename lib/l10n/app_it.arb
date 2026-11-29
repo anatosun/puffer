@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Quando cambi altoparlante, la musica in pausa passa al nuovo altoparlante e sostituisce ciò che aveva caricato. Se disattivato, la musica in pausa passa solo a un altoparlante senza nulla di caricato. La musica in riproduzione passa sempre.",
   "staySpeaker": "Resta sull’altoparlante",
   "pufferStartsSpeakerLastPlayed": "Puffer si avvia sull’ultimo altoparlante usato e lo attende finché Music Assistant o l’altoparlante non sono raggiungibili. Se disattivato, Puffer si avvia su questo dispositivo e ci torna dopo 30 secondi senza connessione.",
+  "leaveSpeakerAway": "Lascia l’altoparlante fuori casa",
+  "whenPhoneLeavesLocalNetwork": "Quando il telefono non ha né Wi-Fi né Ethernet, Puffer torna subito su questo dispositivo, anche con Resta sull’altoparlante attivo. L’altoparlante continua com’è.",
   "serverUrl": "URL del server",
   "longLivedAccessToken": "Token di accesso a lunga durata",
   "playback": "Riproduzione",

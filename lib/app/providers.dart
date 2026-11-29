@@ -569,14 +569,19 @@ final isOfflineProvider = Provider<bool>((ref) {
   return results != null && results.every((r) => r == ConnectivityResult.none);
 });
 
-/// Whether downloads wait for Wi-Fi: downloads over cellular are off and the device has no Wi-Fi or Ethernet. Unknown connectivity does not hold them.
-final waitingForWifiProvider = Provider<bool>((ref) {
-  if (ref.watch(downloadSettingsProvider).overCellular) return false;
+/// Whether the phone is off every local network: it has neither Wi-Fi nor Ethernet, only cellular or nothing. False while connectivity is unknown.
+final awayFromLanProvider = Provider<bool>((ref) {
   final results = ref.watch(connectivityProvider).value;
   return results != null &&
       !results.any(
         (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.ethernet,
       );
+});
+
+/// Whether downloads wait for Wi-Fi: downloads over cellular are off and the device has no Wi-Fi or Ethernet. Unknown connectivity does not hold them.
+final waitingForWifiProvider = Provider<bool>((ref) {
+  if (ref.watch(downloadSettingsProvider).overCellular) return false;
+  return ref.watch(awayFromLanProvider);
 });
 
 // ------------------------------------------------------------ library

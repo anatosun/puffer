@@ -304,6 +304,8 @@
   "whenYouSwitchSpeakersPaused": "When you switch speakers, paused music moves to the new speaker and replaces what it has loaded. Off, paused music moves only to a speaker with nothing loaded. Playing music always moves.",
   "staySpeaker": "Stay on the speaker",
   "pufferStartsSpeakerLastPlayed": "Puffer starts on the speaker it last played on, and waits for it while Music Assistant or the speaker is out of reach. Off, Puffer starts on this device and comes back to it after 30 seconds out of reach.",
+  "leaveSpeakerAway": "Leave the speaker away from home",
+  "whenPhoneLeavesLocalNetwork": "When the phone has neither Wi-Fi nor Ethernet, Puffer comes back to this device at once, even while staying on the speaker. The speaker carries on as it is.",
   "serverUrl": "Server URL",
   "longLivedAccessToken": "Long-lived access token",
   "playback": "Playback",

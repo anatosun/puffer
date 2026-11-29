@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "En canviar d'altaveu, la música en pausa passa al nou altaveu i substitueix el que hi havia carregat. Desactivat, la música en pausa només passa a un altaveu sense res carregat. La música que sona sempre hi passa.",
   "staySpeaker": "Queda't a l'altaveu",
   "pufferStartsSpeakerLastPlayed": "Puffer s'inicia a l'altaveu on va reproduir per última vegada i l'espera mentre Music Assistant o l'altaveu no siguin accessibles. Desactivat, Puffer s'inicia en aquest dispositiu i hi torna després de 30 segons sense connexió.",
+  "leaveSpeakerAway": "Deixa l'altaveu fora de casa",
+  "whenPhoneLeavesLocalNetwork": "Quan el telèfon no té ni Wi-Fi ni Ethernet, Puffer torna de seguida a aquest dispositiu, fins i tot amb Queda't a l'altaveu activat. L'altaveu continua tal com és.",
   "serverUrl": "URL del servidor",
   "longLivedAccessToken": "Testimoni d'accés de llarga durada",
   "playback": "Reproducció",

@@ -293,6 +293,51 @@ void main() {
       expect(container.read(outputProvider), isNull);
       container.dispose();
     });
+
+    test('leaving the local network brings playback back to this device '
+        'only with the setting on', () async {
+      SharedPreferences.setMockInitialValues({
+        'ma.stayOnSpeaker': true,
+        'ma.output': 'kitchen',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final networks = StreamController<List<ConnectivityResult>>();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          maStatusProvider.overrideWithValue(
+            const AsyncData(MaConnectionStatus.connected),
+          ),
+          maAllPlayersProvider.overrideWithValue(const AsyncData([])),
+          connectivityProvider.overrideWith((ref) => networks.stream),
+        ],
+      );
+      container.listen(outputProvider, (_, _) {});
+      // In the app, the offline state and the downloads keep the network listened to.
+      container.listen(connectivityProvider, (_, _) {});
+      networks.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(outputProvider), 'kitchen');
+
+      // Off by default: on cellular the app stays on the speaker.
+      networks.add([ConnectivityResult.mobile]);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(outputProvider), 'kitchen');
+
+      await container.read(leaveSpeakerAwayProvider.notifier).set(true);
+      expect(container.read(outputProvider), isNull);
+      expect(prefs.getString('ma.output'), isNull);
+
+      // Back on Wi-Fi, a speaker can be picked again and stays.
+      networks.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(Duration.zero);
+      container.read(outputProvider.notifier).select('kitchen');
+      expect(container.read(outputProvider), 'kitchen');
+      networks.add([ConnectivityResult.none]);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(outputProvider), isNull);
+      container.dispose();
+    });
   });
 
   test('a song counts as played after half of it or four minutes', () {

@@ -232,17 +232,32 @@ final stayOnSpeakerProvider = NotifierProvider<BoolSettingNotifier, bool>(
   () => BoolSettingNotifier('ma.stayOnSpeaker', false),
 );
 
+/// Brings the app back to this device as soon as the phone leaves the local network (no Wi-Fi or Ethernet), without waiting for [maFallbackDelay] and even with [stayOnSpeakerProvider] on. The speaker is left as it is.
+final leaveSpeakerAwayProvider = NotifierProvider<BoolSettingNotifier, bool>(
+  () => BoolSettingNotifier('ma.leaveSpeakerAway', false),
+);
+
 const _outputKey = 'ma.output';
 
-/// The Music Assistant player the app plays on, or null for this device. The app starts on this device, and comes back to it only when the connection to the player is lost for [maFallbackDelay]: Music Assistant stays unreachable, or the player stays unavailable or gone. With [stayOnSpeakerProvider] on, the app starts on the last player and comes back to this device only when the player is gone or the app goes offline.
+/// The Music Assistant player the app plays on, or null for this device. The app starts on this device, and comes back to it only when the connection to the player is lost for [maFallbackDelay]: Music Assistant stays unreachable, or the player stays unavailable or gone. With [stayOnSpeakerProvider] on, the app starts on the last player and comes back to this device only when the player is gone or the app goes offline. With [leaveSpeakerAwayProvider] on, it comes back at once when the phone leaves the local network.
 class OutputNotifier extends Notifier<String?> {
   Timer? _fallback;
+
+  /// The network, listened to only while [leaveSpeakerAwayProvider] is on, so the app does no work for it otherwise.
+  ProviderSubscription<bool>? _network;
 
   @override
   String? build() {
     ref.listen(maStatusProvider, (_, _) => _watchConnection());
     ref.listen(maAllPlayersProvider, (_, _) => _watchConnection());
     ref.listen(manualOfflineProvider, (_, _) => _watchConnection());
+    ref.listen(leaveSpeakerAwayProvider, (_, on) {
+      _followNetwork(on);
+      _watchConnection();
+    });
+    // Riverpod closes the subscriptions of the previous build.
+    _network = null;
+    _followNetwork(ref.read(leaveSpeakerAwayProvider));
     ref.listen(stayOnSpeakerProvider, (_, on) => _remember(on ? state : null));
     ref.onDispose(() => _fallback?.cancel());
     final prefs = ref.read(sharedPreferencesProvider);
@@ -250,7 +265,7 @@ class OutputNotifier extends Notifier<String?> {
       unawaited(prefs.remove(_outputKey));
       return null;
     }
-    if (ref.read(manualOfflineProvider)) return null;
+    if (ref.read(manualOfflineProvider) || _leftLan) return null;
     final saved = prefs.getString(_outputKey);
     // Arms the fallback once the state is set, in case the player is already known to be gone.
     if (saved != null) Future.microtask(_watchConnection);
@@ -272,9 +287,18 @@ class OutputNotifier extends Notifier<String?> {
     );
   }
 
+  void _followNetwork(bool on) {
+    _network?.close();
+    _network = on
+        ? ref.listen(awayFromLanProvider, (_, _) => _watchConnection())
+        : null;
+  }
+
+  bool get _leftLan => _network?.read() ?? false;
+
   /// Arms the fallback to this device while a player is selected and out of reach, and disarms it otherwise.
   void _watchConnection() {
-    if (state != null && ref.read(manualOfflineProvider)) {
+    if (state != null && (ref.read(manualOfflineProvider) || _leftLan)) {
       _fallback?.cancel();
       _fallback = null;
       select(null);

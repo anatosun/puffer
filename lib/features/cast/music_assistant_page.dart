@@ -277,6 +277,12 @@ class _Connected extends ConsumerWidget {
           value: ref.watch(stayOnSpeakerProvider),
           onChanged: (v) => ref.read(stayOnSpeakerProvider.notifier).set(v),
         ),
+        SwitchListTile(
+          title: Text(l10n.leaveSpeakerAway),
+          subtitle: Text(l10n.whenPhoneLeavesLocalNetwork),
+          value: ref.watch(leaveSpeakerAwayProvider),
+          onChanged: (v) => ref.read(leaveSpeakerAwayProvider.notifier).set(v),
+        ),
         const Divider(height: 32),
         ListTile(
           leading: const Icon(Icons.logout, color: Colors.redAccent),

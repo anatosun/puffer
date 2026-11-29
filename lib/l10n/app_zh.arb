@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "切换音箱时，已暂停的音乐会移到新音箱并替换它原来加载的内容。关闭后，已暂停的音乐只会移到没有加载内容的音箱。正在播放的音乐总会一起移动。",
   "staySpeaker": "保持在音箱上",
   "pufferStartsSpeakerLastPlayed": "Puffer 启动时使用上次播放的音箱，并在 Music Assistant 或音箱无法连接时等待它。关闭后，Puffer 在这台设备上启动，并在连接中断 30 秒后切回这台设备。",
+  "leaveSpeakerAway": "离家时离开音箱",
+  "whenPhoneLeavesLocalNetwork": "手机既没有 Wi-Fi 也没有以太网时，Puffer 会立即回到此设备，即使开启了“留在音箱上”。音箱保持原样继续。",
   "serverUrl": "服务器 URL",
   "longLivedAccessToken": "长期访问令牌",
   "playback": "播放",

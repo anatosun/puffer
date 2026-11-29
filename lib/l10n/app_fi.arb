@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Kun vaihdat kaiutinta, keskeytetty musiikki siirtyy uuteen kaiuttimeen ja korvaa siihen ladatun. Pois päältä keskeytetty musiikki siirtyy vain kaiuttimeen, johon ei ole ladattu mitään. Soiva musiikki siirtyy aina.",
   "staySpeaker": "Pysy kaiuttimessa",
   "pufferStartsSpeakerLastPlayed": "Puffer käynnistyy viimeksi käytetyssä kaiuttimessa ja odottaa sitä, kun Music Assistant tai kaiutin ei ole tavoitettavissa. Pois päältä Puffer käynnistyy tällä laitteella ja palaa siihen 30 sekunnin katkon jälkeen.",
+  "leaveSpeakerAway": "Irrota kaiuttimesta kodin ulkopuolella",
+  "whenPhoneLeavesLocalNetwork": "Kun puhelimella ei ole Wi-Fiä eikä Ethernetiä, Puffer palaa heti tähän laitteeseen, vaikka kaiuttimelle jääminen olisi päällä. Kaiutin jatkaa sellaisenaan.",
   "serverUrl": "Palvelimen URL",
   "longLivedAccessToken": "Pitkäikäinen käyttötunnus",
   "playback": "Toisto",

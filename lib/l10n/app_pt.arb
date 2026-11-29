@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Ao trocar de caixa de som, a música pausada vai para a nova caixa e substitui o que ela tinha carregado. Desligado, a música pausada só vai para uma caixa sem nada carregado. Música tocando sempre vai junto.",
   "staySpeaker": "Ficar na caixa de som",
   "pufferStartsSpeakerLastPlayed": "O Puffer abre na última caixa de som usada e espera por ela enquanto o Music Assistant ou a caixa estiverem fora de alcance. Desligado, o Puffer abre neste dispositivo e volta para ele depois de 30 segundos fora de alcance.",
+  "leaveSpeakerAway": "Sair da caixa de som fora de casa",
+  "whenPhoneLeavesLocalNetwork": "Quando o celular fica sem Wi-Fi e sem Ethernet, o Puffer volta na hora para este dispositivo, mesmo com Ficar na caixa de som ligado. A caixa continua como está.",
   "serverUrl": "URL do servidor",
   "longLivedAccessToken": "Token de acesso de longa duração",
   "playback": "Reprodução",

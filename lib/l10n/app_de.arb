@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Beim Wechsel des Lautsprechers geht pausierte Musik auf den neuen Lautsprecher über und ersetzt, was dort geladen ist. Aus, geht pausierte Musik nur auf einen Lautsprecher ohne Geladenes über. Laufende Musik geht immer mit.",
   "staySpeaker": "Beim Lautsprecher bleiben",
   "pufferStartsSpeakerLastPlayed": "Puffer startet auf dem zuletzt genutzten Lautsprecher und wartet auf ihn, solange Music Assistant oder der Lautsprecher nicht erreichbar ist. Aus, startet Puffer auf diesem Gerät und kehrt nach 30 Sekunden ohne Verbindung zu ihm zurück.",
+  "leaveSpeakerAway": "Lautsprecher unterwegs verlassen",
+  "whenPhoneLeavesLocalNetwork": "Hat das Telefon weder WLAN noch Ethernet, kehrt Puffer sofort zu diesem Gerät zurück, auch wenn „Beim Lautsprecher bleiben“ an ist. Der Lautsprecher läuft weiter, wie er ist.",
   "serverUrl": "Server-URL",
   "longLivedAccessToken": "Langlebiges Zugriffstoken",
   "playback": "Wiedergabe",

@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Hoparlör değiştirdiğinizde duraklatılmış müzik yeni hoparlöre geçer ve orada yüklü olanın yerini alır. Kapalıyken duraklatılmış müzik yalnızca hiçbir şey yüklü olmayan bir hoparlöre geçer. Çalan müzik her zaman taşınır.",
   "staySpeaker": "Hoparlörde kal",
   "pufferStartsSpeakerLastPlayed": "Puffer en son çaldığı hoparlörde başlar ve Music Assistant ya da hoparlör erişilemezken onu bekler. Kapalıyken Puffer bu cihazda başlar ve bağlantısız 30 saniyeden sonra buna döner.",
+  "leaveSpeakerAway": "Ev dışında hoparlörden ayrıl",
+  "whenPhoneLeavesLocalNetwork": "Telefonda ne Wi-Fi ne de Ethernet olduğunda Puffer, Hoparlörde kal açık olsa bile hemen bu cihaza döner. Hoparlör olduğu gibi devam eder.",
   "serverUrl": "Sunucu URL'si",
   "longLivedAccessToken": "Uzun ömürlü erişim belirteci",
   "playback": "Çalma",

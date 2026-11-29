@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Når du bytter høyttaler, flyttes musikk på pause til den nye høyttaleren og erstatter det som var lastet der. Av flyttes musikk på pause bare til en høyttaler uten noe lastet. Musikk som spilles, flyttes alltid.",
   "staySpeaker": "Bli på høyttaleren",
   "pufferStartsSpeakerLastPlayed": "Puffer starter på høyttaleren den sist spilte på, og venter på den så lenge Music Assistant eller høyttaleren er utenfor rekkevidde. Av starter Puffer på denne enheten og går tilbake etter 30 sekunder uten tilkobling.",
+  "leaveSpeakerAway": "Forlat høyttaleren borte fra hjemmet",
+  "whenPhoneLeavesLocalNetwork": "Når telefonen verken har wifi eller Ethernet, går Puffer straks tilbake til denne enheten, også når Bli på høyttaleren er på. Høyttaleren fortsetter som den er.",
   "serverUrl": "Serverens URL",
   "longLivedAccessToken": "Langvarig tilgangstoken",
   "playback": "Avspilling",

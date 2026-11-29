@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Przy zmianie głośnika wstrzymana muzyka przechodzi na nowy głośnik i zastępuje to, co był na nim załadowane. Gdy wyłączone, wstrzymana muzyka przechodzi tylko na głośnik bez niczego załadowanego. Grająca muzyka przechodzi zawsze.",
   "staySpeaker": "Zostań przy głośniku",
   "pufferStartsSpeakerLastPlayed": "Puffer startuje na ostatnio używanym głośniku i czeka na niego, gdy Music Assistant lub głośnik są poza zasięgiem. Gdy wyłączone, Puffer startuje na tym urządzeniu i wraca do niego po 30 sekundach poza zasięgiem.",
+  "leaveSpeakerAway": "Odłączaj głośnik poza domem",
+  "whenPhoneLeavesLocalNetwork": "Gdy telefon nie ma ani Wi-Fi, ani Ethernetu, Puffer od razu wraca na to urządzenie, nawet przy włączonym pozostawaniu na głośniku. Głośnik działa dalej tak jak jest.",
   "serverUrl": "URL serwera",
   "longLivedAccessToken": "Długoterminowy token dostępu",
   "playback": "Odtwarzanie",

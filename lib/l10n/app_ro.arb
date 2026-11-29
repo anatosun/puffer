@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "La schimbarea difuzorului, muzica în pauză trece pe noul difuzor și înlocuiește ce era încărcat acolo. Dezactivat, muzica în pauză trece doar pe un difuzor fără nimic încărcat. Muzica redată trece întotdeauna.",
   "staySpeaker": "Rămâi pe difuzor",
   "pufferStartsSpeakerLastPlayed": "Puffer pornește pe difuzorul pe care a redat ultima dată și îl așteaptă cât timp Music Assistant sau difuzorul nu sunt accesibile. Dezactivat, Puffer pornește pe acest dispozitiv și revine la el după 30 de secunde fără conexiune.",
+  "leaveSpeakerAway": "Părăsește difuzorul în afara casei",
+  "whenPhoneLeavesLocalNetwork": "Când telefonul nu are nici Wi-Fi, nici Ethernet, Puffer revine imediat pe acest dispozitiv, chiar dacă Rămâi pe difuzor este activat. Difuzorul continuă așa cum este.",
   "serverUrl": "URL-ul serverului",
   "longLivedAccessToken": "Token de acces de lungă durată",
   "playback": "Redare",

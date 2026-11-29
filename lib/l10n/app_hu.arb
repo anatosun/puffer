@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Hangszóróváltáskor a szüneteltetett zene az új hangszóróra kerül, és felülírja, ami ott be volt töltve. Kikapcsolva a szüneteltetett zene csak olyan hangszóróra kerül, amelyen nincs semmi betöltve. A szóló zene mindig átkerül.",
   "staySpeaker": "Maradás a hangszórón",
   "pufferStartsSpeakerLastPlayed": "A Puffer azon a hangszórón indul, amelyen utoljára játszott, és vár rá, amíg a Music Assistant vagy a hangszóró nem érhető el. Kikapcsolva a Puffer ezen az eszközön indul, és 30 másodperc kapcsolat nélküli idő után visszatér ide.",
+  "leaveSpeakerAway": "Hangszóró elhagyása otthonon kívül",
+  "whenPhoneLeavesLocalNetwork": "Ha a telefonnak nincs se Wi-Fi-, se Ethernet-kapcsolata, a Puffer azonnal visszatér erre az eszközre, akkor is, ha a Maradás a hangszórón be van kapcsolva. A hangszóró úgy folytatja, ahogy van.",
   "serverUrl": "Szerver URL",
   "longLivedAccessToken": "Hosszú élettartamú hozzáférési token",
   "playback": "Lejátszás",

@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Quand vous changez d’enceinte, la musique en pause passe sur la nouvelle enceinte et remplace ce qu’elle avait chargé. Désactivé, la musique en pause ne passe que sur une enceinte sans rien de chargé. La musique en lecture passe toujours.",
   "staySpeaker": "Rester sur l’enceinte",
   "pufferStartsSpeakerLastPlayed": "Puffer démarre sur la dernière enceinte utilisée et l’attend tant que Music Assistant ou l’enceinte est hors de portée. Désactivé, Puffer démarre sur cet appareil et y revient après 30 secondes hors de portée.",
+  "leaveSpeakerAway": "Quitter l’enceinte hors de chez soi",
+  "whenPhoneLeavesLocalNetwork": "Quand le téléphone n’a ni Wi-Fi ni Ethernet, Puffer revient aussitôt sur cet appareil, même en restant sur l’enceinte. L’enceinte continue comme elle est.",
   "serverUrl": "URL du serveur",
   "longLivedAccessToken": "Jeton d’accès longue durée",
   "playback": "Lecture",

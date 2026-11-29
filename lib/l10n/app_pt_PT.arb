@@ -206,6 +206,8 @@
   "whenYouSwitchSpeakersPaused": "Ao mudar de coluna, a música em pausa passa para a nova coluna e substitui o que lá estava carregado. Desativado, a música em pausa só passa para uma coluna sem nada carregado. A música a tocar passa sempre.",
   "staySpeaker": "Ficar na coluna",
   "pufferStartsSpeakerLastPlayed": "O Puffer arranca na coluna onde reproduziu pela última vez e espera por ela enquanto o Music Assistant ou a coluna estiverem inacessíveis. Desativado, o Puffer arranca neste dispositivo e volta a ele após 30 segundos sem ligação.",
+  "leaveSpeakerAway": "Sair da coluna fora de casa",
+  "whenPhoneLeavesLocalNetwork": "Quando o telemóvel fica sem Wi-Fi e sem Ethernet, o Puffer volta de imediato a este dispositivo, mesmo com Ficar na coluna ativado. A coluna continua como está.",
   "serverUrl": "URL do servidor",
   "longLivedAccessToken": "Token de acesso de longa duração",
   "playback": "Reprodução",
