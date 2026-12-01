@@ -23,6 +23,8 @@ class MusicAssistantPlaybackController implements PlaybackController {
     _subscriptions = [
       client.queuesStream.listen((_) => _emit()),
       client.playersStream.listen((_) => _emit()),
+      // A reconnection may have missed changes to the queue.
+      client.synced.listen((_) => _loadItems()),
       client.events.listen((e) {
         if (e.event == 'queue_items_updated' && e.objectId == playerId) {
           _loadItems();

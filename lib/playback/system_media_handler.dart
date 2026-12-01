@@ -34,6 +34,16 @@ class SystemMediaHandler extends BaseAudioHandler {
 
   PlaybackController? get _target => remoteControls?.call();
 
+  /// Runs before a button that can start the player (play, next, previous, a song of the queue) acts on it, so the app can come back to this device first, as when the phone left the local network.
+  Future<void> Function()? beforeRemoteStart;
+
+  /// The player for a button that can start it, after [beforeRemoteStart]; null for this device.
+  Future<PlaybackController?> _starting() async {
+    if (_target == null) return null;
+    await beforeRemoteStart?.call();
+    return _target;
+  }
+
   /// Shows [np], what a Music Assistant player plays, or this device again when null.
   void showRemote(NowPlaying? np) {
     if (np == null) {
@@ -100,7 +110,10 @@ class SystemMediaHandler extends BaseAudioHandler {
       (a.artUri == b.artUri || b.artUri == null);
 
   @override
-  Future<void> play() => _target?.play() ?? local.play();
+  Future<void> play() async {
+    final target = await _starting();
+    return target == null ? local.play() : target.play();
+  }
 
   @override
   Future<void> pause() => _target?.pause() ?? local.pause();
@@ -110,19 +123,26 @@ class SystemMediaHandler extends BaseAudioHandler {
       _target?.seek(position) ?? local.seek(position);
 
   @override
-  Future<void> skipToNext() => _target?.next() ?? local.skipToNext();
+  Future<void> skipToNext() async {
+    final target = await _starting();
+    return target == null ? local.skipToNext() : target.next();
+  }
 
   @override
-  Future<void> skipToPrevious() =>
-      _target?.previous() ?? local.skipToPrevious();
+  Future<void> skipToPrevious() async {
+    final target = await _starting();
+    return target == null ? local.skipToPrevious() : target.previous();
+  }
 
   /// Dismissing the controls of a speaker pauses it, rather than clearing the queue of this device.
   @override
   Future<void> stop() => _target?.pause() ?? local.stop();
 
   @override
-  Future<void> skipToQueueItem(int index) =>
-      _target?.skipTo(index) ?? local.skipToQueueItem(index);
+  Future<void> skipToQueueItem(int index) async {
+    final target = await _starting();
+    return target == null ? local.skipToQueueItem(index) : target.skipTo(index);
+  }
 
   @override
   Future<void> fastForward() => local.fastForward();

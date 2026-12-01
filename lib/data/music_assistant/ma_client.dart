@@ -141,12 +141,19 @@ String maSignInError(Object error, String url) => switch (error) {
 
 /// A connection to Music Assistant that authenticates with a token, reconnects after drops, and keeps the state of players and queues current from events.
 class MusicAssistantClient {
-  MusicAssistantClient(this.baseUrl, this.token, {ChannelFactory? connect})
-    : _connect = connect ?? WebSocketChannel.connect;
+  MusicAssistantClient(
+    this.baseUrl,
+    this.token, {
+    ChannelFactory? connect,
+    this.checkTimeout = const Duration(seconds: 5),
+  }) : _connect = connect ?? WebSocketChannel.connect;
 
   final Uri baseUrl;
   final String token;
   final ChannelFactory _connect;
+
+  /// How long [check] waits for Music Assistant to answer before it takes the connection for dead.
+  final Duration checkTimeout;
 
   WebSocketChannel? _channel;
   int _nextId = 0;
@@ -169,6 +176,7 @@ class MusicAssistantClient {
   final _playersController =
       StreamController<Map<String, MaPlayer>>.broadcast();
   final _queuesController = StreamController<Map<String, MaQueue>>.broadcast();
+  final _syncedController = StreamController<void>.broadcast();
 
   MaConnectionStatus status = MaConnectionStatus.disconnected;
   MaJson? serverInfo;
@@ -179,6 +187,9 @@ class MusicAssistantClient {
   Stream<MaConnectionStatus> get statusStream => _statusController.stream;
   Stream<Map<String, MaPlayer>> get playersStream => _playersController.stream;
   Stream<Map<String, MaQueue>> get queuesStream => _queuesController.stream;
+
+  /// Fires after each [refresh], when players and queues were loaded again in full, as after a reconnection. Events sent while the connection was down are lost, so whatever follows them, such as the items of a queue, loads again.
+  Stream<void> get synced => _syncedController.stream;
 
   void _setStatus(MaConnectionStatus value) {
     status = value;
@@ -218,6 +229,32 @@ class MusicAssistantClient {
     _resting = false;
     _attempt = 0;
     unawaited(connect());
+  }
+
+  /// Makes sure the connection stands and the state is current, for when the app comes back to the screen or the network changes. A socket the system dropped while the app slept, or that a change of network cut, often reports nothing and looks open; so a standing connection reloads players and queues, and one that does not answer within [checkTimeout] is dropped and opened again. A client waiting out its backoff connects now. A resting client stays down.
+  Future<void> check() =>
+      _checking ??= _check().whenComplete(() => _checking = null);
+
+  Future<void>? _checking;
+
+  Future<void> _check() async {
+    if (_closed || _resting || _connecting) return;
+    final channel = _channel;
+    if (channel == null || status != MaConnectionStatus.connected) {
+      _retry?.cancel();
+      _attempt = 0;
+      return connect();
+    }
+    try {
+      await refresh().timeout(checkTimeout);
+    } on Object {
+      if (_channel != channel || _closed) return;
+      _onClosed(channel);
+      unawaited(channel.sink.close());
+      _retry?.cancel();
+      _attempt = 0;
+      await connect();
+    }
   }
 
   Future<void> connect() async {
@@ -279,6 +316,7 @@ class MusicAssistantClient {
         (q as MaJson)['queue_id'] as String: MaQueue(q),
     };
     _queuesController.add(queues);
+    _syncedController.add(null);
   }
 
   void _onClosed(WebSocketChannel channel) {
@@ -457,5 +495,6 @@ class MusicAssistantClient {
     await _statusController.close();
     await _playersController.close();
     await _queuesController.close();
+    await _syncedController.close();
   }
 }

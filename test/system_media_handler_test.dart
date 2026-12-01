@@ -82,4 +82,24 @@ void main() {
     system.showRemote(null);
     expect(system.mediaItem.value?.title, 'Song here');
   });
+
+  test('a play away from home goes to this device once the app has left the speaker', () async {
+    output = speaker;
+    system.showRemote(kitchen(playing: false));
+    // The app finds the phone off the local network and comes back to this device.
+    system.beforeRemoteStart = () async => output = null;
+    await system.play();
+    verify(() => local.play()).called(1);
+    verifyNever(() => speaker.play());
+  });
+
+  test('a pause reaches the speaker without waiting for the network', () async {
+    output = speaker;
+    system.showRemote(kitchen());
+    var checked = false;
+    system.beforeRemoteStart = () async => checked = true;
+    await system.pause();
+    verify(() => speaker.pause()).called(1);
+    expect(checked, isFalse);
+  });
 }

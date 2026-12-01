@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -139,6 +140,23 @@ final maEagerReconnectProvider = Provider<void>((ref) {
   }
   client.startWaiting();
   ref.onDispose(client.stopWaiting);
+});
+
+/// While the app follows a Music Assistant player, brings it up to date when it comes back to the screen and when the network changes: with [leaveSpeakerAwayProvider] on, the app first leaves the player if the phone has left the local network ([OutputNotifier.leaveIfAway]), and otherwise [MusicAssistantClient.check] makes sure the connection stands and reloads the players, the queues and the queue of the player, so it shows as it is now rather than as it was when the app went out of sight. Each return costs these few requests; playing on this device, it costs nothing.
+final maResyncProvider = Provider<void>((ref) {
+  final client = ref.watch(maClientProvider);
+  if (client == null || ref.watch(outputProvider) == null) return;
+  Future<void> resync() async {
+    await ref.read(outputProvider.notifier).leaveIfAway();
+    if (ref.mounted && ref.read(outputProvider) != null) await client.check();
+  }
+
+  ref.listen(appVisibleProvider, (was, shows) {
+    if (shows && was == false) unawaited(resync());
+  });
+  ref.listen(connectivityProvider, (was, now) {
+    if (was?.value != null && now.value != null) unawaited(client.check());
+  });
 });
 
 final maStatusProvider = StreamProvider<MaConnectionStatus>((ref) async* {
@@ -296,6 +314,20 @@ class OutputNotifier extends Notifier<String?> {
 
   bool get _leftLan => _network?.read() ?? false;
 
+  /// With [leaveSpeakerAwayProvider] on, asks the system for the networks now and comes back to this device if the phone is off the local network. A suspended app hears of a change of network late or not at all, so this runs when the app comes back to the screen and before the system controls (headphones, lock screen) start the player, which would otherwise play at home while the person is out.
+  Future<void> leaveIfAway() async {
+    if (state == null || !ref.read(leaveSpeakerAwayProvider)) return;
+    final List<ConnectivityResult> networks;
+    try {
+      networks = await ref.read(connectivityCheckProvider)();
+    } on Exception {
+      return;
+    }
+    if (ref.mounted && state != null && offLocalNetwork(networks)) {
+      select(null);
+    }
+  }
+
   /// Arms the fallback to this device while a player is selected and out of reach, and disarms it otherwise.
   void _watchConnection() {
     if (state != null && (ref.read(manualOfflineProvider) || _leftLan)) {
@@ -416,6 +448,8 @@ final remoteMediaSessionProvider = Provider<void>((ref) {
   system.remoteControls = () => ref.read(outputProvider) == null
       ? null
       : ref.read(playbackControllerProvider);
+  system.beforeRemoteStart = () =>
+      ref.read(outputProvider.notifier).leaveIfAway();
   if (ref.watch(outputProvider) == null) {
     system.showRemote(null);
     return;

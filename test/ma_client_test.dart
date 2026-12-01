@@ -21,6 +21,12 @@ class FakeServer {
   /// Commands answered with an error, as a server too old to know them does.
   final rejected = <String>{};
 
+  /// While set, commands are recorded but get no answer, as over a socket the network cut without closing it.
+  bool silent = false;
+
+  /// How many WebSocket connections the server accepted.
+  int connections = 0;
+
   Uri get base => Uri.parse('http://127.0.0.1:${_server.port}');
 
   Future<void> start() async {
@@ -28,6 +34,7 @@ class FakeServer {
     _server.listen((request) async {
       final ws = await WebSocketTransformer.upgrade(request);
       socket = ws;
+      connections++;
       ws.add(
         jsonEncode({
           'server_id': 'x',
@@ -39,6 +46,7 @@ class FakeServer {
       ws.listen((raw) {
         final msg = jsonDecode(raw as String) as Map<String, dynamic>;
         commands.add(msg);
+        if (silent) return;
         if (msg['command'] == 'player_queues/items' && queueItems != null) {
           ws.add(
             jsonEncode({'message_id': msg['message_id'], 'result': queueItems}),
@@ -850,6 +858,71 @@ void main() {
     await client.statusStream.firstWhere(
       (s) => s == MaConnectionStatus.connected,
     );
+    await client.close();
+  });
+
+  test(
+    'a check reloads players and queues over a connection that answers',
+    () async {
+      final client = await connected();
+      final synced = client.synced.first;
+      await client.check();
+      await synced;
+      expect(server.connections, 1);
+      expect(client.status, MaConnectionStatus.connected);
+      await client.close();
+    },
+  );
+
+  test('a check opens again a connection that no longer answers', () async {
+    final client = MusicAssistantClient(
+      server.base,
+      'secret',
+      checkTimeout: const Duration(milliseconds: 200),
+    );
+    await client.connect();
+    server.silent = true;
+    final check = client.check();
+    // A second check while the first runs shares it.
+    expect(identical(client.check(), check), isTrue);
+    await client.statusStream.firstWhere(
+      (s) => s == MaConnectionStatus.connecting,
+    );
+    server.silent = false;
+    await check;
+    expect(server.connections, 2);
+    expect(client.status, MaConnectionStatus.connected);
+    await client.close();
+  });
+
+  test('a check connects at once instead of waiting out the backoff', () async {
+    final client = await connected();
+    await server.socket!.close();
+    await client.statusStream.firstWhere(
+      (s) => s == MaConnectionStatus.disconnected,
+    );
+    // The first retry would come after a second.
+    await client.check();
+    expect(client.status, MaConnectionStatus.connected);
+    await client.close();
+  });
+
+  test('the queue loads again after a resync, since events were missed while disconnected', () async {
+    final client = await connected();
+    final controller = MusicAssistantPlaybackController(
+      client,
+      'kitchen',
+      streamUri: (t) => Uri.parse('http://subsonic/${t.id}'),
+    );
+    int loads() => server.commands
+        .where((c) => c['command'] == 'player_queues/items')
+        .length;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(loads(), 1);
+    await client.check();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(loads(), 2);
+    controller.dispose();
     await client.close();
   });
 

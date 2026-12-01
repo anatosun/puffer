@@ -547,6 +547,12 @@ final connectivityProvider = StreamProvider<List<ConnectivityResult>>((
   yield* connectivity.onConnectivityChanged;
 });
 
+/// Asks the system for the networks the device is on now. The system reports changes late or not at all to an app it suspended, as a phone that only follows a speaker is, so [connectivityProvider] can be stale when the app wakes.
+final connectivityCheckProvider =
+    Provider<Future<List<ConnectivityResult>> Function()>(
+      (ref) => Connectivity().checkConnectivity,
+    );
+
 class ManualOfflineNotifier extends Notifier<bool> {
   @override
   bool build() =>
@@ -572,11 +578,13 @@ final isOfflineProvider = Provider<bool>((ref) {
 /// Whether the phone is off every local network: it has neither Wi-Fi nor Ethernet, only cellular or nothing. False while connectivity is unknown.
 final awayFromLanProvider = Provider<bool>((ref) {
   final results = ref.watch(connectivityProvider).value;
-  return results != null &&
-      !results.any(
-        (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.ethernet,
-      );
+  return results != null && offLocalNetwork(results);
 });
+
+/// Whether [networks] leave the phone off every local network: neither Wi-Fi nor Ethernet.
+bool offLocalNetwork(List<ConnectivityResult> networks) => !networks.any(
+  (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.ethernet,
+);
 
 /// Whether downloads wait for Wi-Fi: downloads over cellular are off and the device has no Wi-Fi or Ethernet. Unknown connectivity does not hold them.
 final waitingForWifiProvider = Provider<bool>((ref) {
