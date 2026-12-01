@@ -1,0 +1,3 @@
+- A tap on the format badges shows the signal path of what plays, from the file on the server to the output, on this device, on a Music Assistant speaker and on this phone as a Sendspin speaker
+- Each stage is marked as untouched, adjusted or lossy, and the output device is named
+- The song info and the streaming quality are one tap further, from the signal path
