@@ -41,12 +41,16 @@ void main() {
           ),
         ),
       );
+      final semantics = tester.ensureSemantics();
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
       expect(find.text('Signal path'), findsOneWidget);
-      // The verdict, and the same word in the legend.
-      expect(find.text('Lossy'), findsNWidgets(2));
+      // The verdict is a coloured dot, without a word or a legend; screen readers read it.
+      expect(find.text('Lossy'), findsNothing);
+      expect(find.text('Bit-perfect'), findsNothing);
+      expect(find.bySemanticsLabel('Lossy'), findsOneWidget);
+      semantics.dispose();
       expect(find.text('FLAC · 24 bit · 96 kHz'), findsOneWidget);
       expect(find.text('AirPods Pro'), findsOneWidget);
       expect(find.text('Song info'), findsOneWidget);

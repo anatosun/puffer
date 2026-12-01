@@ -19,11 +19,11 @@ Future<void> showSignalPath(BuildContext context, Track track) =>
       builder: (_) => _SignalPathSheet(track),
     );
 
-/// The colour of the marker of [mark]: green for samples passed unchanged, amber for a lossless change, red for a lossy step, and the faint text colour where the app cannot tell.
+/// The colour of the marker of [mark], from the theme, so it follows the accent the person picked and reads in light and dark mode: the accent for samples passed unchanged, its companion colour for a lossless change, the error colour for a lossy step, and the faint text colour where the app cannot tell.
 Color markColor(BuildContext context, StageMark mark) => switch (mark) {
-  StageMark.intact => const Color(0xFF4CD07D),
-  StageMark.adjusted => const Color(0xFFFFB84D),
-  StageMark.lossy => const Color(0xFFFF6B5E),
+  StageMark.intact => context.colors.primary,
+  StageMark.adjusted => context.colors.tertiary,
+  StageMark.lossy => context.colors.error,
   StageMark.unknown => context.faint,
 };
 
@@ -61,10 +61,15 @@ class _SignalPathSheet extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
+                  // The colour says it; screen readers read the verdict.
                   if (verdict != null)
-                    _Marked(
-                      verdict.label,
-                      color: markColor(context, _verdictMark(verdict)),
+                    Semantics(
+                      container: true,
+                      label: verdict.label,
+                      child: _Dot(
+                        markColor(context, _verdictMark(verdict)),
+                        size: 14,
+                      ),
                     ),
                 ],
               ),
@@ -76,26 +81,7 @@ class _SignalPathSheet extends ConsumerWidget {
                   first: i == 0,
                   last: i == path.stages.length - 1,
                 ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Wrap(
-                spacing: 16,
-                runSpacing: 4,
-                children: [
-                  for (final (mark, label) in [
-                    (StageMark.intact, l10n.signalPathBitPerfect),
-                    (StageMark.adjusted, l10n.signalPathAdjusted),
-                    (StageMark.lossy, l10n.signalPathLossy),
-                  ])
-                    _Marked(
-                      label,
-                      color: markColor(context, mark),
-                      small: true,
-                    ),
-                ],
-              ),
-            ),
-            const Divider(height: 16),
+            const Divider(height: 24),
             // Offline, nothing streams.
             if (!ref.watch(isOfflineProvider))
               ListTile(
@@ -123,31 +109,6 @@ class _SignalPathSheet extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// A coloured dot before [label].
-class _Marked extends StatelessWidget {
-  const _Marked(this.label, {required this.color, this.small = false});
-
-  final String label;
-  final Color color;
-  final bool small;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      _Dot(color, size: small ? 8 : 10),
-      const SizedBox(width: 6),
-      Text(
-        label,
-        style: TextStyle(
-          fontSize: small ? 12 : 14,
-          color: small ? context.muted : null,
-        ),
-      ),
-    ],
-  );
 }
 
 class _Dot extends StatelessWidget {
