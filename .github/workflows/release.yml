@@ -91,7 +91,7 @@ jobs:
           cp app-release.apk "$GITHUB_WORKSPACE/dist/puffer-$v-universal.apk"
           cd "$GITHUB_WORKSPACE/dist" && sha256sum *.apk > SHA256SUMS-android.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: dist/*
@@ -210,7 +210,7 @@ jobs:
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
           rm -rf "$HOME/.appstoreconnect/private_keys"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios
           path: dist/*
@@ -241,7 +241,7 @@ jobs:
           ditto -c -k --keepParent build/macos/Build/Products/Release/Puffer.app "dist/puffer-$VERSION-macos.zip"
           cd dist && shasum -a 256 *.zip > SHA256SUMS-macos.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: dist/*
@@ -274,7 +274,7 @@ jobs:
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $(Split-Path $zip -Leaf)" | Out-File -Encoding ascii dist/SHA256SUMS-windows.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*
@@ -327,7 +327,7 @@ jobs:
           tar -czf "dist/puffer-$VERSION-linux-${{ matrix.arch }}.tar.gz" -C "$bundle" .
           cd dist && sha256sum *.tar.gz > "SHA256SUMS-linux-${{ matrix.arch }}.txt"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: dist/*
@@ -355,7 +355,7 @@ jobs:
           sudo distribution/kiosk/build-image.sh "bundle/puffer-$VERSION-linux-arm64.tar.gz" "dist/puffer-$VERSION-raspberry-pi-arm64.img"
           cd dist && sha256sum *.img.xz > SHA256SUMS-raspberry-pi.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: raspberry-pi
           path: dist/*
