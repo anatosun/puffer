@@ -9,7 +9,7 @@
     "--pretty"
   ],
   "disabled": [],
-  "endTimestamp": 1796141822398,
+  "endTimestamp": 1796144816165,
   "failedBuilds": {},
   "jarsigner": "/usr/bin/jarsigner",
   "keytool": "/usr/bin/keytool",
@@ -23,14 +23,14 @@
     "io.github.anatosun.puffer"
   ],
   "stages": {
-    "delete_disabled_builds": 1796141813428,
-    "index.make repo": 1796141818746,
-    "prepare_apps repo": 1796141817059,
-    "process_apks": 1796141813428,
-    "read_added_date_from_all_apks": 1796141817055,
-    "remove_apks": 1796141817026,
-    "scan_repo_files": 1796141817020
+    "delete_disabled_builds": 1796144804396,
+    "index.make repo": 1796144811912,
+    "prepare_apps repo": 1796144810248,
+    "process_apks": 1796144804396,
+    "read_added_date_from_all_apks": 1796144810247,
+    "remove_apks": 1796144810247,
+    "scan_repo_files": 1796144810246
   },
-  "startTimestamp": 1796141813000,
+  "startTimestamp": 1796144804000,
   "subcommand": "update"
 }
