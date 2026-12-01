@@ -1,0 +1,2 @@
+- The markers of the signal path take the colours of the theme and its accent, in light and dark mode
+- The signal path shows colours alone, without a legend or labels
