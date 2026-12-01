@@ -12,6 +12,10 @@ const _lossless = {
   'dff',
 };
 
+/// Whether the format with the extension [format] compresses without loss.
+bool isLosslessFormat(String format) =>
+    _lossless.contains(format.toLowerCase());
+
 /// Where the audio of a song comes from on this device.
 enum PlayingSource { stream, download, musicAssistant }
 

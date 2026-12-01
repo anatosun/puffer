@@ -68,7 +68,39 @@ class MediaKitPlayer extends AudioPlayerPlatform {
     return medias[_player.state.playlist.index];
   }
 
+  /// The newest player, whose output [audioOutput] reports.
+  static MediaKitPlayer? _latest;
+
+  /// What mpv sends to the sound card from the newest player: `device`, the name mpv knows the output by (`auto` for the system default), its `description`, the audio output driver `ao`, and the `samplerate`, sample `format` and `channels` it opened the output with. Null without a player or outside the native backends; a property mpv does not know is left out.
+  static Future<Map<String, String>?> audioOutput() async {
+    final player = _latest?._player;
+    if (player == null) return null;
+    Future<String?> get(String key) => getProperty(player, key);
+    final device = await get('audio-device');
+    String? description;
+    final count = int.tryParse(await get('audio-device-list/count') ?? '') ?? 0;
+    for (var i = 0; i < count; i++) {
+      if (await get('audio-device-list/$i/name') == device) {
+        description = await get('audio-device-list/$i/description');
+        break;
+      }
+    }
+    final values = {
+      'device': device,
+      'description': description,
+      'ao': await get('current-ao'),
+      'samplerate': await get('audio-out-params/samplerate'),
+      'format': await get('audio-out-params/format'),
+      'channels': await get('audio-out-params/channel-count'),
+    };
+    return {
+      for (final e in values.entries)
+        if (e.value != null && e.value!.isNotEmpty) e.key: e.value!,
+    };
+  }
+
   MediaKitPlayer(super.id) {
+    _latest = this;
     _player = Player(
         configuration: PlayerConfiguration(
       pitch: JustAudioMediaKit.pitch,
@@ -437,6 +469,7 @@ class MediaKitPlayer extends AudioPlayerPlatform {
   Future<void> release() async {
     _logger.info('releasing player resources');
     _mediaOpened = false;
+    if (identical(_latest, this)) _latest = null;
     await _player.dispose();
     // cancel all stream subscriptions
     for (final StreamSubscription subscription in _streamSubscriptions) {

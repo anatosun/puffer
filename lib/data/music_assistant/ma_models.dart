@@ -54,6 +54,10 @@ class MaPlayer {
     ...?(json['can_group_with'] as List?)?.cast<String>(),
   };
 
+  /// The domain of the provider of the player, such as `airplay`, `chromecast` or `sendspin`. Music Assistant names a provider instance after its domain, followed by `--` and a suffix when there are several.
+  String? get providerDomain =>
+      (json['provider'] as String?)?.split('--').first;
+
   /// Shown and able to play, whether or not it follows another player.
   bool get usable => available && enabled && !hidden && !private;
 
@@ -119,6 +123,12 @@ class MaQueueItem {
   }
 
   String? get album => (mediaItem?['album'] as MaJson?)?['name'] as String?;
+
+  /// How Music Assistant streams the item, once it has started it: Music Assistant fills this in for the item that plays and those played before.
+  MaStreamDetails? get streamDetails => switch (json['streamdetails']) {
+    final MaJson d => MaStreamDetails(d),
+    _ => null,
+  };
 
   /// The ID of the track at the given provider instance, from the provider mappings of the media item.
   String? itemIdAt(String providerInstance) {
@@ -195,4 +205,82 @@ class MaProvider {
   String get domain => json['domain'] as String;
   String get name => json['name'] as String? ?? instanceId;
   bool get available => json['available'] as bool? ?? false;
+}
+
+/// An audio format as Music Assistant describes it.
+class MaAudioFormat {
+  const MaAudioFormat(this.json);
+
+  final MaJson json;
+
+  /// The container or codec, such as `flac`, `mp3` or `pcm_s16le`.
+  String? get contentType => json['content_type'] as String?;
+  int? get sampleRate => (json['sample_rate'] as num?)?.toInt();
+  int? get bitDepth => (json['bit_depth'] as num?)?.toInt();
+  int? get channels => (json['channels'] as num?)?.toInt();
+
+  /// The bit rate in kbit/s, for lossy formats.
+  int? get bitRate => (json['bit_rate'] as num?)?.toInt();
+}
+
+/// What a player does to the audio before it plays it: an equaliser and gains, set per player in Music Assistant.
+class MaDspDetails {
+  const MaDspDetails(this.json);
+
+  final MaJson json;
+
+  /// `enabled`, `disabled`, or `disabled_by_unsupported_group` when the player plays in a group that cannot apply it.
+  String? get state => json['state'] as String?;
+  bool get enabled => state == 'enabled';
+  double get inputGain => (json['input_gain'] as num?)?.toDouble() ?? 0;
+  double get outputGain => (json['output_gain'] as num?)?.toDouble() ?? 0;
+
+  /// The types of the filters turned on, such as `parametric_eq` or `tone_control`.
+  List<String> get filters => [
+    for (final f in (json['filters'] as List?) ?? const [])
+      if (f is MaJson && f['enabled'] != false && f['type'] is String)
+        f['type'] as String,
+  ];
+
+  /// The format the player receives.
+  MaAudioFormat? get outputFormat => switch (json['output_format']) {
+    final MaJson f => MaAudioFormat(f),
+    _ => null,
+  };
+}
+
+/// How Music Assistant streams a queue item: the format it reads, the loudness it measured and the gain it applies, and the DSP of each player.
+class MaStreamDetails {
+  const MaStreamDetails(this.json);
+
+  final MaJson json;
+
+  /// The format Music Assistant reads from the provider.
+  MaAudioFormat? get audioFormat => switch (json['audio_format']) {
+    final MaJson f => MaAudioFormat(f),
+    _ => null,
+  };
+
+  /// The integrated loudness of the song, in LUFS, as Music Assistant measured it.
+  double? get loudness => (json['loudness'] as num?)?.toDouble();
+
+  /// The integrated loudness of the album, in LUFS.
+  double? get albumLoudness => (json['loudness_album'] as num?)?.toDouble();
+  bool get prefersAlbumLoudness =>
+      json['prefer_album_loudness'] as bool? ?? false;
+
+  /// The loudness the normalisation aims at, in LUFS.
+  double? get targetLoudness => (json['target_loudness'] as num?)?.toDouble();
+
+  /// `disabled`, `dynamic`, `measurement_only`, `fixed_gain`, `fallback_fixed_gain` or `fallback_dynamic`.
+  String? get normalizationMode => json['volume_normalization_mode'] as String?;
+
+  /// The DSP of [playerId], or null when Music Assistant reports none.
+  MaDspDetails? dspFor(String playerId) => switch (json['dsp']) {
+    final MaJson all => switch (all[playerId]) {
+      final MaJson d => MaDspDetails(d),
+      _ => null,
+    },
+    _ => null,
+  };
 }

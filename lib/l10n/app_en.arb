@@ -923,5 +923,115 @@
       }
     }
   },
-  "playingNow": "playing"
+  "playingNow": "playing",
+  "signalPath": "Signal path",
+  "signalPathBitPerfect": "Bit-perfect",
+  "signalPathLossless": "Lossless",
+  "signalPathAdjusted": "Lossless, adjusted",
+  "signalPathLossy": "Lossy",
+  "stageDelivery": "Delivery",
+  "stageLoudness": "Loudness",
+  "stagePlayer": "Player",
+  "stageOutput": "Output",
+  "stageNormalisation": "Normalisation",
+  "stageOff": "Off",
+  "fileOnServer": "File on the server",
+  "originalFileStreamed": "Original file, streamed",
+  "transcodedByServer": "Transcoded by the server to {format}",
+  "@transcodedByServer": {
+    "placeholders": {
+      "format": {
+        "type": "Object"
+      }
+    }
+  },
+  "replayGainNoData": "No ReplayGain data",
+  "replayGainApplied": "ReplayGain {mode}: {gain}",
+  "@replayGainApplied": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      },
+      "gain": {
+        "type": "Object"
+      }
+    }
+  },
+  "replayGainNoChange": "ReplayGain {mode}: no change",
+  "@replayGainNoChange": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      }
+    }
+  },
+  "crossfadeBetweenAlbums": "{seconds} s between songs of different albums",
+  "@crossfadeBetweenAlbums": {
+    "placeholders": {
+      "seconds": {
+        "type": "Object"
+      }
+    }
+  },
+  "outputSpeaker": "Speaker of this device",
+  "outputWired": "Wired headphones",
+  "outputUsb": "USB audio",
+  "outputBluetooth": "Bluetooth",
+  "outputCar": "Car",
+  "outputSystemDefault": "Default output of the system",
+  "outputOther": "Output of this device",
+  "bluetoothReencodes": "Bluetooth encodes the sound again, with loss",
+  "systemMayResample": "The system may resample it",
+  "resampledTo": "Resampled to {rate}",
+  "@resampledTo": {
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "bitDepthReducedTo": "Reduced to {depth} bit",
+  "@bitDepthReducedTo": {
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      }
+    }
+  },
+  "maFetchesProvider": "Reads the file from Subsonic through its provider",
+  "maFetchesStream": "Reads the Subsonic stream",
+  "maDetailsOnceStarted": "Music Assistant gives the details once the song plays",
+  "loudnessMeasured": "Measured {loudness} LUFS, target {target} LUFS",
+  "@loudnessMeasured": {
+    "placeholders": {
+      "loudness": {
+        "type": "Object"
+      },
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "normalisationDynamic": "Dynamic, target {target} LUFS",
+  "@normalisationDynamic": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "normalisationMeasuring": "Measures only",
+  "dspEqualiser": "Parametric equaliser",
+  "dspTone": "Tone controls",
+  "dspGain": "Gain {gain}",
+  "@dspGain": {
+    "placeholders": {
+      "gain": {
+        "type": "Object"
+      }
+    }
+  },
+  "dspOffInGroup": "Off in this group",
+  "playsInSyncGroup": "In sync with its group",
+  "fadesBetweenSongs": "Fades between songs"
 }

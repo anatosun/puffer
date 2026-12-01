@@ -26,7 +26,7 @@ import '../collection/playlist_edit.dart';
 import 'lyrics_view.dart';
 import 'now_playing_below.dart';
 import 'sleep_timer_sheet.dart';
-import 'song_info.dart';
+import 'signal_path_sheet.dart';
 import 'waveform.dart';
 import '../../l10n/l10n.dart';
 
@@ -878,7 +878,7 @@ class _CoverGesturesState extends State<_CoverGestures>
 
 enum _BadgePart { codec, quality }
 
-/// The codec or the quality badge of what plays, either side of the rating. A tap opens the song info, with the streaming quality on top.
+/// The codec or the quality badge of what plays, either side of the rating. A tap opens the signal path, with the streaming quality and the song info a tap further.
 class _FormatBadges extends StatelessWidget {
   /// The height of the badges with their touch padding, which the player keeps while they load.
   static const height = 30.0;
@@ -909,7 +909,7 @@ class _FormatBadges extends StatelessWidget {
       label: external ? l10n.songInfoExternalProvider : l10n.songInfo,
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
-        onTap: () => showSongInfo(context, track),
+        onTap: () => showSignalPath(context, track),
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: _Badge(

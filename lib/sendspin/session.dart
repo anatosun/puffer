@@ -64,7 +64,24 @@ class SendspinStatus {
     this.album,
     this.connected = false,
     this.paired = false,
+    this.format,
   });
+
+  /// The format of the stream that plays, between `stream/start` and `stream/end`.
+  final AudioFormat? format;
+
+  /// This status with the stream in [format], or none.
+  SendspinStatus withFormat(AudioFormat? format) => SendspinStatus(
+    connected: connected,
+    paired: paired,
+    serverName: serverName,
+    groupName: groupName,
+    playing: playing,
+    title: title,
+    artist: artist,
+    album: album,
+    format: format,
+  );
 
   final bool connected;
 
@@ -95,6 +112,7 @@ class SendspinStatus {
     title: title ?? this.title,
     artist: artist ?? this.artist,
     album: album ?? this.album,
+    format: format,
   );
 }
 
@@ -509,6 +527,8 @@ class SendspinSession {
         if (player != null && playerActive) {
           _format = AudioFormat.fromJson(player);
           output.start(_format!);
+          status = status.withFormat(_format);
+          onStatus?.call(status);
         }
       case 'stream/clear':
         final roles = (payload['roles'] as List?)?.cast<String>();
@@ -518,6 +538,8 @@ class SendspinSession {
         if (roles == null || roles.contains('player')) {
           _format = null;
           output.stop();
+          status = status.withFormat(null);
+          onStatus?.call(status);
         }
       case 'server/command':
         await _onCommand(payload['player'] as Map<String, dynamic>?);
@@ -539,6 +561,7 @@ class SendspinSession {
             title: metadata['title'] as String?,
             artist: metadata['artist'] as String?,
             album: metadata['album'] as String?,
+            format: status.format,
           );
           onStatus?.call(status);
         }
