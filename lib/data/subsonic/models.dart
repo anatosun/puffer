@@ -155,6 +155,9 @@ class Album {
   List<ArtistLink> get artists => _artistLinks(json);
   String? get coverArt => json['coverArt'] as String?;
   int get songCount => json['songCount'] as int? ?? 0;
+
+  /// The plays of the album of all time, as the server counts them; 0 when it does not.
+  int get playCount => json['playCount'] as int? ?? 0;
   Duration get duration => Duration(seconds: json['duration'] as int? ?? 0);
   int? get year => json['year'] as int?;
   String? get genre => json['genre'] as String?;

@@ -20,6 +20,7 @@ import '../cast/output_sheet.dart';
 import '../library/album_lists.dart';
 import '../library/library_page.dart';
 import 'home_page.dart';
+import 'weekly_plays.dart';
 import '../../l10n/l10n.dart';
 
 /// What a mix starts from.
@@ -51,6 +52,17 @@ class MixSeed {
 
   /// How the order and the removed suggestions name the mix.
   String get key => '${kind.name}:$id';
+
+  /// How the songs of the mix are stored: the album an artist's mix starts from is part of it, so a mix that starts from another album loads again.
+  String get storeKey => albumId == null ? key : '$key@$albumId';
+
+  /// Two mixes are the same when they play the same songs.
+  @override
+  bool operator ==(Object other) =>
+      other is MixSeed && other.storeKey == storeKey;
+
+  @override
+  int get hashCode => storeKey.hashCode;
 
   String get title => l10n.mixBased(name);
 
@@ -105,6 +117,37 @@ List<MixSeed> mixSeeds(
     if (mixes.length == max) break;
   }
   return mixes;
+}
+
+/// The mixes the app suggests, at most [max]: first for the artists played most over the last week ([weeklyArtists], from the play counts of [frequent] and [recent] against [history]), each starting from the album of theirs played most that week; then, while there is room, those of [mixSeeds]. Until a week of counts is known, or with a server that counts no plays, the second kind fills more of the shelf.
+List<MixSeed> suggestMixes(
+  List<Album> frequent,
+  List<Album> recent,
+  List<PlayCountSnapshot> history,
+  DateTime now, {
+  Map<String, String> artistCovers = const {},
+  int max = 8,
+}) {
+  final albums = {
+    for (final a in [...frequent, ...recent]) a.id: a,
+  }.values.toList();
+  final weekly = [
+    for (final a in weeklyArtists(albums, weeklyPlays(albums, history, now)))
+      MixSeed(
+        kind: MixKind.artist,
+        id: a.id,
+        name: a.name,
+        albumId: a.album.id,
+        coverArt: artistCovers[a.album.artistId] ?? a.album.coverArt,
+        suggested: true,
+      ),
+  ];
+  final ids = {for (final m in weekly) m.id};
+  return [
+    ...weekly,
+    for (final m in mixSeeds(frequent, recent, artistCovers: artistCovers))
+      if (!ids.contains(m.id)) m,
+  ].take(max).toList();
 }
 
 /// What the person changed in Mixes for you: the mixes they added, the order of every mix by [MixSeed.key], and the suggestions they removed, which do not come back.
@@ -177,6 +220,37 @@ Future<List<Track>> loadMix(LibraryRepository repository, MixSeed mix) async {
   return repository.instantMix(seed);
 }
 
+/// How long the songs of a mix are kept before the mix loads again: a mix stays the same for a week, as the artists of the week change.
+const mixLifetime = Duration(days: 7);
+
+/// The songs of [mix]: those stored in the last [mixLifetime], or those [loadMix] finds, then stored. A mix asks the server once a week, and plays at once after that.
+Future<List<Track>> mixSongs(LibraryRepository repository, MixSeed mix) async {
+  final stored = await repository.storedMix(mix.storeKey, mixLifetime);
+  if (stored != null && stored.isNotEmpty) return stored;
+  final songs = await loadMix(repository, mix);
+  if (songs.isNotEmpty) await repository.storeMix(mix.storeKey, songs);
+  return songs;
+}
+
+/// The songs of [mix] for its cover, loaded when its card shows ([mixSongs]): the shelf builds only the cards on screen, so a mix out of sight asks nothing.
+final mixSongsProvider = FutureProvider.autoDispose
+    .family<List<Track>, MixSeed>((ref, mix) async {
+      final repository = ref.watch(repositoryProvider);
+      if (repository == null) return const [];
+      return mixSongs(repository, mix);
+    });
+
+/// The covers of the first four different albums of [songs], for the collage of a mix; fewer when the mix holds fewer albums.
+List<String> mixCovers(List<Track> songs) {
+  final covers = <String>{};
+  for (final t in songs) {
+    final cover = t.coverArt;
+    if (cover != null) covers.add(cover);
+    if (covers.length == 4) break;
+  }
+  return covers.toList();
+}
+
 /// What the person changed in Mixes for you, kept across starts.
 class MixChoicesNotifier extends Notifier<MixChoices> {
   static const key = 'home.mixes';
@@ -245,7 +319,7 @@ final mixChoicesProvider = NotifierProvider<MixChoicesNotifier, MixChoices>(
   MixChoicesNotifier.new,
 );
 
-/// Mixes for you, when the server finds songs that sound alike (the OpenSubsonic `sonicSimilarity` extension) and the device is online; empty otherwise, which hides the shelf and the page. The suggestions come from the albums played most and lately, the lists the Home shelves already load, and the pictures of the artists from the list of every artist, one cached request the Artists view also makes; until it arrives, suggestions show album covers.
+/// Mixes for you, when the server finds songs that sound alike (the OpenSubsonic `sonicSimilarity` extension) and the device is online; empty otherwise, which hides the shelf and the page. The suggestions come from the artists played most over the week ([suggestMixes]), from the play counts of the albums played most and lately, the lists the Home shelves already load, kept a day at a time in [playCountHistoryProvider]; and the pictures of the artists from the list of every artist, one cached request the Artists view also makes; until it arrives, suggestions show album covers.
 final mixesForYouProvider = Provider.autoDispose<AsyncValue<List<MixSeed>>>((
   ref,
 ) {
@@ -265,9 +339,20 @@ final mixesForYouProvider = Provider.autoDispose<AsyncValue<List<MixSeed>>>((
     return AsyncData(arrangeMixes(const [], choices));
   }
   final artists = ref.watch(artistsProvider).value ?? const <Artist>[];
-  final suggested = mixSeeds(
+  final now = DateTime.now();
+  final history = recordPlayCounts(ref.watch(playCountHistoryProvider), [
+    ...?frequent.value,
+    ...?recent.value,
+  ], now);
+  // At most a write a day, and one more when an album enters the lists.
+  Future.microtask(() {
+    if (ref.mounted) ref.read(playCountHistoryProvider.notifier).save(history);
+  });
+  final suggested = suggestMixes(
     frequent.value ?? const [],
     recent.value ?? const [],
+    history,
+    now,
     artistCovers: {for (final a in artists) a.id: ?a.coverArt},
   );
   return AsyncData(arrangeMixes(suggested, choices));
@@ -277,7 +362,7 @@ final mixesForYouProvider = Provider.autoDispose<AsyncValue<List<MixSeed>>>((
 Future<void> playMix(WidgetRef ref, MixSeed mix) => runPlayback(() async {
   final repository = ref.read(repositoryProvider);
   if (repository == null) return;
-  final songs = await loadMix(repository, mix);
+  final songs = await mixSongs(repository, mix);
   if (songs.isEmpty) {
     showMessage(l10n.noSongsSoundLikeMix(mix.name));
     return;
@@ -310,7 +395,7 @@ class MixShelf extends ConsumerWidget {
   }
 }
 
-/// A mix: the cover of the album it starts from, marked as a mix. A tap plays it.
+/// A mix: its collage, marked as a mix. A tap plays it.
 class MixCard extends ConsumerWidget {
   const MixCard(this.mix, {super.key, required this.width});
 
@@ -329,15 +414,7 @@ class MixCard extends ConsumerWidget {
           children: [
             Stack(
               children: [
-                Artwork(
-                  mix.coverArt,
-                  size: width,
-                  icon: switch (mix.kind) {
-                    MixKind.artist => Icons.person,
-                    MixKind.album => Icons.album,
-                    MixKind.song => Icons.music_note,
-                  },
-                ),
+                MixArtwork(mix, size: width),
                 Positioned(
                   left: 8,
                   bottom: 8,
@@ -376,6 +453,46 @@ class MixCard extends ConsumerWidget {
       ),
     ),
   );
+}
+
+/// The picture of a mix: the covers of four of its albums in a square, once its songs are known ([mixSongsProvider]), which also shows where the mix leads. Until then, or when the mix holds fewer than four albums, the picture of what it starts from.
+class MixArtwork extends ConsumerWidget {
+  const MixArtwork(this.mix, {super.key, required this.size});
+
+  final MixSeed mix;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final covers = mixCovers(
+      ref.watch(mixSongsProvider(mix)).value ?? const [],
+    );
+    if (covers.length < 4) {
+      return Artwork(
+        mix.coverArt,
+        size: size,
+        icon: switch (mix.kind) {
+          MixKind.artist => Icons.person,
+          MixKind.album => Icons.album,
+          MixKind.song => Icons.music_note,
+        },
+      );
+    }
+    final half = size / 2;
+    Widget row(int from) => Row(
+      children: [
+        for (final c in covers.sublist(from, from + 2))
+          Artwork(c, size: half, radius: 0),
+      ],
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox.square(
+        dimension: size,
+        child: Column(children: [row(0), row(2)]),
+      ),
+    );
+  }
 }
 
 /// Mixes for you, to play, reorder, remove and add to. Only where the server has sonic similarity; elsewhere the page says why.
@@ -428,15 +545,7 @@ class MixesPage extends ConsumerWidget {
                       ),
                       onDismissed: (_) => notifier.remove(mix),
                       child: ListTile(
-                        leading: Artwork(
-                          mix.coverArt,
-                          size: 48,
-                          icon: switch (mix.kind) {
-                            MixKind.artist => Icons.person,
-                            MixKind.album => Icons.album,
-                            MixKind.song => Icons.music_note,
-                          },
-                        ),
+                        leading: MixArtwork(mix, size: 48),
                         title: Text(mix.title),
                         subtitle: Text(
                           mix.suggested ? l10n.suggested : l10n.addedYou,

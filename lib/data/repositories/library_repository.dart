@@ -551,6 +551,29 @@ class LibraryRepository {
     return mix;
   }
 
+  /// The songs of the mix stored under [key] less than [maxAge] ago, or null.
+  Future<List<Track>?> storedMix(String key, Duration maxAge) async {
+    final row = await (db.select(
+      db.cachedItems,
+    )..where((t) => t.kind.equals('mix') & t.id.equals(key))).getSingleOrNull();
+    if (row == null || DateTime.now().difference(row.updatedAt) > maxAge) {
+      return null;
+    }
+    return [for (final j in jsonList(await decodeLarge(row.json))) Track(j)];
+  }
+
+  /// Stores the songs of the mix [key], dated now.
+  Future<void> storeMix(String key, List<Track> songs) => db
+      .into(db.cachedItems)
+      .insertOnConflictUpdate(
+        CachedItemsCompanion.insert(
+          kind: 'mix',
+          id: key,
+          json: jsonEncode([for (final t in songs) t.json]),
+          updatedAt: DateTime.now(),
+        ),
+      );
+
   /// The most played songs of the artist [artistId]. Requires the `topSongsByArtistId` extension.
   Future<List<Track>> topSongs(String artistId, {int count = 10}) async {
     final tracks = await client.getTopSongs(artistId, count: count);
