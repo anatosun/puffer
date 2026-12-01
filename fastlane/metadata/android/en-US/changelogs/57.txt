@@ -1,0 +1,4 @@
+- Mixes for you follow the artists played most this week, and each mix shows a collage of its albums
+- A mix keeps its songs for the week and starts at once
+- Coming back to the app brings the queue of the speaker up to date
+- With "leave the speaker" on, the headphone and lock-screen buttons no longer start the speaker at home once the phone has left the local network
