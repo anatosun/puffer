@@ -20,7 +20,7 @@ version: 0.1.59+59
 
 environment:
   sdk: ^3.13.7
-  flutter: 3.47.8
+  flutter: 3.50.1
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -31,6 +31,9 @@ environment:
 dependencies:
   pcm_player:
     path: packages/pcm_player
+  # Material and Cupertino, which the Flutter SDK deprecated in 3.47 for these packages.
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
   # The strings of the interface in the language of the device (lib/l10n, l10n.yaml); both come with the Flutter SDK.
   flutter_localizations:
     sdk: flutter

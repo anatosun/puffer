@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Three bars that bounce while [playing] and rest while paused, marking the track that plays.
 class PlayingBars extends StatefulWidget {

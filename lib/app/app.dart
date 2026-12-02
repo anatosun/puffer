@@ -1,8 +1,12 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/car_preview/car_preview_page.dart';
 import '../features/cast/music_assistant_page.dart';
@@ -231,8 +235,13 @@ class App extends ConsumerWidget {
           themeMode: ref.watch(themeModeProvider),
           routerConfig: ref.watch(routerProvider),
           scaffoldMessengerKey: messengerKey,
-          // The language of the device when the app has it, English otherwise.
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          // The language of the device when the app has it, English otherwise. The Material and Cupertino strings come from material_ui and cupertino_ui, whose widgets look them up; gen-l10n still lists the Flutter SDK's in AppLocalizations.localizationsDelegates, which those widgets never find.
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           // On a cold start, the launch animation plays over the first screen during the first setup, and afterwards when the person turned it on. The gate reads it once, so the setting applies at the next start.
           builder: (context, child) => LocalizedApp(

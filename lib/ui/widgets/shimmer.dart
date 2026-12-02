@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A light that sweeps across its child, for the outlines shown while content loads.
 class Shimmer extends StatefulWidget {

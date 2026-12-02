@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows snack bars from code without a [BuildContext], such as playback commands.
 final messengerKey = GlobalKey<ScaffoldMessengerState>();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Puffer mark, tinted with [color] or the theme's foreground colour, so it suits light and dark themes. It is the detailed mark, meant for 64 pixels and up.
 class BrandMark extends StatelessWidget {

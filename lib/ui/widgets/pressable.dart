@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shrinks its child slightly while a finger presses it.
 class Pressable extends StatefulWidget {

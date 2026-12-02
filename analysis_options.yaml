@@ -19,6 +19,8 @@ analyzer:
     - macos/**
     # A copy of a third-party package, kept as it was published apart from its fix.
     - packages/just_audio_media_kit/**
+    # Written by gen-l10n, which still lists the delegates of the Flutter SDK that material_ui and cupertino_ui replace.
+    - lib/l10n/app_localizations*.dart
 
 linter:
   # The lint rules applied to this project can be customized in the
