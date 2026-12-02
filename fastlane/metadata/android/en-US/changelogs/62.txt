@@ -1,0 +1,6 @@
+- Switching from a speaker back to this phone shows the song that plays instead of the previous one, loading
+- A queue that moves to this phone, an earlier queue and "Play album" carry on at the song and position they had, paused if they were
+- A song that cannot play shows why
+- With crossfade on, a slowly opening stream no longer plays its start twice
+- A queue started from the car as the app opens is no longer replaced by the last session's
+- The app no longer wakes every 15 seconds while nothing plays
