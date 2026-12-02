@@ -1,0 +1,2 @@
+- Switching from a speaker back to this phone no longer leaves the player on the previous song, loading, until the queue ends
+- An earlier queue played again, and "Play album" from the song that plays, carry on where the song was instead of starting it over
