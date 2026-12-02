@@ -1,0 +1,6 @@
+- A queue that moves to this phone, an earlier queue played again and "Play album" from the song that plays start at the song and position they had, paused if they were paused, without sounding the start of the song first
+- A song that cannot play, and has no download to fall back on, shows why
+- With crossfade on, a song whose stream opens slowly no longer plays its start twice
+- A queue started from the car just after the app opens is no longer replaced by the queue of the last session
+- Play in the media controls of the desktop answers at once instead of timing out
+- The app no longer wakes every 15 seconds while nothing plays
