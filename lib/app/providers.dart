@@ -29,6 +29,7 @@ import '../playback/replay_gain.dart';
 import '../playback/scrobble_queue.dart';
 import '../playback/sleep_timer.dart';
 import '../playback/transcode_decider.dart';
+import '../ui/messages.dart';
 import 'experience.dart';
 import 'playback_providers.dart';
 
@@ -1250,6 +1251,7 @@ final queuePersistenceProvider = Provider<void>((ref) {
 
   var restored = false;
   Timer? pending;
+  Timer? periodic;
   void save() {
     if (!restored) return;
     pending?.cancel();
@@ -1273,14 +1275,18 @@ final queuePersistenceProvider = Provider<void>((ref) {
   final subscriptions = [
     handler.queue.listen((_) => save()),
     handler.player.currentIndexStream.listen((_) => save()),
-    handler.player.playingStream.listen((_) => save()),
+    handler.player.playingStream.listen((playing) {
+      // The clock runs only while a song plays, so a paused or hidden app is not woken.
+      periodic?.cancel();
+      periodic = playing
+          ? Timer.periodic(const Duration(seconds: 15), (_) => save())
+          : null;
+      save();
+    }),
   ];
-  final timer = Timer.periodic(const Duration(seconds: 15), (_) {
-    if (handler.player.playing) save();
-  });
   ref.onDispose(() {
     pending?.cancel();
-    timer.cancel();
+    periodic?.cancel();
     for (final s in subscriptions) {
       s.cancel();
     }
@@ -1296,5 +1302,6 @@ final playbackProvider = Provider<PlayerHandler>((ref) {
       : SessionPlaybackSource(ref);
   handler.onReplaced = (queue) =>
       ref.read(pastQueuesProvider.notifier).push(queue);
+  handler.onError = (e) => showMessage('$e');
   return handler;
 });

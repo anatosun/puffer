@@ -203,7 +203,7 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       }
       _scrobbled = null;
     });
-    player.errorStream.listen((_) => unawaited(_recover()));
+    player.errorStream.listen((error) => unawaited(_recover(error)));
     // The queue ran out: it joins the past queues, from which it can play again, and the player goes.
     player.processingStateStream.listen((state) {
       if (state != ProcessingState.completed || _swapping || _tracks.isEmpty) {
@@ -348,24 +348,29 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     );
   }
 
-  /// The stream of the current song failed, as when the connection drops. When the downloads or the songs fetched ahead hold the whole song, the queue loads again, which gives the song its file, and the song carries on where it stopped. A song that plays from its file is left alone, so a failing file does not load the queue over and over.
-  Future<void> _recover() async {
+  /// The stream of the current song failed, as when the connection drops. When the downloads or the songs fetched ahead hold the whole song, the queue loads again, which gives the song its file, and the song carries on where it stopped. A song that plays from its file is left alone, so a failing file does not load the queue over and over. A failure the player cannot get over goes to [onError].
+  Future<void> _recover(PlayerException error) async {
     // The player may report one failure several times; a second load would interrupt the first.
     if (_recovering) return;
     final src = source;
     final index = player.currentIndex;
     if (src == null || index == null || index >= _tracks.length) return;
-    if (!_streams(index)) return;
+    if (!_streams(index)) {
+      onError?.call(error);
+      return;
+    }
     _recovering = true;
     try {
       final track = _tracks[index];
       if (await src.localPath(track.id) == null &&
           await src.cachedPath(track) == null) {
+        onError?.call(error);
         return;
       }
       await reloadSources(decide: false);
     } on Exception {
       // The song stays where it stopped, as without its file.
+      onError?.call(error);
     } finally {
       _recovering = false;
     }
@@ -562,17 +567,33 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   Future<void> _crossfade(int index, int next, Duration remaining) async {
     _fading = true;
+    final generation = _generation;
+    // A cancelled fade, or one whose queue another replaced, does nothing more.
+    bool live() => _fading && generation == _generation;
     final from = _tracks[index], to = _tracks[next];
     final fromVolume = source?.volumeFor(from) ?? 1;
     final toVolume = source?.volumeFor(to) ?? 1;
     final incoming = _incoming ??= _newPlayer();
+    var handedOver = false;
     try {
       await incoming.setVolume(0);
       await incoming.setAudioSource(await _audioSource(to));
-      if (!_fading) return;
-      unawaited(incoming.play());
+      // A stream can take longer to open than the fade lasts. When the outgoing song has ended meanwhile, or is about to, the songs follow each other without a fade, rather than the incoming song starting again over the one that already plays.
+      final duration = player.duration;
+      final left = duration == null
+          ? Duration.zero
+          : duration - player.position;
+      if (!live() ||
+          player.currentIndex != index ||
+          left < const Duration(seconds: 1)) {
+        _quietly(incoming.stop());
+        return;
+      }
+      _quietly(incoming.play());
       // The fade ends a little before the outgoing song does, so the main player never runs into the next song by itself.
-      final span = remaining - const Duration(milliseconds: 400);
+      final span =
+          (left < remaining ? left : remaining) -
+          const Duration(milliseconds: 400);
       final start = DateTime.now();
       final faded = _faded = Completer<void>();
       _fadeTimer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
@@ -580,31 +601,46 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
             DateTime.now().difference(start).inMilliseconds /
             span.inMilliseconds;
         final (out, into) = crossfadeVolumes(t);
-        player.setVolume(fromVolume * out);
-        incoming.setVolume(toVolume * into);
+        _quietly(player.setVolume(fromVolume * out));
+        _quietly(incoming.setVolume(toVolume * into));
         if (t >= 1) {
           timer.cancel();
           if (!faded.isCompleted) faded.complete();
         }
       });
       await faded.future;
-      if (!_fading) return;
+      if (!live()) return;
       // The main player takes over the incoming song where it is, silently, then the two swap.
       _handingOver = true;
       await player.setVolume(0);
+      if (!live()) return;
       await player.seek(incoming.position, index: next);
       await _ready();
+      if (!live()) return;
       await player.seek(incoming.position);
       await _ready();
-      if (!_fading) return;
+      if (!live()) return;
       await player.setVolume(toVolume);
       await incoming.stop();
+      handedOver = true;
     } on Exception {
       // A failed fade leaves the songs to follow each other without one.
     } finally {
-      _endCrossfade();
+      // A handover that failed part-way leaves the incoming song silent, and the main player at the volume of its song.
+      if (live() && _handingOver && !handedOver) {
+        _quietly(incoming.stop());
+        final track = currentTrack;
+        _quietly(
+          player.setVolume(track == null ? 1 : source?.volumeFor(track) ?? 1),
+        );
+      }
+      if (generation == _generation) _endCrossfade();
     }
   }
+
+  /// Runs [future] without waiting for it and without letting its failure go unhandled.
+  void _quietly(Future<void> future) =>
+      unawaited(future.catchError((Object _) {}));
 
   Future<void> _ready() async {
     try {
@@ -630,17 +666,20 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     _fadeStart?.cancel();
     if (!_fading) return;
     _endCrossfade();
-    unawaited(_incoming?.stop());
+    if (_incoming case final incoming?) _quietly(incoming.stop());
     final track = currentTrack;
-    unawaited(
+    _quietly(
       player.setVolume(track == null ? 1 : source?.volumeFor(track) ?? 1),
     );
   }
 
+  /// Plays [tracks] from [position] of the song at [index], or from the start of a random one with [shuffle]. With [play] off the queue loads paused there, as a paused queue does when it moves here from a speaker.
   Future<void> playTracks(
     List<Track> tracks, {
     int index = 0,
     bool shuffle = false,
+    Duration position = Duration.zero,
+    bool play = true,
   }) async {
     if (tracks.isEmpty || source == null) return;
     _cancelCrossfade();
@@ -649,55 +688,75 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         PastQueue(
           List.of(_tracks),
           player.currentIndex ?? 0,
-          position,
+          this.position,
           DateTime.now(),
         ),
       );
     }
-    _tracks = List.of(tracks);
-    queue.add([for (final t in _tracks) _mediaItem(t)]);
+    final mine = _tracks = List.of(tracks);
+    queue.add([for (final t in mine) _mediaItem(t)]);
     // The shuffle order of just_audio starts with the initial index, so a shuffled queue starts at a random song.
-    final start = shuffle ? Random().nextInt(_tracks.length) : index;
-    if (start < _tracks.length) await _decide([_tracks[start]]);
-    final sources = await Future.wait(_tracks.map(_audioSource));
-    await player.setShuffleModeEnabled(shuffle);
-    await _serial(
-      () => _load(sources, initialIndex: start, initialPosition: Duration.zero),
+    final start = shuffle ? Random().nextInt(mine.length) : index;
+    final loaded = await _loadQueue(
+      mine,
+      start,
+      shuffle ? Duration.zero : position,
+      shuffle: shuffle,
     );
+    if (!loaded) return;
     _prefetch();
-    _start();
+    if (play) _start();
   }
 
-  /// Starts playback without waiting for it: the future of `play()` ends only when playback pauses or stops, so a caller that awaited it would wait for the whole queue. A failure reaches [_recover] through the error stream.
-  void _start() => unawaited(player.play().catchError((Object _) {}));
+  /// Receives a failure to play that the player could not get over by itself, to show it: [playTracks] and [play] return before playback has started, so their callers never see it.
+  void Function(Exception error)? onError;
 
-  /// Loads a saved queue paused at [position] of track [index].
+  /// Starts playback without waiting for it: the future of `play()` ends only when playback pauses or stops, so a caller that awaited it would wait for the whole queue.
+  void _start() => unawaited(
+    player.play().catchError((Object e) {
+      // A later load interrupts the start of this one, which is no failure.
+      if (e is Exception && e is! PlayerInterruptedException) onError?.call(e);
+    }),
+  );
+
+  /// Loads a saved queue paused at [position] of track [index]. A queue that starts meanwhile, as from a car, wins.
   Future<void> restore(List<Track> tracks, int index, Duration position) async {
     if (tracks.isEmpty || source == null) return;
     _cancelCrossfade();
-    _tracks = List.of(tracks);
-    queue.add([for (final t in _tracks) _mediaItem(t)]);
-    if (index < _tracks.length) await _decide([_tracks[index]]);
-    final sources = await Future.wait(_tracks.map(_audioSource));
-    final start = await _startingAt(sources, index, position);
-    await _serial(
-      () => _load(sources, initialIndex: index, initialPosition: start),
-    );
+    final mine = _tracks = List.of(tracks);
+    queue.add([for (final t in mine) _mediaItem(t)]);
+    if (!await _loadQueue(mine, index, position)) return;
     _prefetch();
   }
 
-  /// Swaps the source at [index] for one that starts at [position] when the player cannot seek there, and returns where the player itself starts.
-  Future<Duration> _startingAt(
-    List<AudioSource> sources,
+  /// Loads [tracks], the list [_tracks] holds, at [position] of the song at [index]; a transcoded stream starts there on the server, since the player cannot seek in it. Returns false, having loaded nothing, when another queue replaced [tracks] meanwhile: the later one wins. With [shuffle], the shuffle mode is set first. Without [decide], the server is not asked how the song streams.
+  Future<bool> _loadQueue(
+    List<Track> tracks,
     int index,
-    Duration position,
-  ) async {
-    if (index >= sources.length || index >= _tracks.length) return position;
-    final (from, offset) = await _sourceFrom(_tracks[index], position);
-    if (offset == Duration.zero) return position;
-    sources[index] = from;
-    _startOffset = (index: index, offset: offset);
-    return Duration.zero;
+    Duration position, {
+    bool? shuffle,
+    bool decide = true,
+  }) async {
+    if (decide && index < tracks.length) await _decide([tracks[index]]);
+    final sources = await Future.wait(tracks.map(_audioSource));
+    var start = position;
+    ({int index, Duration offset})? offset;
+    if (index < tracks.length) {
+      final (from, skipped) = await _sourceFrom(tracks[index], position);
+      if (skipped > Duration.zero) {
+        sources[index] = from;
+        start = Duration.zero;
+        offset = (index: index, offset: skipped);
+      }
+    }
+    if (!identical(_tracks, tracks)) return false;
+    if (shuffle != null) await player.setShuffleModeEnabled(shuffle);
+    return _serial(() async {
+      if (!identical(_tracks, tracks)) return false;
+      _startOffset = offset;
+      await _load(sources, initialIndex: index, initialPosition: start);
+      return true;
+    });
   }
 
   /// Builds the audio sources of the queue again, for example after the streaming quality changed, and carries on from the same song and position. A song that was playing keeps playing. Without [decide], the server is not asked how the song streams, as when the connection is gone.
@@ -707,12 +766,7 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     _cancelCrossfade();
     final position = this.position;
     final playing = player.playing;
-    if (decide && index < _tracks.length) await _decide([_tracks[index]]);
-    final sources = await Future.wait(_tracks.map(_audioSource));
-    final start = await _startingAt(sources, index, position);
-    await _serial(
-      () => _load(sources, initialIndex: index, initialPosition: start),
-    );
+    if (!await _loadQueue(_tracks, index, position, decide: decide)) return;
     _prefetch();
     if (playing) _start();
   }
@@ -800,8 +854,9 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     _prefetch();
   }
 
+  /// Returns once playback has started, as [playTracks] does.
   @override
-  Future<void> play() => player.play();
+  Future<void> play() async => _start();
 
   @override
   Future<void> pause() {

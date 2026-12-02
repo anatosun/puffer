@@ -327,6 +327,19 @@ class MusicAssistantPlaybackController implements PlaybackController {
     await _queueCommand('play_index', {'index': index});
   }
 
+  /// Music Assistant starts a queue it receives at once, so the song plays from its start until the seek, and pauses after.
+  @override
+  Future<void> playFrom(
+    List<Track> tracks,
+    int index,
+    Duration position, {
+    required bool play,
+  }) async {
+    await playTracks(tracks, index: index);
+    if (position > Duration.zero) await seek(position);
+    if (!play) await pause();
+  }
+
   /// Music Assistant cannot change the queue up to the song playing, which the player has buffered, without restarting it; so only what follows the song is replaced, and the songs played before it stay.
   @override
   Future<void> continueWith(List<Track> tracks, int index) {

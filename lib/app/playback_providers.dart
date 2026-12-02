@@ -427,12 +427,16 @@ class OutputSwitcher {
       _ref.read(outputProvider.notifier).select(playerId);
     }
     if (snapshot == null) return;
-    final target = _ref.read(playbackControllerProvider);
-    await target.playTracks(snapshot.tracks, index: snapshot.index);
-    if (snapshot.position > const Duration(seconds: 5)) {
-      await target.seek(snapshot.position);
-    }
-    if (!snapshot.playing) await target.pause();
+    await _ref
+        .read(playbackControllerProvider)
+        .playFrom(
+          snapshot.tracks,
+          snapshot.index,
+          snapshot.position > const Duration(seconds: 5)
+              ? snapshot.position
+              : Duration.zero,
+          play: snapshot.playing,
+        );
   }
 
   /// Hands control back to this device and leaves the player as it is: it keeps playing, and the queue of this device stays where it was.
@@ -607,11 +611,16 @@ final playPastQueueProvider = Provider<Future<void> Function(int index)>(
     if (index >= queues.length) return;
     final queue = queues[index];
     await ref.read(pastQueuesProvider.notifier).removeAt(index);
-    final controller = ref.read(playbackControllerProvider);
-    await controller.playTracks(queue.tracks, index: queue.index);
-    if (queue.position > const Duration(seconds: 1)) {
-      await controller.seek(queue.position);
-    }
+    await ref
+        .read(playbackControllerProvider)
+        .playFrom(
+          queue.tracks,
+          queue.index,
+          queue.position > const Duration(seconds: 1)
+              ? queue.position
+              : Duration.zero,
+          play: true,
+        );
   },
 );
 

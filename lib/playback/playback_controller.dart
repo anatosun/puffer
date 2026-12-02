@@ -145,6 +145,14 @@ abstract class PlaybackController {
     int index = 0,
     bool shuffle = false,
   });
+
+  /// Plays [tracks] from [position] of the song at [index], as a queue that moves here or an earlier queue played again. With [play] off it ends paused there.
+  Future<void> playFrom(
+    List<Track> tracks,
+    int index,
+    Duration position, {
+    required bool play,
+  });
   Future<void> playNext(List<Track> tracks);
   Future<void> addTracks(List<Track> tracks);
 
@@ -261,15 +269,26 @@ class LocalPlaybackController implements PlaybackController {
     bool shuffle = false,
   }) => handler.playTracks(tracks, index: index, shuffle: shuffle);
 
+  /// The queue loads at the song and position, paused or playing as it was, so nothing sounds from its start.
+  @override
+  Future<void> playFrom(
+    List<Track> tracks,
+    int index,
+    Duration position, {
+    required bool play,
+  }) =>
+      handler.playTracks(tracks, index: index, position: position, play: play);
+
   /// The queue is rebuilt around the song, which then carries on from where it was.
   @override
-  Future<void> continueWith(List<Track> tracks, int index) async {
-    final position = handler.position;
-    final playing = handler.player.playing;
-    await handler.playTracks(tracks, index: index);
-    if (position > const Duration(seconds: 1)) await handler.seek(position);
-    if (!playing) await handler.pause();
-  }
+  Future<void> continueWith(List<Track> tracks, int index) => playFrom(
+    tracks,
+    index,
+    handler.position > const Duration(seconds: 1)
+        ? handler.position
+        : Duration.zero,
+    play: handler.player.playing,
+  );
 
   @override
   Future<void> replaceUpcoming(List<Track> tracks) =>

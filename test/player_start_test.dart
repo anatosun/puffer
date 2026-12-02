@@ -13,17 +13,30 @@ class _Player extends AudioPlayerPlatform {
   final _events = StreamController<PlaybackEventMessage>.broadcast();
   Completer<PlayResponse>? _playback;
   int? _index;
+  Duration _position = Duration.zero;
+  int? _errorCode;
+
+  /// The play requests received.
+  int plays = 0;
+
+  /// Reports that the song failed, as a stream does when the connection drops.
+  void fail() {
+    _errorCode = 1;
+    _emit();
+  }
 
   void _emit() => _events.add(
     PlaybackEventMessage(
       processingState: ProcessingStateMessage.ready,
       updateTime: DateTime.now(),
-      updatePosition: Duration.zero,
+      updatePosition: _position,
       bufferedPosition: Duration.zero,
       duration: const Duration(minutes: 3),
       icyMetadata: null,
       currentIndex: _index,
       androidAudioSessionId: null,
+      errorCode: _errorCode,
+      errorMessage: _errorCode == null ? null : 'Source error',
     ),
   );
 
@@ -33,13 +46,16 @@ class _Player extends AudioPlayerPlatform {
   @override
   Future<LoadResponse> load(LoadRequest request) async {
     _index = request.initialIndex ?? 0;
+    _position = request.initialPosition ?? Duration.zero;
     _emit();
     return LoadResponse(duration: const Duration(minutes: 3));
   }
 
   @override
-  Future<PlayResponse> play(PlayRequest request) =>
-      (_playback = Completer()).future;
+  Future<PlayResponse> play(PlayRequest request) {
+    plays++;
+    return (_playback = Completer()).future;
+  }
 
   @override
   Future<PauseResponse> pause(PauseRequest request) async {
@@ -87,9 +103,12 @@ class _Player extends AudioPlayerPlatform {
 }
 
 class _Platform extends JustAudioPlatform {
+  /// The native player made last.
+  late _Player player;
+
   @override
   Future<AudioPlayerPlatform> init(InitRequest request) async =>
-      _Player(request.id);
+      player = _Player(request.id);
   @override
   Future<DisposePlayerResponse> disposePlayer(
     DisposePlayerRequest request,
@@ -98,6 +117,9 @@ class _Platform extends JustAudioPlatform {
 
 /// Songs that are all downloaded.
 class _Files implements PlaybackSource {
+  /// Holds the next answer of the server on how songs stream, while it is set.
+  Completer<void>? deciding;
+
   @override
   Future<String?> localPath(String trackId) async => '/music/$trackId.flac';
   @override
@@ -105,7 +127,12 @@ class _Files implements PlaybackSource {
   @override
   Uri? streamUriFrom(Track track, Duration offset) => null;
   @override
-  Future<void> decide(List<Track> tracks) async {}
+  Future<void> decide(List<Track> tracks) async {
+    final held = deciding;
+    deciding = null;
+    await held?.future;
+  }
+
   @override
   Future<String?> cachedPath(Track track) async => null;
   @override
@@ -132,6 +159,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late PlayerHandler handler;
+  late _Platform platform;
+  late _Files files;
   final tracks = [
     for (var i = 0; i < 200; i++)
       Track({'id': 't$i', 'title': 'Song $i', 'duration': 180}),
@@ -143,8 +172,8 @@ void main() {
           const MethodChannel('com.ryanheise.audio_session'),
           (_) async => null,
         );
-    JustAudioPlatform.instance = _Platform();
-    handler = PlayerHandler()..source = _Files();
+    JustAudioPlatform.instance = platform = _Platform();
+    handler = PlayerHandler()..source = files = _Files();
     addTearDown(handler.player.dispose);
   });
 
@@ -161,5 +190,53 @@ void main() {
     await handler.playTracks(tracks).timeout(const Duration(seconds: 2));
     await handler.reloadSources().timeout(const Duration(seconds: 2));
     expect(handler.player.playing, isTrue);
+  });
+
+  // A paused queue that moves here from a speaker, and "Play album" while paused, sounded the start of the song before the seek and the pause that followed.
+  test('a queue loads paused at a position without playing', () async {
+    await handler.playTracks(
+      tracks,
+      index: 4,
+      position: const Duration(seconds: 95),
+      play: false,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(handler.player.playing, isFalse);
+    expect(platform.player.plays, 0);
+    expect(handler.player.currentIndex, 4);
+    expect(handler.position, const Duration(seconds: 95));
+  });
+
+  test('play returns once playback starts', () async {
+    await handler.playTracks(tracks, play: false);
+    await handler.play().timeout(const Duration(seconds: 2));
+    expect(handler.player.playing, isTrue);
+  });
+
+  // A car can start a queue while the queue saved at the last session is still being restored; the restore then loaded the car's songs at the saved song and position.
+  test('a queue started during a restore is not overwritten', () async {
+    final held = files.deciding = Completer();
+    final restoring = handler.restore(tracks, 7, const Duration(minutes: 1));
+    final album = tracks.sublist(50, 60);
+    await handler.playTracks(album, index: 2);
+    held.complete();
+    await restoring;
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      [for (final t in handler.tracks) t.id],
+      [for (final t in album) t.id],
+    );
+    expect(handler.player.currentIndex, 2);
+    expect(handler.position, lessThan(const Duration(seconds: 1)));
+  });
+
+  test('a failure the player cannot get over is reported', () async {
+    final errors = <Exception>[];
+    handler.onError = errors.add;
+    await handler.playTracks(tracks);
+    // A downloaded song that fails has no other file to play from.
+    platform.player.fail();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(errors, hasLength(1));
   });
 }
