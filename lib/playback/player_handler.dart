@@ -323,8 +323,7 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
           _swapping = false;
         }
         _broadcastState(player.playbackEvent);
-        // The future of play() ends with the playback, so it is not awaited.
-        if (wasPlaying) unawaited(player.play());
+        if (wasPlaying) _start();
       });
 
   Future<T> _serial<T>(Future<T> Function() edit) {
@@ -666,8 +665,11 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       () => _load(sources, initialIndex: start, initialPosition: Duration.zero),
     );
     _prefetch();
-    await player.play();
+    _start();
   }
+
+  /// Starts playback without waiting for it: the future of `play()` ends only when playback pauses or stops, so a caller that awaited it would wait for the whole queue. A failure reaches [_recover] through the error stream.
+  void _start() => unawaited(player.play().catchError((Object _) {}));
 
   /// Loads a saved queue paused at [position] of track [index].
   Future<void> restore(List<Track> tracks, int index, Duration position) async {
@@ -712,7 +714,7 @@ class PlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       () => _load(sources, initialIndex: index, initialPosition: start),
     );
     _prefetch();
-    if (playing) await player.play();
+    if (playing) _start();
   }
 
   /// Replaces the songs after the current one with [tracks]. The current entry stays, so its song plays on, and the songs before it stay. The queue it replaces goes to the past queues when songs followed the current one.
