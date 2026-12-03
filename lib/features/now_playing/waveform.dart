@@ -7,29 +7,47 @@ import '../../app/experience.dart';
 import '../../app/playback_providers.dart';
 import '../../app/providers.dart';
 
-/// Whether the seek bar shows waveforms: the person has not turned them off, and the server reports the `songWaveform` extension or, offline, the downloads keep waveforms. The player sets its layout from this rather than from each waveform, so the layout stays the same while a waveform loads.
+/// Waveforms fetched or read in this session, by track ID, the most recently used last. A change between online and offline, as when the phone wakes and reports no network for a moment, works the waveform out again, and this keeps it on screen without asking the server twice. Each waveform is 200 numbers, so the [_sessionWaveformCount] kept take a few hundred kilobytes at most.
+final sessionWaveformsProvider = Provider<Map<String, List<int>>>((ref) {
+  ref.watch(clientProvider);
+  return {};
+});
+
+const _sessionWaveformCount = 100;
+
+/// Whether the seek bar shows waveforms: the person has not turned them off, and the server reports the `songWaveform` extension or, offline, the downloads keep waveforms or this session has fetched some. The player sets its layout from this rather than from each waveform, so the layout stays the same while a waveform loads.
 final waveformSupportedProvider = FutureProvider.autoDispose<bool>((ref) async {
   final client = ref.watch(clientProvider);
   if (client == null) return false;
   if (ref.watch(waveformStyleProvider) == WaveformStyle.off) return false;
   if (ref.watch(isOfflineProvider)) {
+    if (ref.read(sessionWaveformsProvider).isNotEmpty) return true;
     return await ref.watch(repositoryProvider)?.hasStoredWaveforms() ?? false;
   }
   return client.supports('songWaveform');
 });
 
-/// Loudness of the track [id] for the seek bar, or null when waveforms are not supported or the request fails. The waveform kept with a download comes first; a downloaded song whose waveform comes from the server keeps it.
+/// Loudness of the track [id] for the seek bar, or null when waveforms are not supported or the request fails. A waveform this session has comes first, then the one kept with a download; a downloaded song whose waveform comes from the server keeps it.
 final waveformProvider = FutureProvider.autoDispose.family<List<int>?, String>((
   ref,
   id,
 ) async {
   if (!await ref.watch(waveformSupportedProvider.future)) return null;
+  final session = ref.read(sessionWaveformsProvider);
+  List<int> remember(List<int> peaks) {
+    session.remove(id);
+    session[id] = peaks;
+    while (session.length > _sessionWaveformCount) {
+      session.remove(session.keys.first);
+    }
+    ref.keepAlive();
+    return peaks;
+  }
+
+  if (session[id] case final peaks?) return remember(peaks);
   final repository = ref.read(repositoryProvider);
   final kept = await repository?.storedWaveform(id);
-  if (kept != null) {
-    ref.keepAlive();
-    return kept;
-  }
+  if (kept != null) return remember(kept);
   if (ref.read(isOfflineProvider)) return null;
   final client = ref.read(clientProvider)!;
   try {
@@ -38,8 +56,7 @@ final waveformProvider = FutureProvider.autoDispose.family<List<int>?, String>((
     if (ref.read(downloadedTrackIdSetProvider).contains(id)) {
       await repository?.storeWaveform(id, peaks);
     }
-    ref.keepAlive();
-    return peaks;
+    return remember(peaks);
   } on Exception {
     return null;
   }

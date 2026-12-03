@@ -398,4 +398,59 @@ void main() {
       );
     });
   });
+
+  test('a moment without network, as when the phone wakes, keeps the waveform and asks no more', () async {
+    final requests = <Uri>[];
+    final client = _client({
+      'getOpenSubsonicExtensions': _ok(_extensions),
+      'getWaveform': _ok(_waveform),
+    }, requests: requests);
+    client.loadExtensions();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final offline = NotifierProvider<_Flag, bool>(_Flag.new);
+    final c = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        clientProvider.overrideWithValue(client),
+        isOfflineProvider.overrideWith((ref) => ref.watch(offline)),
+        databaseProvider.overrideWithValue(db),
+        downloadedTrackIdSetProvider.overrideWithValue(const {}),
+      ],
+    );
+    addTearDown(c.dispose);
+    final seen = <List<int>?>[];
+    c.listen(
+      waveformProvider('song-1'),
+      (_, next) => seen.add(next.value),
+      fireImmediately: true,
+    );
+    await c.read(waveformProvider('song-1').future);
+    final fetched = requests
+        .where((u) => u.path.endsWith('getWaveform'))
+        .length;
+
+    c.read(offline.notifier).state = true;
+    expect(await c.read(waveformSupportedProvider.future), isTrue);
+    expect(await c.read(waveformProvider('song-1').future), [0, 64, 255, 128]);
+    c.read(offline.notifier).state = false;
+    expect(await c.read(waveformProvider('song-1').future), [0, 64, 255, 128]);
+
+    expect(
+      requests.where((u) => u.path.endsWith('getWaveform')),
+      hasLength(fetched),
+    );
+    // Once loaded, the waveform never went away.
+    expect(seen.skipWhile((p) => p == null), everyElement(isNotNull));
+  });
+}
+
+class _Flag extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  @override
+  set state(bool value) => super.state = value;
 }
