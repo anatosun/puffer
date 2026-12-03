@@ -1,0 +1,4 @@
+- Downloaded songs keep their lyrics, which show offline
+- Ratings show offline in the player and the song menu
+- A rating or heart changed online also shows offline
+- The waveform stays on the seek bar when the app comes back to the screen, without asking the server again
