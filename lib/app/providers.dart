@@ -734,16 +734,19 @@ final downloadManagerProvider = Provider<DownloadManager?>((ref) {
   final artwork = ref.watch(artworkStoreProvider);
   if (repository == null || client == null || artwork == null) return null;
 
-  // The waveforms of the downloaded songs, which the seek bar shows offline; none while the person has turned waveforms off.
-  void storeWaveforms(Iterable<Track> tracks) {
-    if (ref.read(waveformStyleProvider) == WaveformStyle.off) return;
-    unawaited(repository.storeWaveforms([for (final t in tracks) t.id]));
+  // The waveforms of the downloaded songs, which the seek bar shows offline (none while the person has turned waveforms off), and their lyrics. Each is one small request per song, made once.
+  void storeSongExtras(Iterable<Track> tracks) {
+    final ids = [for (final t in tracks) t.id];
+    if (ref.read(waveformStyleProvider) != WaveformStyle.off) {
+      unawaited(repository.storeWaveforms(ids));
+    }
+    unawaited(repository.storeLyrics(ids));
   }
 
   // The artwork and the waveforms download alongside the tracks rather than before them, so a slow cover holds back no track. A song can have a cover of its own, as one with the artwork in its file or the album cover under another ID, and the player and the song rows show it; songs that share a cover fetch it once.
   void storeExtras(String? cover, Iterable<Track> tracks) {
     unawaited(artwork.ensureAll([cover, for (final t in tracks) t.coverArt]));
-    storeWaveforms(tracks);
+    storeSongExtras(tracks);
   }
 
   Future<List<Track>> resolve(PinKind kind, String id) async {
@@ -787,7 +790,7 @@ final downloadManagerProvider = Provider<DownloadManager?>((ref) {
             for (final t in songs) t.coverArt,
           ]),
         );
-        storeWaveforms(songs);
+        storeSongExtras(songs);
         return songs;
     }
   }

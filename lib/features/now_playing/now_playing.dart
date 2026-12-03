@@ -238,8 +238,7 @@ class NowPlayingPage extends ConsumerWidget {
     final track = np?.track;
     final online = !ref.watch(isOfflineProvider);
     final lyricsShown = ref.watch(lyricsShownProvider);
-    final showRating =
-        track != null && ref.watch(playerRatingProvider) && online;
+    final showRating = track != null && ref.watch(playerRatingProvider);
     final format = ref.watch(playerFormatProvider)
         ? ref.watch(playingFormatProvider)
         : null;
@@ -390,15 +389,21 @@ class NowPlayingPage extends ConsumerWidget {
                                           rating: track.rating,
                                           color: highlight,
                                           dense: true,
-                                          onChanged: (value) async {
-                                            if (await rate(
-                                              ref,
-                                              track.id,
-                                              value,
-                                            )) {
-                                              rememberRating(track.json, value);
-                                            }
-                                          },
+                                          // Offline the rating shows; changing it needs the server.
+                                          onChanged: online
+                                              ? (value) async {
+                                                  if (await rate(
+                                                    ref,
+                                                    track.id,
+                                                    value,
+                                                  )) {
+                                                    rememberRating(
+                                                      track.json,
+                                                      value,
+                                                    );
+                                                  }
+                                                }
+                                              : null,
                                         ),
                                       ),
                                     if (format != null && track != null)

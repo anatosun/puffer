@@ -22,6 +22,7 @@ void main() {
     WidgetTester tester, {
     required bool offline,
     required bool pinned,
+    int? rating,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -50,6 +51,7 @@ void main() {
                 title: 'One',
                 starred: false,
                 tracks: () async => const [],
+                rating: rating,
               ),
               child: const Text('Open'),
             ),
@@ -83,5 +85,26 @@ void main() {
   testWidgets('offline, a download can still be removed', (tester) async {
     await open(tester, offline: true, pinned: true);
     expect(find.text('Remove download'), findsOneWidget);
+  });
+
+  testWidgets('offline, the rating shows and cannot be changed', (
+    tester,
+  ) async {
+    await open(tester, offline: true, pinned: true, rating: 3);
+    final stars = tester
+        .widgetList<IconButton>(find.byType(IconButton))
+        .where((b) => b.tooltip?.contains('star') ?? false)
+        .toList();
+    expect(stars, hasLength(5));
+    expect(stars.every((b) => b.onPressed == null), isTrue);
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
+  });
+
+  testWidgets('online, the rating can be changed', (tester) async {
+    await open(tester, offline: false, pinned: false, rating: 3);
+    final stars = tester
+        .widgetList<IconButton>(find.byType(IconButton))
+        .where((b) => b.tooltip?.contains('star') ?? false);
+    expect(stars.every((b) => b.onPressed != null), isTrue);
   });
 }

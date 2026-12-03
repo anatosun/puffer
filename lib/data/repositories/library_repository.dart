@@ -419,38 +419,62 @@ class LibraryRepository {
       (db.delete(db.cachedItems)..where((t) => t.kind.equals('waveform'))).go();
 
   /// Fetches the waveforms of the tracks [ids] that have none kept, so the seek bar shows them offline. Only with the `songWaveform` extension. One track at a time, and one call after the other, so a large download asks the server for one waveform at a time and no waveform twice.
-  Future<void> storeWaveforms(Iterable<String> ids) {
+  Future<void> storeWaveforms(Iterable<String> ids) => _queueExtras(
+    ids,
+    kind: 'waveform',
+    extension: 'songWaveform',
+    store: (id) async {
+      final peaks = await client.getWaveform(id);
+      if (peaks.isNotEmpty) await storeWaveform(id, peaks);
+    },
+  );
+
+  /// Fetches the lyrics of the tracks [ids] that have none kept, so the player shows them offline. Only with the `songLyrics` extension. A song without lyrics is kept as such and not asked again. In the same line as the waveforms, one song at a time.
+  Future<void> storeLyrics(Iterable<String> ids) =>
+      _queueExtras(ids, kind: 'lyrics', extension: 'songLyrics', store: lyrics);
+
+  /// The waveforms and lyrics being fetched, one call after the other.
+  Future<void> _extras = Future.value();
+
+  Future<void> _queueExtras(
+    Iterable<String> ids, {
+    required String kind,
+    required String extension,
+    required Future<void> Function(String id) store,
+  }) {
     final list = ids.toList();
-    return _waveforms = _waveforms
-        .then((_) => _storeWaveforms(list))
+    return _extras = _extras
+        .then((_) => _storeExtras(list, kind, extension, store))
         .catchError((Object _) {});
   }
 
-  Future<void> _waveforms = Future.value();
-
-  Future<void> _storeWaveforms(List<String> ids) async {
-    if (ids.isEmpty || isOffline() || !await client.supports('songWaveform')) {
+  Future<void> _storeExtras(
+    List<String> ids,
+    String kind,
+    String extension,
+    Future<void> Function(String id) store,
+  ) async {
+    if (ids.isEmpty || isOffline() || !await client.supports(extension)) {
       return;
     }
     final kept = {
       for (final row in await (db.select(
         db.cachedItems,
-      )..where((t) => t.kind.equals('waveform') & t.id.isIn(ids))).get())
+      )..where((t) => t.kind.equals(kind) & t.id.isIn(ids))).get())
         row.id,
     };
     for (final id in ids) {
       if (kept.contains(id)) continue;
       if (isOffline()) return;
       try {
-        final peaks = await client.getWaveform(id);
-        if (peaks.isNotEmpty) await storeWaveform(id, peaks);
+        await store(id);
       } on Exception {
-        // Offline, the seek bar shows its line alone for this song.
+        // Offline, the song shows without it; the next sync of the downloads asks again.
       }
     }
   }
 
-  /// Empties the cache except what downloads need offline, then reloads that part from the server. Kept are the tracks with a file, with their waveforms, their albums and artists, and the downloaded playlists (with their mosaic covers) and artists. [onProgress] receives the number of reloaded items and their total.
+  /// Empties the cache except what downloads need offline, then reloads that part from the server. Kept are the tracks with a file, with their waveforms and lyrics, their albums and artists, and the downloaded playlists (with their mosaic covers) and artists. [onProgress] receives the number of reloaded items and their total.
   Future<void> refreshCache({
     void Function(int done, int total)? onProgress,
   }) async {
@@ -477,6 +501,7 @@ class LibraryRepository {
           (t) =>
               (t.kind.equals('track') & t.id.isIn(trackIds)).not() &
               (t.kind.equals('waveform') & t.id.isIn(trackIds)).not() &
+              (t.kind.equals('lyrics') & t.id.isIn(trackIds)).not() &
               (t.kind.equals('album') & t.id.isIn(albums)).not() &
               (t.kind.equals('artist') & t.id.isIn(artists)).not() &
               (t.kind.equals('playlist') & t.id.isIn(playlists)).not() &
@@ -594,12 +619,89 @@ class LibraryRepository {
     return tracks;
   }
 
+  /// Adds an item to the library or removes it, and records the change in the cache, so the heart shows offline.
   Future<void> setStarred({
     required bool starred,
     String? trackId,
     String? albumId,
     String? artistId,
-  }) => starred
-      ? client.star(trackId: trackId, albumId: albumId, artistId: artistId)
-      : client.unstar(trackId: trackId, albumId: albumId, artistId: artistId);
+  }) async {
+    await (starred
+        ? client.star(trackId: trackId, albumId: albumId, artistId: artistId)
+        : client.unstar(
+            trackId: trackId,
+            albumId: albumId,
+            artistId: artistId,
+          ));
+    final date = DateTime.now().toUtc().toIso8601String();
+    void change(Json json) =>
+        starred ? json['starred'] = date : json.remove('starred');
+    if (trackId != null) await changeCachedTrack(trackId, change);
+    if (albumId != null) await _changeCached('album', albumId, change);
+    if (artistId != null) await _changeCached('artist', artistId, change);
+  }
+
+  /// Rates the song [id] from 1 to 5 stars, or removes its rating with 0, and records the rating in the cache, so it shows offline.
+  Future<void> setRating(String id, int rating) async {
+    await client.setRating(id, rating);
+    await changeCachedTrack(
+      id,
+      (json) =>
+          rating == 0 ? json.remove('userRating') : json['userRating'] = rating,
+    );
+  }
+
+  Future<void> _changeCached(
+    String kind,
+    String id,
+    void Function(Json) change,
+  ) async {
+    final row = await (db.select(
+      db.cachedItems,
+    )..where((t) => t.kind.equals(kind) & t.id.equals(id))).getSingleOrNull();
+    if (row == null) return;
+    final json = await decodeLarge(row.json) as Json;
+    change(json);
+    await db
+        .update(db.cachedItems)
+        .replace(row.copyWith(json: jsonEncode(json)));
+  }
+
+  /// Applies [change] to the song [id] wherever the cache holds it: on its own, among the songs of an album, the entries of a playlist, the starred songs and the mixes. Each row keeps its date, so a mix keeps its age.
+  Future<void> changeCachedTrack(String id, void Function(Json) change) async {
+    // A rough filter: `_` and `%` in an ID match more than the ID, and the songs are matched exactly below.
+    final pattern = '%${jsonEncode(id)}%';
+    final rows =
+        await (db.select(db.cachedItems)..where(
+              (t) =>
+                  (t.kind.equals('track') & t.id.equals(id)) |
+                  (t.kind.isIn(['album', 'playlist', 'mix']) &
+                      t.json.like(pattern)) |
+                  (t.kind.equals('list') &
+                      t.id.equals('starredSongs') &
+                      t.json.like(pattern)),
+            ))
+            .get();
+    for (final row in rows) {
+      final json = await decodeLarge(row.json);
+      final songs = switch ((row.kind, json)) {
+        ('track', final Map<String, dynamic> song) => [song],
+        ('album', final Map<String, dynamic> album) => jsonList(album['song']),
+        ('playlist', final Map<String, dynamic> playlist) => jsonList(
+          playlist['entry'],
+        ),
+        (_, final List<dynamic> list) => jsonList(list),
+        _ => const <Json>[],
+      };
+      var changed = false;
+      for (final song in songs.where((s) => s['id'] == id)) {
+        change(song);
+        changed = true;
+      }
+      if (!changed) continue;
+      await db
+          .update(db.cachedItems)
+          .replace(row.copyWith(json: jsonEncode(json)));
+    }
+  }
 }

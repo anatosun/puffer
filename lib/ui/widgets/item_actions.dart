@@ -81,14 +81,19 @@ Future<void> showItemActions(
                           overflow: TextOverflow.ellipsis,
                         ),
                 ),
-                if (rating != null && !offline)
+                if (rating != null)
                   Padding(
                     padding: const EdgeInsets.only(left: 8, bottom: 4),
                     child: RatingStars(
-                      rating: rating,
-                      onChanged: (value) async {
-                        if (await rate(ref, id, value)) onRated?.call(value);
-                      },
+                      rating: ref.watch(ratingOverridesProvider)[id] ?? rating,
+                      // Offline the rating shows; changing it needs the server.
+                      onChanged: offline
+                          ? null
+                          : (value) async {
+                              if (await rate(ref, id, value)) {
+                                onRated?.call(value);
+                              }
+                            },
                     ),
                   ),
                 const Divider(height: 1),
@@ -343,10 +348,10 @@ final ratingOverridesProvider =
       RatingOverridesNotifier.new,
     );
 
-/// Sends a rating from 0 to 5 to the server and reports whether it was saved.
+/// Sends a rating from 0 to 5 to the server, records it in the cache and reports whether it was saved.
 Future<bool> rate(WidgetRef ref, String id, int rating) async {
   try {
-    await ref.read(clientProvider)!.setRating(id, rating);
+    await ref.read(repositoryProvider)!.setRating(id, rating);
     ref.read(ratingOverridesProvider.notifier).set(id, rating);
     return true;
   } on Exception catch (e) {
@@ -355,7 +360,7 @@ Future<bool> rate(WidgetRef ref, String id, int rating) async {
   }
 }
 
-/// Five stars; tapping the current rating clears it.
+/// Five stars; tapping the current rating clears it. Without [onChanged], as offline, the stars only show the rating.
 class RatingStars extends StatefulWidget {
   const RatingStars({
     super.key,
@@ -368,7 +373,7 @@ class RatingStars extends StatefulWidget {
   });
 
   final int rating;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<int>? onChanged;
 
   /// The colour of the filled stars; the primary colour of the theme when null.
   final Color? color;
@@ -417,12 +422,14 @@ class _RatingStarsState extends State<RatingStars> {
                 ? widget.color ?? Theme.of(context).colorScheme.primary
                 : null,
           ),
-          onPressed: () {
-            HapticFeedback.selectionClick();
-            final value = star == _rating ? 0 : star;
-            setState(() => _rating = value);
-            widget.onChanged(value);
-          },
+          onPressed: widget.onChanged == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  final value = star == _rating ? 0 : star;
+                  setState(() => _rating = value);
+                  widget.onChanged!(value);
+                },
         ),
     ],
   );
