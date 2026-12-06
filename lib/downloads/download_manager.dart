@@ -248,9 +248,14 @@ class DownloadManager {
     await _releaseOrphans();
   }
 
-  /// Re-resolves every pinned album, playlist and artist, so added tracks are downloaded and removed tracks are released.
-  /// Brings every pin in line with the server: the songs it holds now are downloaded, the ones it no longer holds released, and failed files tried again. Returns the number of pins that could not be checked.
+  /// Brings every pin in line with the server: the songs it holds now are downloaded, the ones it no longer holds released, and failed files tried again, among them the files no longer on disk ([verifyFiles]). Returns the number of pins that could not be checked.
   Future<int> syncPins() async {
+    try {
+      await verifyFiles();
+    } on Exception catch (e) {
+      // The pins still sync; files gone from disk are found on the next sync.
+      debugPrint('Checking the downloaded files failed: ${e.runtimeType}');
+    }
     final pins = await db.select(db.pins).get();
     var failed = 0;
     for (final p in pins) {
@@ -294,6 +299,56 @@ class DownloadManager {
   }
 
   // ---------------------------------------------------------------- files
+
+  /// Marks as failed every downloaded file that is no longer on disk, such as a song deleted from the library folder outside Puffer, so that the sync after it downloads the file again. Each folder is listed once rather than each file looked up: 5,000 songs in 500 folders take about 12 ms on a desktop. A folder that is gone altogether counts only under a library folder that is there; otherwise it can be a drive that is not mounted, or a private store whose path changed and is not rebased yet, and its files are left as they are. Returns the number of files marked.
+  Future<int> verifyFiles() async {
+    final rows = await (db.select(
+      db.trackFiles,
+    )..where((t) => t.status.equalsValue(FileStatus.complete))).get();
+    final root = _folder;
+    final rootThere = root != null && await Directory(root).exists();
+    final listings = <String, Set<String>?>{};
+    final missing = <String>[];
+    for (final f in rows) {
+      final path = f.path;
+      if (path == null) continue;
+      final folder = p.dirname(path);
+      final names = listings.containsKey(folder)
+          ? listings[folder]
+          : listings[folder] = await _names(folder);
+      if (names == null) {
+        if (!rootThere || !p.isWithin(root, path)) continue;
+      } else if (names.contains(p.basename(path))) {
+        continue;
+      }
+      missing.add(f.trackId);
+    }
+    if (missing.isEmpty) return 0;
+    await (db.update(
+      db.trackFiles,
+    )..where((t) => t.trackId.isIn(missing))).write(
+      const TrackFilesCompanion(
+        status: Value(FileStatus.failed),
+        path: Value(null),
+        size: Value(null),
+        progress: Value(0),
+      ),
+    );
+    _schedulePlaylists();
+    return missing.length;
+  }
+
+  /// The names in [folder], or null when it cannot be listed.
+  Future<Set<String>?> _names(String folder) async {
+    try {
+      return {
+        await for (final e in Directory(folder).list(followLinks: false))
+          p.basename(e.path),
+      };
+    } on FileSystemException {
+      return null;
+    }
+  }
 
   Future<void> _ensureFiles(
     List<Track> tracks, {
@@ -469,6 +524,9 @@ class DownloadManager {
   static const playlistDelay = Duration(seconds: 3);
   Timer? _playlistTimer;
   Future<void> _playlistWrites = Future.value();
+
+  /// Writes the folder covers again a moment later, for covers that arrived after their songs. Nothing to do without a library folder.
+  void artworkStored() => _schedulePlaylists();
 
   void _schedulePlaylists() {
     if (_folder == null) return;
@@ -745,7 +803,10 @@ class DownloadManager {
     final f = await (db.select(
       db.trackFiles,
     )..where((t) => t.trackId.equals(trackId))).getSingleOrNull();
-    return f?.status == FileStatus.complete ? f!.path : null;
+    final path = f?.status == FileStatus.complete ? f!.path : null;
+    // A file deleted outside Puffer plays from the server until the next sync downloads it again.
+    if (path == null || !await File(path).exists()) return null;
+    return path;
   }
 
   /// The state of a pin, from the database and from whether its tracks are still being listed.

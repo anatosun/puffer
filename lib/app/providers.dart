@@ -743,10 +743,31 @@ final downloadManagerProvider = Provider<DownloadManager?>((ref) {
     unawaited(repository.storeLyrics(ids));
   }
 
+  late final DownloadManager manager;
+
+  // A cover that arrives after its songs goes into their album folder too.
+  Future<void> storeArtwork(Iterable<String?> covers) async {
+    if (await artwork.ensureAll(covers)) manager.artworkStored();
+  }
+
   // The artwork and the waveforms download alongside the tracks rather than before them, so a slow cover holds back no track. A song can have a cover of its own, as one with the artwork in its file or the album cover under another ID, and the player and the song rows show it; songs that share a cover fetch it once.
   void storeExtras(String? cover, Iterable<Track> tracks) {
-    unawaited(artwork.ensureAll([cover, for (final t in tracks) t.coverArt]));
+    unawaited(storeArtwork([cover, for (final t in tracks) t.coverArt]));
     storeSongExtras(tracks);
+  }
+
+  // A song downloaded on its own shows offline in its album, with the album's cover, so the album is kept too: from the cache when it is there, otherwise one request, made once.
+  Future<void> storeAlbumOf(Track track) async {
+    final albumId = track.albumId;
+    if (albumId == null) return;
+    try {
+      final album =
+          await repository.cachedAlbum(albumId) ??
+          await repository.album(albumId);
+      await storeArtwork([album.coverArt]);
+    } on Exception {
+      // The song shows offline with its own cover.
+    }
   }
 
   Future<List<Track>> resolve(PinKind kind, String id) async {
@@ -754,6 +775,7 @@ final downloadManagerProvider = Provider<DownloadManager?>((ref) {
       case PinKind.track:
         final track = await repository.track(id);
         storeExtras(null, [track]);
+        unawaited(storeAlbumOf(track));
         return [track];
       case PinKind.album:
         final album = await repository.album(id);
@@ -784,7 +806,7 @@ final downloadManagerProvider = Provider<DownloadManager?>((ref) {
         }
         final songs = [for (final album in albums) ...album.songs];
         unawaited(
-          artwork.ensureAll([
+          storeArtwork([
             artist.coverArt,
             for (final album in albums) album.coverArt,
             for (final t in songs) t.coverArt,
@@ -795,7 +817,7 @@ final downloadManagerProvider = Provider<DownloadManager?>((ref) {
     }
   }
 
-  final manager = DownloadManager(
+  manager = DownloadManager(
     db: ref.watch(databaseProvider),
     backend: ref.watch(_transferBackendProvider),
     resolve: resolve,

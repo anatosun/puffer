@@ -188,6 +188,38 @@ void main() {
     );
   });
 
+  test('a file deleted outside Puffer streams, and the next sync downloads '
+      'it again', () async {
+    await manager.pin(PinKind.album, 'album1');
+    await complete('t1');
+    await complete('t2');
+    await File('${dir.path}/t1').delete();
+    expect(await manager.localPath('t1'), isNull);
+    expect(await manager.localPath('t2'), '${dir.path}/t2');
+
+    backend.enqueued.clear();
+    await manager.syncPins();
+    expect(backend.enqueued, ['t1']);
+    final t1 = await (db.select(
+      db.trackFiles,
+    )..where((t) => t.trackId.equals('t1'))).getSingle();
+    expect(t1.status, FileStatus.queued);
+    expect(t1.path, isNull);
+  });
+
+  test('files in a folder that is gone are left as they are, as on a drive '
+      'that is not mounted', () async {
+    await manager.pin(PinKind.album, 'album1');
+    await complete('t1');
+    await (db.update(db.trackFiles)..where((t) => t.trackId.equals('t1')))
+        .write(TrackFilesCompanion(path: Value('${dir.path}/gone/t1')));
+    expect(await manager.verifyFiles(), 0);
+    final t1 = await (db.select(
+      db.trackFiles,
+    )..where((t) => t.trackId.equals('t1'))).getSingle();
+    expect(t1.status, FileStatus.complete);
+  });
+
   test('a pin that fails to sync does not stop the others', () async {
     await manager.pin(PinKind.album, 'album1');
     await manager.pin(PinKind.playlist, 'pl1');
@@ -493,6 +525,23 @@ void main() {
       expect(await File(at('Music/X/A/01 One.flac')).exists(), isTrue);
     });
 
+    test('an album folder deleted outside Puffer is downloaded again, but '
+        'not while the library folder itself is missing', () async {
+      await inFolder.pin(PinKind.album, 'A');
+      await land('t1');
+      await land('t2');
+      final rootGone = Directory('$root.away');
+      await Directory(root).rename(rootGone.path);
+      expect(await inFolder.verifyFiles(), 0);
+      await rootGone.rename(root);
+
+      await Directory(at('Music/X/A')).delete(recursive: true);
+      backend.enqueued.clear();
+      await inFolder.syncPins();
+      expect(backend.enqueued, ['t1', 't2']);
+      expect(backend.targets['t1'], at('Music/X/A/01 One.flac'));
+    });
+
     test('removing the last song of an album removes its folders', () async {
       await inFolder.pin(PinKind.album, 'A');
       await land('t1');
@@ -554,8 +603,11 @@ void main() {
       await inFolder.pin(PinKind.album, 'A');
       await land('t1');
       await inFolder.rebase(root, '/new/container/Music');
+      final t1 = await (db.select(
+        db.trackFiles,
+      )..where((t) => t.trackId.equals('t1'))).getSingle();
       expect(
-        await inFolder.localPath('t1'),
+        t1.path,
         p.join('/new/container/Music', 'Music', 'X', 'A', '01 One.flac'),
       );
     });

@@ -50,8 +50,9 @@ void main() {
       for (final id in ['al-1', 'mf-1', 'mf-2']) {
         expect(s.existing(id), isNotNull);
       }
-      await s.ensureAll(['al-1', 'mf-2']);
+      expect(await s.ensureAll(['al-1', 'mf-2']), isFalse);
       expect(asked, hasLength(3));
+      expect(await s.ensureAll(['al-1', 'mf-3']), isTrue);
     },
   );
 
