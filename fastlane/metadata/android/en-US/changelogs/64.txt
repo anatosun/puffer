@@ -1,0 +1,3 @@
+- A downloaded song deleted from its folder outside Puffer plays from the server and is downloaded again on the next refresh
+- A song downloaded on its own shows offline in its album, with the album cover
+- A cover that arrives after its songs is also placed in the album folder
