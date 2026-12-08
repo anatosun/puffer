@@ -40,8 +40,8 @@ dependencies:
   intl: any
   audio_service: ^0.18.19
   audio_session: ^0.2.4
-  background_downloader: ^9.6.5
-  cached_network_image: ^4.0.6
+  background_downloader: ^9.7.1
+  cached_network_image: ^4.1.1
   collection: ^1.19.1
   connectivity_plus: ^7.3.2
   crypto: ^3.0.8
@@ -73,7 +73,7 @@ dependencies:
   file_selector: ^1.1.0
   wakelock_plus: ^1.8.2
   audio_service_mpris: ^1.0.0-beta.4
-  audio_service_win: ^0.0.3
+  audio_service_win: ^0.1.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
