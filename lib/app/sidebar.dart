@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../features/collection/playlist_edit.dart';
 import '../features/home/home_page.dart';
+import '../features/library/filter_sheet.dart';
+import '../features/library/filters.dart';
 import '../ui/theme.dart';
 import '../ui/widgets/brand_mark.dart';
 import '../ui/widgets/tiles.dart';
@@ -25,7 +27,11 @@ class Sidebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tabs = ref.watch(visibleTabsProvider);
-    final playlists = ref.watch(playlistsProvider).value ?? const [];
+    final anyPlaylist = ref.watch(
+      playlistsProvider.select((p) => p.value?.isNotEmpty ?? false),
+    );
+    final playlists = ref.watch(sidebarPlaylistsProvider);
+    final filter = ref.watch(sectionFilterProvider(LibrarySection.playlists));
     final settings = location.startsWith('/settings');
     return Material(
       color: context.colors.surfaceContainerLow,
@@ -75,18 +81,44 @@ class Sidebar extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (playlists.isNotEmpty) ...[
+              // The heading stays while the filter hides every playlist, so its button can change the filter back.
+              if (anyPlaylist) ...[
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                    child: Text(
-                      l10n.playlists2,
-                      style: TextStyle(
-                        color: context.muted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                      ),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.playlists2,
+                            style: TextStyle(
+                              color: context.muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.filter,
+                          iconSize: 18,
+                          color: context.muted,
+                          visualDensity: VisualDensity.compact,
+                          icon: Badge(
+                            isLabelVisible: !isSectionDefault(
+                              LibrarySection.playlists,
+                              filter,
+                            ),
+                            smallSize: 6,
+                            child: const Icon(Icons.filter_list),
+                          ),
+                          onPressed: () => showSectionFilter(
+                            context,
+                            ref,
+                            LibrarySection.playlists,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

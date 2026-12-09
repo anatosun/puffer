@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:puffer/app/experience.dart';
 import 'package:puffer/app/providers.dart';
 import 'package:puffer/data/library_filter.dart';
 import 'package:puffer/data/repositories/library_repository.dart';
 import 'package:puffer/data/subsonic/models.dart';
+import 'package:puffer/features/home/home_page.dart';
 import 'package:puffer/features/library/filters.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -268,6 +270,64 @@ void main() {
       );
       expect([for (final t in songs) t.id], ['j']);
       verifyZeroInteractions(repo);
+    });
+  });
+
+  group('the playlists filter', () {
+    Future<ProviderContainer> container() async {
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          initialCredentialsProvider.overrideWithValue(null),
+          playlistsProvider.overrideWith(
+            (ref) => Stream.value(const [
+              // A playlist without an owner counts as the person's.
+              Playlist({'id': 'p1', 'name': 'Mine'}),
+              Playlist({'id': 'p2', 'name': 'Shared', 'owner': 'ann'}),
+            ]),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('starts on the playlists of the person, with no dot', () async {
+      final c = await container();
+      final filter = c.read(sectionFilterProvider(LibrarySection.playlists));
+      expect(filter, const PlaylistFilter(owner: PlaylistOwner.mine));
+      expect(isSectionDefault(LibrarySection.playlists, filter), isTrue);
+      expect(
+        isSectionDefault(LibrarySection.playlists, const PlaylistFilter()),
+        isFalse,
+      );
+    });
+
+    test('keeps All across starts', () async {
+      final c = await container();
+      await c
+          .read(sectionFilterProvider(LibrarySection.playlists).notifier)
+          .set(const PlaylistFilter());
+      final next = await container();
+      expect(
+        next.read(sectionFilterProvider(LibrarySection.playlists)),
+        const PlaylistFilter(),
+      );
+    });
+
+    test('the sidebar lists what the filter of the view keeps', () async {
+      final c = await container();
+      final sub = c.listen(sidebarPlaylistsProvider, (_, _) {});
+      addTearDown(sub.close);
+      await c.read(playlistsProvider.future);
+      expect([for (final p in sub.read()) p.id], ['p1']);
+      await c
+          .read(sectionFilterProvider(LibrarySection.playlists).notifier)
+          .set(const PlaylistFilter());
+      expect([for (final p in sub.read()) p.id], ['p1', 'p2']);
     });
   });
 }

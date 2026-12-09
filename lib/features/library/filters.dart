@@ -14,12 +14,12 @@ import '../home/home_page.dart';
 import 'downloaded.dart';
 import 'library_page.dart';
 
-/// The filter a view starts with: none.
+/// The filter a view starts with: none, but the playlists of the person in the Playlists view and the sidebar.
 LibraryFilter defaultFilterOf(LibrarySection section) => switch (section) {
   LibrarySection.albums => const AlbumFilter(),
   LibrarySection.songs => const SongFilter(),
   LibrarySection.artists => const ArtistFilter(),
-  LibrarySection.playlists => const PlaylistFilter(),
+  LibrarySection.playlists => const PlaylistFilter(owner: PlaylistOwner.mine),
   LibrarySection.genres || LibrarySection.years => throw ArgumentError(
     'The ${section.name} view has no filter',
   ),
@@ -28,6 +28,10 @@ LibraryFilter defaultFilterOf(LibrarySection section) => switch (section) {
 /// Whether the view of [section] has a filter button.
 bool hasFilter(LibrarySection section) =>
     section != LibrarySection.genres && section != LibrarySection.years;
+
+/// Whether [filter] is the one the view of [section] starts with, which its filter button marks with no dot and Reset brings back. It may still filter, as the playlists of the person do.
+bool isSectionDefault(LibrarySection section, LibraryFilter filter) =>
+    filter == defaultFilterOf(section);
 
 /// The filter a view of the library shows, kept across starts.
 class SectionFilterNotifier extends Notifier<LibraryFilter> {
@@ -52,7 +56,7 @@ class SectionFilterNotifier extends Notifier<LibraryFilter> {
   Future<void> set(LibraryFilter filter) async {
     state = filter;
     final prefs = ref.read(sharedPreferencesProvider);
-    if (filter.isDefault) {
+    if (isSectionDefault(section, filter)) {
       await prefs.remove(_key);
     } else {
       await prefs.setString(_key, jsonEncode(filter.toJson()));
@@ -68,6 +72,26 @@ final sectionFilterProvider =
       LibraryFilter,
       LibrarySection
     >(SectionFilterNotifier.new);
+
+/// The playlists of the sidebar of a wide window: those the filter of the Playlists view keeps, in the order of the server.
+final sidebarPlaylistsProvider = Provider.autoDispose<List<Playlist>>((ref) {
+  final all = ref.watch(playlistsProvider).value ?? const <Playlist>[];
+  final filter = ref.watch(sectionFilterProvider(LibrarySection.playlists));
+  if (filter is! PlaylistFilter || filter.isDefault) return all;
+  final downloaded = filter.downloadedOnly
+      ? {
+          for (final p
+              in ref.watch(downloadedPlaylistsProvider).value ??
+                  const <Playlist>[])
+            p.id,
+        }
+      : const <String>{};
+  final username = ref.watch(credentialsProvider)?.username;
+  return [
+    for (final p in all)
+      if (filter.keeps(p, username: username, downloaded: downloaded)) p,
+  ];
+});
 
 /// How many items a shelf of Home shows, and the most its full page lists when the filter is loaded whole.
 const shelfLimit = 20;

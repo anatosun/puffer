@@ -68,7 +68,7 @@ Future<void> showSectionFilter(
       title: l10n.filterTolowercase(section.title.toLowerCase()),
       filter: sectionFilterProvider(section),
       set: notifier.set,
-      canReset: (_, f) => !f.isDefault,
+      canReset: (_, f) => !isSectionDefault(section, f),
       reset: notifier.reset,
       pinnable: true,
     ),

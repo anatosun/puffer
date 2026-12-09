@@ -519,7 +519,7 @@ class _LibrarySectionPageState extends ConsumerState<LibrarySectionPage> {
               IconButton(
                 tooltip: l10n.filter,
                 icon: Badge(
-                  isLabelVisible: !filter.isDefault,
+                  isLabelVisible: !isSectionDefault(section, filter),
                   smallSize: 8,
                   child: const Icon(Icons.filter_list),
                 ),
