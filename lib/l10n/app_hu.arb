@@ -583,7 +583,7 @@
   "stageOff": "Ki",
   "fileOnServer": "Fájl a szerveren",
   "originalFileStreamed": "Eredeti fájl, streamelve",
-  "transcodedByServer": "A szerver {format} formátumra alakította",
+  "transcodedByTheServer": "A szerver alakította át",
   "replayGainNoData": "Nincs ReplayGain-adat",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: nincs változás",

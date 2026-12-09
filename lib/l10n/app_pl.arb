@@ -583,7 +583,7 @@
   "stageOff": "Wyłączone",
   "fileOnServer": "Plik na serwerze",
   "originalFileStreamed": "Oryginalny plik, strumieniowany",
-  "transcodedByServer": "Przekodowany przez serwer do {format}",
+  "transcodedByTheServer": "Przekodowany przez serwer",
   "replayGainNoData": "Brak danych ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: bez zmian",

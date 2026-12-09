@@ -583,7 +583,7 @@
   "stageOff": "关闭",
   "fileOnServer": "服务器上的文件",
   "originalFileStreamed": "原始文件，流式播放",
-  "transcodedByServer": "服务器已转码为 {format}",
+  "transcodedByTheServer": "服务器已转码",
   "replayGainNoData": "没有 ReplayGain 数据",
   "replayGainApplied": "ReplayGain {mode}：{gain}",
   "replayGainNoChange": "ReplayGain {mode}：无变化",

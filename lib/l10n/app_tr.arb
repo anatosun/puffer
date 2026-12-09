@@ -583,7 +583,7 @@
   "stageOff": "Kapalı",
   "fileOnServer": "Sunucudaki dosya",
   "originalFileStreamed": "Orijinal dosya, akışla",
-  "transcodedByServer": "Sunucu tarafından {format} biçimine dönüştürüldü",
+  "transcodedByTheServer": "Sunucu tarafından dönüştürüldü",
   "replayGainNoData": "ReplayGain verisi yok",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: değişiklik yok",

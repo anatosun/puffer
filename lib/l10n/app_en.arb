@@ -939,14 +939,7 @@
   "stageOff": "Off",
   "fileOnServer": "File on the server",
   "originalFileStreamed": "Original file, streamed",
-  "transcodedByServer": "Transcoded by the server to {format}",
-  "@transcodedByServer": {
-    "placeholders": {
-      "format": {
-        "type": "Object"
-      }
-    }
-  },
+  "transcodedByTheServer": "Transcoded by the server",
   "replayGainNoData": "No ReplayGain data",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "@replayGainApplied": {

@@ -8,11 +8,9 @@ import '../../app/experience.dart';
 import '../../app/playback_providers.dart';
 import '../../app/playlist_history.dart';
 import '../../app/providers.dart';
-import '../../data/db/database.dart';
 import '../../data/subsonic/models.dart';
 import '../../features/home/home_page.dart';
 import '../../downloads/download_manager.dart';
-import '../../playback/audio_format.dart';
 import '../layout.dart';
 import '../messages.dart';
 import '../theme.dart';
@@ -391,41 +389,33 @@ class TrackStars extends StatelessWidget {
   );
 }
 
-/// The codec and the quality of a song in one small badge, such as `FLAC 24/96` or `MP3 320 kbps`: of the downloaded file when there is one, which may be transcoded, and otherwise of the file on the server. It watches the same download record as [TrackDownloadIcon], so it adds no query, and costs a few string operations and the layout of two short labels per row.
-class TrackQuality extends ConsumerWidget {
+/// The codec and the quality of a song in a compact badge, such as `FLAC 24/96` or `MP3 320k`, in a column of its own: of the downloaded file when there is one, and otherwise of the file on the server.
+class TrackQuality extends StatelessWidget {
   const TrackQuality(this.track, {super.key});
 
   final Track track;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final file = ref.watch(trackFileProvider(track.id)).value;
-    final downloaded = file?.status == FileStatus.complete;
-    final text = formatLabel(
-      describeStoredFormat(
-        track,
-        downloadPath: downloaded ? file!.path : null,
-        downloadSize: downloaded ? file!.size : null,
-      ),
-    );
-    final color = context.muted;
-    // An invisible badge with a long label holds the width of the column, at any text size, so the badges of a list start at the same left edge. A longer label widens only its own row.
-    return Stack(
-      children: [
-        Visibility(
-          visible: false,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: FormatBadge(_widestLabel, color: color),
+  Widget build(BuildContext context) => Stack(
+    children: [
+      // An invisible badge with a common label holds the width of the column, at any text size, so the badges of a list start at the same left edge. A longer label widens only its own row.
+      const Visibility(
+        visible: false,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: FormatBadge(
+          _widestLabel,
+          color: Colors.transparent,
+          compact: true,
         ),
-        if (text.isNotEmpty) FormatBadge(text, color: color),
-      ],
-    );
-  }
+      ),
+      TrackFormatBadge(track, compact: true),
+    ],
+  );
 
   /// A label as long as most get, which sets the width of the column.
-  static const _widestLabel = 'FLAC 44.1 kHz';
+  static const _widestLabel = 'FLAC 24/96';
 }
 
 /// The length of a song, right-aligned in a column wide enough for most lengths, so the icons before it line up from row to row.

@@ -583,7 +583,7 @@
   "stageOff": "إيقاف",
   "fileOnServer": "ملف على الخادم",
   "originalFileStreamed": "الملف الأصلي، بالبث",
-  "transcodedByServer": "حوّله الخادم إلى {format}",
+  "transcodedByTheServer": "حوّله الخادم",
   "replayGainNoData": "لا توجد بيانات ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: بلا تغيير",

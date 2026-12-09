@@ -583,7 +583,7 @@
   "stageOff": "Vypnuto",
   "fileOnServer": "Soubor na serveru",
   "originalFileStreamed": "Původní soubor, streamovaný",
-  "transcodedByServer": "Server převedl do {format}",
+  "transcodedByTheServer": "Převedeno serverem",
   "replayGainNoData": "Žádná data ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: beze změny",

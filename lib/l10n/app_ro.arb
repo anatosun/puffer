@@ -583,7 +583,7 @@
   "stageOff": "Dezactivat",
   "fileOnServer": "Fișier pe server",
   "originalFileStreamed": "Fișier original, în streaming",
-  "transcodedByServer": "Transcodat de server în {format}",
+  "transcodedByTheServer": "Transcodat de server",
   "replayGainNoData": "Fără date ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: nicio modificare",

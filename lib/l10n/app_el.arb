@@ -583,7 +583,7 @@
   "stageOff": "Ανενεργό",
   "fileOnServer": "Αρχείο στον διακομιστή",
   "originalFileStreamed": "Αρχικό αρχείο, σε ροή",
-  "transcodedByServer": "Μετατράπηκε από τον διακομιστή σε {format}",
+  "transcodedByTheServer": "Μετατράπηκε από τον διακομιστή",
   "replayGainNoData": "Χωρίς δεδομένα ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: καμία αλλαγή",

@@ -5,6 +5,7 @@ import 'package:puffer/app/playback_providers.dart';
 import 'package:puffer/app/providers.dart';
 import 'package:puffer/data/db/database.dart';
 import 'package:puffer/data/subsonic/models.dart';
+import 'package:puffer/ui/widgets/format_badge.dart';
 import 'package:puffer/ui/widgets/tiles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -138,6 +139,13 @@ void main() {
       file('2', {'suffix': 'mp3', 'bitRate': 320}),
       file('3', {'suffix': 'opus'}),
     ];
+
+    /// The badge of a song with [label], leaving out the invisible one that holds the width of the column.
+    Finder badge(String label) => find.descendant(
+      of: find.byType(TrackFormatBadge),
+      matching: find.text(label),
+    );
+
     await tester.pumpWidget(rows(songs));
     expect(find.byType(TrackQuality), findsNothing);
 
@@ -145,13 +153,14 @@ void main() {
     // A new scope reads the setting again.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(rows(songs));
-    expect(find.text('FLAC 24/96'), findsOneWidget);
-    expect(find.text('MP3 320 kbps'), findsOneWidget);
-    expect(find.text('OPUS'), findsOneWidget);
+    // The labels of a list leave out the units.
+    expect(badge('FLAC 24/96'), findsOneWidget);
+    expect(badge('MP3 320k'), findsOneWidget);
+    expect(badge('OPUS'), findsOneWidget);
     // The badges start at the same left edge, whatever the length of their label.
-    final left = tester.getTopLeft(find.text('FLAC 24/96')).dx;
-    expect(tester.getTopLeft(find.text('MP3 320 kbps')).dx, left);
-    expect(tester.getTopLeft(find.text('OPUS')).dx, left);
+    final left = tester.getTopLeft(badge('FLAC 24/96')).dx;
+    expect(tester.getTopLeft(badge('MP3 320k')).dx, left);
+    expect(tester.getTopLeft(badge('OPUS')).dx, left);
 
     // A song downloaded as MP3 shows the stored file: 8 MB over 200 seconds is 320 kbit/s.
     files = {
@@ -167,7 +176,28 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(rows(songs));
     await tester.pump();
-    expect(find.text('FLAC 24/96'), findsNothing);
-    expect(find.text('MP3 320 kbps'), findsNWidgets(2));
+    expect(badge('FLAC 24/96'), findsNothing);
+    expect(badge('MP3 320k'), findsNWidgets(2));
+  });
+
+  testWidgets('the badges of a page take its colour, and else the accent', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'experience.trackQuality': true});
+    prefs = await SharedPreferences.getInstance();
+    final songs = [
+      Track(const {'id': '1', 'title': 'Song 1', 'suffix': 'mp3'}),
+    ];
+    Color colourOf() => tester.widget<Text>(find.text('MP3')).style!.color!;
+
+    await tester.pumpWidget(rows(songs));
+    final accent = Theme.of(tester.element(find.text('MP3'))).colorScheme;
+    expect(colourOf(), accent.primary);
+
+    const album = Color(0xFF3366CC);
+    await tester.pumpWidget(
+      FormatBadgeColour(color: album, child: rows(songs)),
+    );
+    expect(colourOf(), album);
   });
 }

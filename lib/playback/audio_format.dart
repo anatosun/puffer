@@ -45,6 +45,24 @@ int? deliveredBitRate(Track track, Delivery delivery) {
 /// The format of what plays, as the player shows it in two badges: the [codec], and the [quality] when known.
 typedef PlayingFormat = ({String codec, String? quality});
 
+/// The quality of audio as its badge shows it: `24/96`, or `44.1 kHz` without the depth, for lossless audio at a known rate; else the bit rate, `320 kbps`; else the depth of lossless audio, `16 bit`. Null when none is known.
+String? qualityText({
+  required bool lossless,
+  int? sampleRate,
+  int? bitDepth,
+  int? bitRate,
+}) {
+  if (lossless && sampleRate != null && sampleRate > 0) {
+    final khz = sampleRate % 1000 == 0
+        ? '${sampleRate ~/ 1000}'
+        : (sampleRate / 1000).toStringAsFixed(1);
+    return bitDepth != null && bitDepth > 0 ? '$bitDepth/$khz' : '$khz kHz';
+  }
+  if (bitRate != null && bitRate > 0) return '$bitRate kbps';
+  if (lossless && bitDepth != null && bitDepth > 0) return '$bitDepth bit';
+  return null;
+}
+
 /// The transcoded [format] at [maxBitRate] kbit/s when it differs from the file on the server; otherwise the file itself, with bit depth and sample rate for lossless files (`24/96`, or `44.1 kHz` without the depth) and the bit rate for lossy ones.
 PlayingFormat describeFormat(Track track, {String? format, int? maxBitRate}) {
   final suffix = track.suffix.toLowerCase();
@@ -54,24 +72,24 @@ PlayingFormat describeFormat(Track track, {String? format, int? maxBitRate}) {
       quality: maxBitRate == null ? null : '$maxBitRate kbps',
     );
   }
-  final codec = suffix.toUpperCase();
-  final rate = track.json['samplingRate'] as int?;
-  final depth = track.json['bitDepth'] as int?;
-  if (_lossless.contains(suffix) && rate != null && rate > 0) {
-    final khz = rate % 1000 == 0
-        ? '${rate ~/ 1000}'
-        : (rate / 1000).toStringAsFixed(1);
-    return (
-      codec: codec,
-      quality: depth != null && depth > 0 ? '$depth/$khz' : '$khz kHz',
-    );
-  }
-  final bitRate = track.bitRate;
   return (
-    codec: codec,
-    quality: bitRate != null && bitRate > 0 ? '$bitRate kbps' : null,
+    codec: suffix.toUpperCase(),
+    quality: qualityText(
+      lossless: _lossless.contains(suffix),
+      sampleRate: track.json['samplingRate'] as int?,
+      bitDepth: track.json['bitDepth'] as int?,
+      bitRate: track.bitRate,
+    ),
   );
 }
+
+/// The format of [track] as [delivery] brings it to this device, as the player and the song info show it.
+PlayingFormat describeDelivery(Track track, Delivery delivery) =>
+    describeFormat(
+      track,
+      format: delivery.format,
+      maxBitRate: deliveredBitRate(track, delivery),
+    );
 
 /// The format of [track] as its row shows it: the downloaded file at [downloadPath], of [downloadSize] bytes, which may be transcoded, or else the file on the server. A transcoded download has the average bit rate over its size.
 PlayingFormat describeStoredFormat(
@@ -87,13 +105,14 @@ PlayingFormat describeStoredFormat(
     maxBitRate: null,
     size: downloadSize,
   );
-  return describeFormat(
-    track,
-    format: delivery.format,
-    maxBitRate: deliveredBitRate(track, delivery),
-  );
+  return describeDelivery(track, delivery);
 }
 
-/// The codec and the quality of [format] in one label, such as `FLAC 24/96` or `MP3 320 kbps`, or the codec alone when the quality is unknown.
-String formatLabel(PlayingFormat format) =>
-    [format.codec, ?format.quality].where((part) => part.isNotEmpty).join(' ');
+/// The codec and the quality of [format] in one label, such as `FLAC 24/96` or `MP3 320 kbps`, or the codec alone when the quality is unknown. A [compact] label, for the rows of a list, leaves out the units: `FLAC 44.1`, `MP3 320k`.
+String formatLabel(PlayingFormat format, {bool compact = false}) {
+  var quality = format.quality;
+  if (compact && quality != null) {
+    quality = quality.replaceAll(' kbps', 'k').replaceAll(' kHz', '');
+  }
+  return [format.codec, ?quality].where((part) => part.isNotEmpty).join(' ');
+}

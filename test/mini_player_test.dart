@@ -376,15 +376,15 @@ void main() {
     }
 
     await pumpPlayer({});
-    expect(find.text('FLAC'), findsOneWidget);
-    expect(find.text('16/44.1 kHz'), findsOneWidget);
+    // The codec and the quality share one badge, as everywhere else.
+    expect(find.text('FLAC 16/44.1 kHz'), findsOneWidget);
     expect(find.text('-3:00'), findsOneWidget);
 
     await pumpPlayer({
       'experience.playerFormat': false,
       'experience.remainingTime': false,
     });
-    expect(find.text('FLAC'), findsNothing);
+    expect(find.text('FLAC 16/44.1 kHz'), findsNothing);
     // The length of the song instead of the time that remains.
     expect(find.text('3:00'), findsOneWidget);
   });
@@ -427,8 +427,8 @@ void main() {
       );
       await tester.pump();
 
-      // The badges open the song info, which leads to the streaming quality.
-      await tester.tap(find.text('FLAC'));
+      // The badge opens the song info, which leads to the streaming quality.
+      await tester.tap(find.text('FLAC 16/44.1'));
       await tester.pumpAndSettle();
       expect(find.text('Streaming quality'), findsOneWidget);
       await tester.tap(find.text('Streaming quality'));
@@ -832,7 +832,7 @@ void main() {
       final loading = await titleWith(null);
       expect(find.text('Kitchen'), findsNothing);
       final loaded = await titleWith((codec: 'FLAC', quality: '16/44.1'));
-      expect(find.text('FLAC'), findsOneWidget);
+      expect(find.text('FLAC 16/44.1'), findsOneWidget);
       expect(loaded, loading);
     },
   );

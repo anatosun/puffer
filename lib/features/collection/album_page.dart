@@ -8,6 +8,8 @@ import '../../app/providers.dart';
 import '../../data/subsonic/models.dart';
 import '../../downloads/download_manager.dart';
 import '../../ui/theme.dart';
+import '../../ui/widgets/artwork.dart';
+import '../../ui/widgets/format_badge.dart';
 import '../../ui/widgets/shimmer.dart';
 import '../../ui/widgets/tiles.dart';
 import '../../ui/widgets/star_button.dart';
@@ -49,61 +51,77 @@ class AlbumPage extends ConsumerWidget {
             final songs = album.songs;
             final discs = groupBy(songs, (Track t) => t.discNumber);
             final showArtist = albumShowsArtists(album.artist, songs);
-            return Backdrop(
-              coverArt: album.coverArt,
-              top: 0.25,
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                body: CollectionView(
-                  coverArt: album.coverArt,
-                  title: album.name,
-                  subtitle: album.artist,
-                  onSubtitleTap: album.artistId == null
-                      ? null
-                      : () => context.push('/artist/${album.artistId}'),
-                  details: [
-                    album.genre,
-                    album.year,
-                    l10n.songCount(songs.length),
-                    // The songs shown, since octo-fiesta counts the external songs it mixes in.
-                    formatDuration(
-                      songs.fold(Duration.zero, (sum, t) => sum + t.duration),
+            // The format badges of the rows take the colour of the artwork of the album, extracted once for the page, and only while the rows show them.
+            final badgeColour = ref.watch(trackQualityProvider)
+                ? artworkScheme(
+                    ref,
+                    album.coverArt,
+                    Theme.of(context).brightness,
+                  )?.primary
+                : null;
+            return FormatBadgeColour(
+              color: badgeColour,
+              child: Backdrop(
+                coverArt: album.coverArt,
+                top: 0.25,
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: CollectionView(
+                    coverArt: album.coverArt,
+                    title: album.name,
+                    subtitle: album.artist,
+                    onSubtitleTap: album.artistId == null
+                        ? null
+                        : () => context.push('/artist/${album.artistId}'),
+                    details: [
+                      album.genre,
+                      album.year,
+                      l10n.songCount(songs.length),
+                      // The songs shown, since octo-fiesta counts the external songs it mixes in.
+                      formatDuration(
+                        songs.fold(Duration.zero, (sum, t) => sum + t.duration),
+                      ),
+                    ].nonNulls.join(' · '),
+                    tracks: songs,
+                    pinKind: PinKind.album,
+                    pinId: album.id,
+                    trailing: StarButton(
+                      starred: album.starred,
+                      albumId: album.id,
                     ),
-                  ].nonNulls.join(' · '),
-                  tracks: songs,
-                  pinKind: PinKind.album,
-                  pinId: album.id,
-                  trailing: StarButton(
-                    starred: album.starred,
-                    albumId: album.id,
-                  ),
-                  slivers: [
-                    SliverList.list(
-                      children: [
-                        for (final disc in discs.entries) ...[
-                          if (discs.length > 1)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                              child: Text(
-                                l10n.discKey(disc.key),
-                                style: TextStyle(
-                                  color: context.muted,
-                                  fontWeight: FontWeight.w600,
+                    slivers: [
+                      SliverList.list(
+                        children: [
+                          for (final disc in discs.entries) ...[
+                            if (discs.length > 1)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  16,
+                                  16,
+                                  4,
+                                ),
+                                child: Text(
+                                  l10n.discKey(disc.key),
+                                  style: TextStyle(
+                                    color: context.muted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                          for (final track in disc.value)
-                            TrackTile(
-                              tracks: songs,
-                              index: songs.indexOf(track),
-                              showArtwork: false,
-                              showNumber: true,
-                              showArtist: showArtist,
-                            ),
+                            for (final track in disc.value)
+                              TrackTile(
+                                tracks: songs,
+                                index: songs.indexOf(track),
+                                showArtwork: false,
+                                showNumber: true,
+                                showArtist: showArtist,
+                              ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

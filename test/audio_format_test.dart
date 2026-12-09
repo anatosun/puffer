@@ -79,4 +79,52 @@ void main() {
       'OPUS',
     );
   });
+
+  test('a delivery describes what this device gets', () {
+    final track = Track(const {
+      'id': '1',
+      'suffix': 'flac',
+      'bitDepth': 16,
+      'samplingRate': 44100,
+    });
+    expect(
+      formatLabel(
+        describeDelivery(track, (
+          source: PlayingSource.stream,
+          format: 'opus',
+          maxBitRate: 128,
+          size: null,
+        )),
+      ),
+      'OPUS 128 kbps',
+    );
+    // Music Assistant fetches the file as it is on the server.
+    expect(
+      formatLabel(
+        describeDelivery(track, (
+          source: PlayingSource.musicAssistant,
+          format: null,
+          maxBitRate: null,
+          size: null,
+        )),
+      ),
+      'FLAC 16/44.1',
+    );
+  });
+
+  test('the labels of a list leave out the units', () {
+    expect(
+      formatLabel((codec: 'FLAC', quality: '44.1 kHz'), compact: true),
+      'FLAC 44.1',
+    );
+    expect(
+      formatLabel((codec: 'MP3', quality: '320 kbps'), compact: true),
+      'MP3 320k',
+    );
+    expect(
+      formatLabel((codec: 'FLAC', quality: '24/96'), compact: true),
+      'FLAC 24/96',
+    );
+    expect(formatLabel((codec: 'MP3', quality: '320 kbps')), 'MP3 320 kbps');
+  });
 }

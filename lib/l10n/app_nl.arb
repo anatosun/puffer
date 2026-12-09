@@ -583,7 +583,7 @@
   "stageOff": "Uit",
   "fileOnServer": "Bestand op de server",
   "originalFileStreamed": "Origineel bestand, gestreamd",
-  "transcodedByServer": "Door de server omgezet naar {format}",
+  "transcodedByTheServer": "Door de server omgezet",
   "replayGainNoData": "Geen ReplayGain-gegevens",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: geen wijziging",

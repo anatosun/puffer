@@ -583,7 +583,7 @@
   "stageOff": "بند",
   "fileOnServer": "سرور پر فائل",
   "originalFileStreamed": "اصل فائل، اسٹریم کی گئی",
-  "transcodedByServer": "سرور نے {format} میں ٹرانسکوڈ کیا",
+  "transcodedByTheServer": "سرور نے ٹرانسکوڈ کیا",
   "replayGainNoData": "ReplayGain ڈیٹا نہیں",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: کوئی تبدیلی نہیں",

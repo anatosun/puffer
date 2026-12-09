@@ -583,7 +583,7 @@
   "stageOff": "Fra",
   "fileOnServer": "Fil på serveren",
   "originalFileStreamed": "Originalfil, streamet",
-  "transcodedByServer": "Omkodet af serveren til {format}",
+  "transcodedByTheServer": "Omkodet af serveren",
   "replayGainNoData": "Ingen ReplayGain-data",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: ingen ændring",

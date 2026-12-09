@@ -583,7 +583,7 @@
   "stageOff": "Выкл.",
   "fileOnServer": "Файл на сервере",
   "originalFileStreamed": "Исходный файл, потоком",
-  "transcodedByServer": "Сервер перекодировал в {format}",
+  "transcodedByTheServer": "Перекодировано сервером",
   "replayGainNoData": "Нет данных ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: без изменений",

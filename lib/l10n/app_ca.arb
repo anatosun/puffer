@@ -583,7 +583,7 @@
   "stageOff": "Desactivat",
   "fileOnServer": "Fitxer al servidor",
   "originalFileStreamed": "Fitxer original, en streaming",
-  "transcodedByServer": "Transcodificat pel servidor a {format}",
+  "transcodedByTheServer": "Transcodificat pel servidor",
   "replayGainNoData": "Sense dades de ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: sense canvis",

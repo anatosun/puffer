@@ -583,7 +583,7 @@
   "stageOff": "বন্ধ",
   "fileOnServer": "সার্ভারের ফাইল",
   "originalFileStreamed": "মূল ফাইল, স্ট্রিম করা",
-  "transcodedByServer": "সার্ভার {format}-এ ট্রান্সকোড করেছে",
+  "transcodedByTheServer": "সার্ভার ট্রান্সকোড করেছে",
   "replayGainNoData": "ReplayGain ডেটা নেই",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: কোনো পরিবর্তন নেই",

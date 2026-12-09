@@ -13,11 +13,12 @@ import '../../features/now_playing/song_info.dart';
 import '../messages.dart';
 import '../open_page.dart';
 import 'artwork.dart';
+import 'format_badge.dart';
 import 'download_indicator.dart';
 import '../sheets.dart';
 import '../../l10n/l10n.dart';
 
-/// The long-press menu of a track, album, playlist or artist. "Remove Download" and "Remove from Library" are separate entries. The header shows [cover] when there is one, such as the cover of a playlist, and the artwork of [coverArt] otherwise.
+/// The long-press menu of a track, album, playlist or artist. "Remove Download" and "Remove from Library" are separate entries. The header shows [cover] when there is one, such as the cover of a playlist, and the artwork of [coverArt] otherwise, with [titleBadge] at the right of the title, such as the format of a song.
 Future<void> showItemActions(
   BuildContext context,
   WidgetRef ref, {
@@ -36,6 +37,7 @@ Future<void> showItemActions(
   int? rating,
   void Function(int rating)? onRated,
   VoidCallback? info,
+  Widget? titleBadge,
   List<ItemAction> extras = const [],
 }) {
   return showSheet<void>(
@@ -68,10 +70,20 @@ Future<void> showItemActions(
                             ? Icons.person
                             : Icons.album,
                       ),
-                  title: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (titleBadge != null) ...[
+                        const SizedBox(width: 8),
+                        titleBadge,
+                      ],
+                    ],
                   ),
                   subtitle: subtitle == null
                       ? null
@@ -323,6 +335,7 @@ Future<void> showTrackActions(
   albumId: track.albumId,
   artists: track.artists,
   info: () => showSongInfo(context, track),
+  titleBadge: TrackFormatBadge(track, artworkColour: true),
   extras: extras,
 );
 

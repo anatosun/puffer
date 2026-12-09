@@ -641,12 +641,7 @@ final setStreamingQualityProvider =
 final playingFormatProvider = Provider.autoDispose<PlayingFormat?>((ref) {
   final track = ref.watch(nowPlayingProvider.select((s) => s.value?.track));
   if (track == null) return null;
-  final delivery = ref.watch(deliveryProvider(track.id));
-  return describeFormat(
-    track,
-    format: delivery.format,
-    maxBitRate: deliveredBitRate(track, delivery),
-  );
+  return describeDelivery(track, ref.watch(deliveryProvider(track.id)));
 });
 
 /// Pauses playback when the sleep timer ends. After a set time, on this device the volume first fades out over [sleepFade]. At the end of a song or album, playback pauses as the next song or album starts, back at its beginning.

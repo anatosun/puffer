@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../data/subsonic/models.dart';
 import '../../playback/audio_format.dart';
 import '../../ui/theme.dart';
+import '../../ui/widgets/format_badge.dart';
 import 'quality_sheet.dart';
 import '../../ui/sheets.dart';
 import '../../l10n/l10n.dart';
@@ -125,13 +126,22 @@ class _SongInfo extends ConsumerWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
+            // The format of the file, on the server or downloaded, sits at the right of the title, whether the player shows its badges or not.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-              child: Text(
-                track.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      track.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  TrackFormatBadge(track, artworkColour: true),
+                ],
               ),
             ),
             // Offline, nothing streams.

@@ -583,7 +583,7 @@
   "stageOff": "Desligado",
   "fileOnServer": "Arquivo no servidor",
   "originalFileStreamed": "Arquivo original, por streaming",
-  "transcodedByServer": "Transcodificado pelo servidor para {format}",
+  "transcodedByTheServer": "Transcodificado pelo servidor",
   "replayGainNoData": "Sem dados de ReplayGain",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: sem alteração",

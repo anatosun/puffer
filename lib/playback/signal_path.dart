@@ -45,18 +45,22 @@ enum PathVerdict {
   };
 }
 
-/// One step of the sound on its way from the file on the server to the ear: its [title], what it does ([detail], with a [note] below), and its [mark].
+/// One step of the sound on its way from the file on the server to the ear: its [title], what it does ([detail], with a [note] below), the format of the sound at this step as a [badge], and its [mark]. A stage that only says a format has an empty [detail].
 class SignalStage {
   const SignalStage({
     required this.title,
     required this.detail,
     required this.mark,
     this.note,
+    this.badge,
   });
 
   final String title;
   final String detail;
   final String? note;
+
+  /// The codec and the quality, as the badges of the player show them: `FLAC 24/96`, `MP3 320 kbps`, or `96 kHz` for an output device.
+  final String? badge;
   final StageMark mark;
 }
 
@@ -102,16 +106,21 @@ bool isLosslessCodec(String codec) {
   return c.startsWith('pcm') || isLosslessFormat(c);
 }
 
-/// `FLAC · 24 bit · 96 kHz`, or `MP3 · 320 kbps`: the depth and rate for lossless audio, the bit rate for lossy audio.
-String audioText(String codec, {int? sampleRate, int? bitDepth, int? bitRate}) {
-  final lossless = isLosslessCodec(codec);
-  return [
-    codecName(codec),
-    if (lossless && bitDepth != null && bitDepth > 0) '$bitDepth bit',
-    if (sampleRate != null && sampleRate > 0) kilohertz(sampleRate),
-    if (!lossless && bitRate != null && bitRate > 0) '$bitRate kbps',
-  ].join(' · ');
-}
+/// The badge of audio in [codec], as the player shows it: `FLAC 24/96`, `MP3 320 kbps`, `PCM 16 bit`.
+String badgeText(
+  String codec, {
+  int? sampleRate,
+  int? bitDepth,
+  int? bitRate,
+}) => formatLabel((
+  codec: codecName(codec),
+  quality: qualityText(
+    lossless: isLosslessCodec(codec),
+    sampleRate: sampleRate,
+    bitDepth: bitDepth,
+    bitRate: bitRate,
+  ),
+));
 
 /// What a format at [rate] and [depth] does to audio at [fromRate] and [fromDepth]: whether it changes it, and the notes that say how. A value not known compares as equal.
 ({bool changes, List<String> notes}) _conversion({
@@ -137,13 +146,13 @@ int? _depth(Track t) => t.json['bitDepth'] as int?;
 /// The file on the server.
 SignalStage sourceStage(Track track) => SignalStage(
   title: l10n.source,
-  detail: audioText(
+  detail: l10n.fileOnServer,
+  badge: badgeText(
     track.suffix,
     sampleRate: _rate(track),
     bitDepth: _depth(track),
     bitRate: track.bitRate,
   ),
-  note: l10n.fileOnServer,
   mark: isLosslessCodec(track.suffix) ? StageMark.intact : StageMark.lossy,
 );
 
@@ -161,9 +170,8 @@ SignalStage deliveryStage(Track track, Delivery delivery) {
   final lossless = isLosslessCodec(format);
   return SignalStage(
     title: l10n.stageDelivery,
-    detail: l10n.transcodedByServer(
-      audioText(format, bitRate: deliveredBitRate(track, delivery)),
-    ),
+    detail: l10n.transcodedByTheServer,
+    badge: badgeText(format, bitRate: deliveredBitRate(track, delivery)),
     note: downloaded ? l10n.downloadedFile : null,
     mark: lossless ? StageMark.intact : StageMark.lossy,
   );
@@ -239,10 +247,11 @@ SignalStage outputStage(OutputDevice? device, {int? fromRate, int? fromDepth}) {
   }
   final kind = _kindLabel(device.kind);
   final name = device.name;
-  final format = [
-    if (device.bitDepth case final d? when d > 0) '$d bit',
-    if (device.sampleRate case final r? when r > 0) kilohertz(r),
-  ].join(' · ');
+  final format = qualityText(
+    lossless: true,
+    sampleRate: device.sampleRate,
+    bitDepth: device.bitDepth,
+  );
   final conversion = _conversion(
     fromRate: fromRate,
     fromDepth: fromDepth,
@@ -251,7 +260,6 @@ SignalStage outputStage(OutputDevice? device, {int? fromRate, int? fromDepth}) {
   );
   final notes = [
     if (name != null) kind,
-    if (format.isNotEmpty) format,
     ...conversion.notes,
     if (device.kind == OutputKind.bluetooth) l10n.bluetoothReencodes,
     if (device.sampleRate == null && device.kind != OutputKind.bluetooth)
@@ -261,6 +269,7 @@ SignalStage outputStage(OutputDevice? device, {int? fromRate, int? fromDepth}) {
     title: title,
     detail: name ?? kind,
     note: notes.isEmpty ? null : notes.join(' · '),
+    badge: format,
     mark: switch (device.kind) {
       OutputKind.bluetooth => StageMark.lossy,
       _ when conversion.changes => StageMark.adjusted,
@@ -343,11 +352,10 @@ SignalPath speakerSignalPath({
     SignalStage(
       title: 'Music Assistant',
       detail: viaProvider ? l10n.maFetchesProvider : l10n.maFetchesStream,
-      note: details == null
-          ? l10n.maDetailsOnceStarted
-          : inputCodec == null
+      note: details == null ? l10n.maDetailsOnceStarted : null,
+      badge: inputCodec == null
           ? null
-          : audioText(
+          : badgeText(
               inputCodec,
               sampleRate: input!.sampleRate,
               bitDepth: input.bitDepth,
@@ -391,9 +399,10 @@ SignalPath speakerSignalPath({
     stages.add(
       SignalStage(
         title: 'Sendspin',
-        detail: format == null
-            ? l10n.outputOther
-            : audioText(
+        detail: format == null ? l10n.outputOther : '',
+        badge: format == null
+            ? null
+            : badgeText(
                 format.codec,
                 sampleRate: format.sampleRate,
                 bitDepth: format.bitDepth,
@@ -434,14 +443,15 @@ SignalPath speakerSignalPath({
     SignalStage(
       title: l10n.stageOutput,
       detail: [player?.name ?? playerId, ?protocol].join(' · '),
+      badge: outputCodec == null
+          ? null
+          : badgeText(
+              outputCodec,
+              sampleRate: output!.sampleRate,
+              bitDepth: output.bitDepth,
+              bitRate: output.bitRate,
+            ),
       note: [
-        if (outputCodec != null)
-          audioText(
-            outputCodec,
-            sampleRate: output!.sampleRate,
-            bitDepth: output.bitDepth,
-            bitRate: output.bitRate,
-          ),
         ...conversion.notes,
         if (group) l10n.playsInSyncGroup,
       ].join(' · ').emptyToNull,

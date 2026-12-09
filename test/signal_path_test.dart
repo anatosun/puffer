@@ -68,15 +68,10 @@ void main() {
       expect(decibels(-4.24), '−4.2 dB');
       expect(decibels(1.5), '+1.5 dB');
       expect(decibels(-0.01), '0.0 dB');
-      expect(
-        audioText('flac', sampleRate: 96000, bitDepth: 24),
-        'FLAC · 24 bit · 96 kHz',
-      );
-      expect(
-        audioText('mp3', sampleRate: 44100, bitRate: 320),
-        'MP3 · 44.1 kHz · 320 kbps',
-      );
-      expect(audioText('pcm_s16le', bitDepth: 16), 'PCM · 16 bit');
+      // The badges read as those of the player.
+      expect(badgeText('flac', sampleRate: 96000, bitDepth: 24), 'FLAC 24/96');
+      expect(badgeText('mp3', sampleRate: 44100, bitRate: 320), 'MP3 320 kbps');
+      expect(badgeText('pcm_s16le', bitDepth: 16), 'PCM 16 bit');
     });
   });
 
@@ -109,7 +104,10 @@ void main() {
       ], everyElement(StageMark.intact));
       expect(p.verdict, PathVerdict.bitPerfect);
       expect(p.stages.last.detail, 'Scarlett 2i2');
-      expect(p.stages.last.note, 'USB audio · 96 kHz');
+      expect(p.stages.last.note, 'USB audio');
+      expect(p.stages.last.badge, '96 kHz');
+      expect(p.stages.first.detail, 'File on the server');
+      expect(p.stages.first.badge, 'FLAC 24/96');
     });
 
     test('a device that does not give its rate leaves the path lossless, not bit-perfect', () {
@@ -143,7 +141,8 @@ void main() {
         ),
         device: const OutputDevice(OutputKind.bluetooth, name: 'AirPods Pro'),
       );
-      expect(p.stages[1].detail, 'Transcoded by the server to OPUS · 128 kbps');
+      expect(p.stages[1].detail, 'Transcoded by the server');
+      expect(p.stages[1].badge, 'OPUS 128 kbps');
       expect(p.stages[1].mark, StageMark.lossy);
       expect(p.stages.last.mark, StageMark.lossy);
       expect(p.stages.last.note, contains('Bluetooth encodes the sound again'));
@@ -198,12 +197,14 @@ void main() {
         [for (final s in p.stages) s.title],
         ['Source', 'Music Assistant', 'Normalisation', 'DSP', 'Output'],
       );
-      expect(p.stages[1].note, 'FLAC · 24 bit · 96 kHz');
+      expect(p.stages[1].note, isNull);
+      expect(p.stages[1].badge, 'FLAC 24/96');
       expect(p.stages[2].detail, '−7.5 dB');
       expect(p.stages[2].note, 'Measured −9.5 LUFS, target −17.0 LUFS');
       expect(p.stages[3].detail, 'Parametric equaliser · Gain −2.0 dB');
       expect(p.stages[4].detail, 'Kitchen · AirPlay');
-      expect(p.stages[4].note, 'FLAC · 24 bit · 48 kHz · Resampled to 48 kHz');
+      expect(p.stages[4].badge, 'FLAC 24/48');
+      expect(p.stages[4].note, 'Resampled to 48 kHz');
       expect(p.verdict, PathVerdict.adjusted);
     });
 
@@ -246,7 +247,8 @@ void main() {
           device: const OutputDevice(OutputKind.wired, sampleRate: 48000),
         );
         final sendspin = p.stages.firstWhere((s) => s.title == 'Sendspin');
-        expect(sendspin.detail, 'PCM · 16 bit · 48 kHz');
+        expect(sendspin.detail, isEmpty);
+        expect(sendspin.badge, 'PCM 16/48');
         expect(sendspin.note, 'Resampled to 48 kHz · Reduced to 16 bit');
         expect(sendspin.mark, StageMark.adjusted);
         // The phone plays the 48 kHz stream at 48 kHz.

@@ -41,16 +41,18 @@ ImageProvider? _image(WidgetRef ref, NowPlaying np, {int size = 300}) {
 }
 
 /// The colours of the artwork of what plays, or null with artwork colours off.
-ColorScheme? playerScheme(BuildContext context, WidgetRef ref, NowPlaying? np) {
-  if (np == null || !ref.watch(artworkColoursProvider)) return null;
-  final brightness = Theme.of(context).brightness;
-  if (np.coverArt != null) return artworkScheme(ref, np.coverArt, brightness);
-  final image = _image(ref, np);
-  if (image == null || np.imageUrl == null) return null;
-  return ref
-      .watch(artworkSchemeProvider((np.imageUrl.toString(), image, brightness)))
-      .value;
-}
+ColorScheme? playerScheme(
+  BuildContext context,
+  WidgetRef ref,
+  NowPlaying? np,
+) => np == null
+    ? null
+    : coverScheme(
+        ref,
+        Theme.of(context).brightness,
+        coverArt: np.coverArt,
+        imageUrl: np.imageUrl,
+      );
 
 const _artworkHeroTag = 'now-playing-artwork';
 
@@ -364,7 +366,7 @@ class NowPlayingPage extends ConsumerWidget {
                                   : () => open('/album/${track!.albumId}'),
                             ),
                             const SizedBox(height: 8),
-                            // The codec, the rating and the quality on one line, which keeps its height while the format of a new song loads, so nothing below jumps.
+                            // The format badge and the rating, centred together on one line, which keeps its height while the format of a new song loads, so nothing below jumps.
                             SizedBox(
                               height: _FormatBadges.height,
                               // On a narrow screen the whole line scales down together rather than overflowing.
@@ -378,12 +380,11 @@ class NowPlayingPage extends ConsumerWidget {
                                         format: format,
                                         track: track,
                                         color: highlight,
-                                        part: _BadgePart.codec,
                                       ),
                                     if (showRating)
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
+                                        padding: EdgeInsets.only(
+                                          left: format != null ? 8 : 0,
                                         ),
                                         child: RatingStars(
                                           key: ValueKey(track.id),
@@ -406,13 +407,6 @@ class NowPlayingPage extends ConsumerWidget {
                                                 }
                                               : null,
                                         ),
-                                      ),
-                                    if (format != null && track != null)
-                                      _FormatBadges(
-                                        format: format,
-                                        track: track,
-                                        color: highlight,
-                                        part: _BadgePart.quality,
                                       ),
                                   ],
                                 ),
@@ -882,34 +876,27 @@ class _CoverGesturesState extends State<_CoverGestures>
   );
 }
 
-enum _BadgePart { codec, quality }
-
-/// The codec or the quality badge of what plays, either side of the rating. A tap opens the signal path, with the streaming quality and the song info a tap further.
+/// The badge of what plays, its codec and quality together as everywhere else, beside the rating. A tap opens the signal path, with the streaming quality and the song info a tap further.
 class _FormatBadges extends StatelessWidget {
-  /// The height of the badges with their touch padding, which the player keeps while they load.
+  /// The height of the badge with its touch padding, which the player keeps while it loads.
   static const height = 30.0;
 
   const _FormatBadges({
     required this.format,
     required this.track,
     required this.color,
-    required this.part,
   });
 
   final PlayingFormat format;
   final Track track;
   final Color color;
-  final _BadgePart part;
 
   @override
   Widget build(BuildContext context) {
-    final text = switch (part) {
-      _BadgePart.codec => format.codec,
-      _BadgePart.quality => format.quality,
-    };
-    if (text == null) return const SizedBox.shrink();
-    // A song from an external provider, whose ID starts with `ext-`, has a globe in its codec badge: the server fetches it from the internet rather than from its own library.
-    final external = part == _BadgePart.codec && isExternalId(track.id);
+    final text = formatLabel(format);
+    if (text.isEmpty) return const SizedBox.shrink();
+    // A song from an external provider, whose ID starts with `ext-`, has a globe in its badge: the server fetches it from the internet rather than from its own library.
+    final external = isExternalId(track.id);
     return Semantics(
       button: true,
       label: external ? l10n.songInfoExternalProvider : l10n.songInfo,

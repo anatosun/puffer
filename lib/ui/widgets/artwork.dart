@@ -52,6 +52,28 @@ ColorScheme? artworkScheme(
   return ref.watch(artworkSchemeProvider((coverArt, image, brightness))).value;
 }
 
+/// The colours of a cover: the Subsonic cover [coverArt] when there is one, otherwise the image at [imageUrl], such as one from Music Assistant. Null with artwork colours off.
+ColorScheme? coverScheme(
+  WidgetRef ref,
+  Brightness brightness, {
+  String? coverArt,
+  Uri? imageUrl,
+}) {
+  if (!ref.watch(artworkColoursProvider)) return null;
+  if (coverArt != null) return artworkScheme(ref, coverArt, brightness);
+  if (imageUrl == null) return null;
+  final url = imageUrl.toString();
+  return ref
+      .watch(
+        artworkSchemeProvider((
+          url,
+          CachedNetworkImageProvider(url),
+          brightness,
+        )),
+      )
+      .value;
+}
+
 /// A cross-fade for [AnimatedSwitcher] that leaves the key of the child out of the transition. The default transition takes the child's key, so switching back and forth faster than the fade leaves two fading copies with one key; without it, the switcher numbers each copy.
 Widget fadeWithoutKey(Widget child, Animation<double> animation) =>
     FadeTransition(opacity: animation, child: child);

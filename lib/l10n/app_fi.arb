@@ -583,7 +583,7 @@
   "stageOff": "Pois",
   "fileOnServer": "Tiedosto palvelimella",
   "originalFileStreamed": "Alkuperäinen tiedosto, suoratoistettuna",
-  "transcodedByServer": "Palvelin muunsi muotoon {format}",
+  "transcodedByTheServer": "Palvelimen muuntama",
   "replayGainNoData": "Ei ReplayGain-tietoja",
   "replayGainApplied": "ReplayGain {mode}: {gain}",
   "replayGainNoChange": "ReplayGain {mode}: ei muutosta",

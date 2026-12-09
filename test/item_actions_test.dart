@@ -8,6 +8,7 @@ import 'package:puffer/app/playback_providers.dart';
 import 'package:puffer/app/providers.dart';
 import 'package:puffer/data/subsonic/models.dart';
 import 'package:puffer/playback/playback_controller.dart';
+import 'package:puffer/ui/widgets/format_badge.dart';
 import 'package:puffer/ui/widgets/item_actions.dart';
 import 'package:puffer/ui/widgets/tiles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,6 +94,47 @@ void main() {
     expect(find.text('Go to Artist X'), findsOneWidget);
     expect(find.text('Go to Artist Y'), findsOneWidget);
   });
+
+  testWidgets(
+    'the menu of a song shows its format at the right of the title, with '
+    'the badges of the song rows off',
+    (tester) async {
+      await openMenu(
+        tester,
+        (context, ref) => TextButton(
+          onPressed: () => showTrackActions(
+            context,
+            ref,
+            const Track({
+              'id': 't',
+              'title': 'Song',
+              'suffix': 'flac',
+              'bitDepth': 24,
+              'samplingRate': 96000,
+            }),
+          ),
+          child: const Text('open'),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final badge = find.widgetWithText(FormatBadge, 'FLAC 24/96');
+      expect(badge, findsOneWidget);
+      expect(
+        tester.getCenter(badge).dy,
+        closeTo(tester.getCenter(find.text('Song')).dy, 8),
+      );
+      // At the right end of the line: the title fills the room before it.
+      expect(
+        tester.getTopLeft(badge).dx,
+        closeTo(tester.getTopRight(find.text('Song')).dx + 8, 1),
+      );
+      expect(
+        tester.getTopLeft(find.text('Song')).dx,
+        lessThan(tester.getTopLeft(badge).dx - 300),
+      );
+    },
+  );
 
   testWidgets('the menu of an artist leads to its page', (tester) async {
     await openMenu(
