@@ -1,0 +1,4 @@
+- The player shows the codec and quality in one badge beside the rating
+- Song info and the long-press menu of a song show the format of its file, the downloaded one when there is one
+- The signal path shows the format at each stage in a column of badges
+- The badges of an album take the colour of its artwork

@@ -50,6 +50,7 @@
     <category>Player</category>
   </categories>
   <releases>
+    <release version="0.1.66" date="2026-12-09"/>
     <release version="0.1.65" date="2026-12-09"/>
     <release version="0.1.64" date="2026-12-06"/>
     <release version="0.1.63" date="2026-12-03"/>
