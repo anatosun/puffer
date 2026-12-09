@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Hvězdičky skladby se zobrazují vedle názvu v albech, playlistech, výsledcích hledání a frontě",
   "hearts": "Srdíčka",
   "songsYourLibraryShowHeart": "Skladby v knihovně mají srdíčko u pravého okraje řádku",
+  "qualityBadges": "Štítky kvality",
+  "songRowsShowQualityFile": "Řádky skladeb v albech, playlistech a výsledcích hledání ukazují kodek a kvalitu jejich souboru, staženého, pokud existuje",
   "rating": "Hodnocení",
   "starsCurrentSongWhichTap": "Hvězdičky aktuální skladby, měnitelné klepnutím",
   "formatBadges": "Štítky formátu",

@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Stelele unei melodii apar lângă titlu în albume, playlisturi, rezultate ale căutării și coadă",
   "hearts": "Inimi",
   "songsYourLibraryShowHeart": "Melodiile din bibliotecă au o inimă la capătul din dreapta al rândului",
+  "qualityBadges": "Insigne de calitate",
+  "songRowsShowQualityFile": "Rândurile melodiilor din albume, playlisturi și rezultatele căutării arată codecul și calitatea fișierului lor, a celui descărcat dacă există",
   "rating": "Evaluare",
   "starsCurrentSongWhichTap": "Stelele melodiei curente, care se schimbă cu o atingere",
   "formatBadges": "Insigne de format",

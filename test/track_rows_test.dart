@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puffer/app/playback_providers.dart';
 import 'package:puffer/app/providers.dart';
+import 'package:puffer/data/db/database.dart';
 import 'package:puffer/data/subsonic/models.dart';
 import 'package:puffer/ui/widgets/tiles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,9 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   late SharedPreferences prefs;
 
+  /// The downloaded files of the songs, by song ID.
+  var files = <String, TrackFile>{};
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    files = {};
   });
 
   /// The rows of [songs] on a phone: as on the page of an album by [albumArtist], or as in a playlist without one.
@@ -22,6 +27,7 @@ void main() {
       connectivityProvider.overrideWithValue(const AsyncData([])),
       nowPlayingProvider.overrideWithValue(const AsyncData(null)),
       maClientProvider.overrideWithValue(null),
+      trackFileProvider.overrideWith((ref, id) => Stream.value(files[id])),
     ],
     child: MaterialApp(
       home: Material(
@@ -114,5 +120,54 @@ void main() {
     expect(stars.dy, greaterThan(artist.dy));
     expect(heightOf(tester, '1'), heightOf(tester, '2'));
     expect(heightOf(tester, '1'), heightOf(tester, '3'));
+  });
+
+  testWidgets('quality badges show the codec and the quality of the file, and '
+      'the codec alone when the quality is unknown, only once turned on', (
+    tester,
+  ) async {
+    Track file(String id, Map<String, Object> format) => Track({
+      'id': id,
+      'title': 'Song $id',
+      'artist': 'Someone',
+      'duration': 200,
+      ...format,
+    });
+    final songs = [
+      file('1', {'suffix': 'flac', 'bitDepth': 24, 'samplingRate': 96000}),
+      file('2', {'suffix': 'mp3', 'bitRate': 320}),
+      file('3', {'suffix': 'opus'}),
+    ];
+    await tester.pumpWidget(rows(songs));
+    expect(find.byType(TrackQuality), findsNothing);
+
+    await prefs.setBool('experience.trackQuality', true);
+    // A new scope reads the setting again.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(rows(songs));
+    expect(find.text('FLAC 24/96'), findsOneWidget);
+    expect(find.text('MP3 320 kbps'), findsOneWidget);
+    expect(find.text('OPUS'), findsOneWidget);
+    // The badges start at the same left edge, whatever the length of their label.
+    final left = tester.getTopLeft(find.text('FLAC 24/96')).dx;
+    expect(tester.getTopLeft(find.text('MP3 320 kbps')).dx, left);
+    expect(tester.getTopLeft(find.text('OPUS')).dx, left);
+
+    // A song downloaded as MP3 shows the stored file: 8 MB over 200 seconds is 320 kbit/s.
+    files = {
+      '1': TrackFile(
+        trackId: '1',
+        status: FileStatus.complete,
+        progress: 1,
+        path: '/music/01 Song 1.mp3',
+        size: 8000000,
+        createdAt: DateTime(2026),
+      ),
+    };
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(rows(songs));
+    await tester.pump();
+    expect(find.text('FLAC 24/96'), findsNothing);
+    expect(find.text('MP3 320 kbps'), findsNWidgets(2));
   });
 }

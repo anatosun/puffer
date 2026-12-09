@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "在专辑、歌单、搜索结果和播放队列中，歌曲标题旁显示星级",
   "hearts": "爱心",
   "songsYourLibraryShowHeart": "音乐库中的歌曲在行的右侧显示爱心",
+  "qualityBadges": "音质标签",
+  "songRowsShowQualityFile": "专辑、播放列表和搜索结果中的歌曲行显示其文件的编解码器和音质，已下载时显示下载的文件",
   "rating": "评分",
   "starsCurrentSongWhichTap": "当前歌曲的星级，轻点即可修改",
   "formatBadges": "格式标签",

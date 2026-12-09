@@ -18,6 +18,7 @@ import '../../playback/radio.dart';
 import '../../ui/messages.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets/artwork.dart';
+import '../../ui/widgets/format_badge.dart';
 import '../../ui/widgets/marquee.dart';
 import '../../ui/widgets/item_actions.dart';
 import '../cast/output_sheet.dart';
@@ -917,7 +918,7 @@ class _FormatBadges extends StatelessWidget {
         onTap: () => showSignalPath(context, track),
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: _Badge(
+          child: FormatBadge(
             text,
             color: color,
             icon: external ? Icons.public : null,
@@ -926,45 +927,6 @@ class _FormatBadges extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A small outlined label for the format of what plays.
-class _Badge extends StatelessWidget {
-  const _Badge(this.text, {required this.color, this.icon});
-
-  final String text;
-  final Color color;
-
-  /// A glyph before the text, in the same colour.
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-    decoration: BoxDecoration(
-      border: Border.all(color: color.withValues(alpha: 0.6)),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 11, color: color),
-          const SizedBox(width: 4),
-        ],
-        Text(
-          text,
-          style: TextStyle(
-            color: color,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Previous, play and next. Shuffle and repeat live in the toolbar below.

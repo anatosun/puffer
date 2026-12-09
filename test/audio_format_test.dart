@@ -46,4 +46,37 @@ void main() {
       quality: '44.1 kHz',
     ));
   });
+
+  test('a row describes the downloaded file, transcoded or not, and else '
+      'the file on the server', () {
+    final track = Track(const {
+      'id': '1',
+      'suffix': 'flac',
+      'bitDepth': 24,
+      'samplingRate': 96000,
+      'duration': 200,
+    });
+    expect(formatLabel(describeStoredFormat(track)), 'FLAC 24/96');
+    expect(
+      formatLabel(
+        describeStoredFormat(track, downloadPath: '/music/01 Song.flac'),
+      ),
+      'FLAC 24/96',
+    );
+    // 8 MB over 200 seconds is 320 kbit/s.
+    expect(
+      formatLabel(
+        describeStoredFormat(
+          track,
+          downloadPath: '/music/01 Song.mp3',
+          downloadSize: 8000000,
+        ),
+      ),
+      'MP3 320 kbps',
+    );
+    expect(
+      formatLabel(describeFormat(Track(const {'id': '2', 'suffix': 'opus'}))),
+      'OPUS',
+    );
+  });
 }

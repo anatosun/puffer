@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Les estrelles d'una cançó es mostren al costat del títol en àlbums, llistes, resultats de cerca i la cua",
   "hearts": "Cors",
   "songsYourLibraryShowHeart": "Les cançons de la biblioteca mostren un cor a l'extrem dret de la fila",
+  "qualityBadges": "Insígnies de qualitat",
+  "songRowsShowQualityFile": "Les files de cançons dels àlbums, les llistes i els resultats de cerca mostren el còdec i la qualitat del seu fitxer, el baixat si n'hi ha",
   "rating": "Valoració",
   "starsCurrentSongWhichTap": "Les estrelles de la cançó actual, que canvien amb un toc",
   "formatBadges": "Insígnies de format",

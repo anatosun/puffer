@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Les étoiles d’un titre apparaissent à côté de son nom dans les albums, playlists, résultats de recherche et la file d’attente",
   "hearts": "Cœurs",
   "songsYourLibraryShowHeart": "Les titres de votre bibliothèque affichent un cœur au bord droit de leur ligne",
+  "qualityBadges": "Badges de qualité",
+  "songRowsShowQualityFile": "Les lignes des titres dans les albums, les playlists et les résultats de recherche montrent le codec et la qualité de leur fichier, celui téléchargé s'il y en a un",
   "rating": "Note",
   "starsCurrentSongWhichTap": "Les étoiles du titre en cours, modifiables d’un toucher",
   "formatBadges": "Badges de format",

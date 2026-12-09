@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Stjernene til en sang vises ved tittelen i album, spillelister, søkeresultater og køen",
   "hearts": "Hjerter",
   "songsYourLibraryShowHeart": "Sanger i biblioteket viser et hjerte ved høyre kant av raden",
+  "qualityBadges": "Kvalitetsmerker",
+  "songRowsShowQualityFile": "Sangrader i album, spillelister og søkeresultater viser kodek og kvalitet for filen sin, den nedlastede hvis det finnes en",
   "rating": "Vurdering",
   "starsCurrentSongWhichTap": "Stjernene til gjeldende sang, som endres med et trykk",
   "formatBadges": "Formatmerker",

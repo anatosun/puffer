@@ -272,6 +272,11 @@ final trackHeartsProvider = NotifierProvider<BoolSettingNotifier, bool>(
   () => BoolSettingNotifier('experience.trackHearts', true),
 );
 
+/// Track rows show the codec and the quality of their file in one badge before the download icon, such as `FLAC 24/96` or `MP3 320 kbps`: of the downloaded file when there is one, and otherwise of the file on the server. The queue leaves it out.
+final trackQualityProvider = NotifierProvider<BoolSettingNotifier, bool>(
+  () => BoolSettingNotifier('experience.trackQuality', false),
+);
+
 /// The artwork of the player is covered by the lyrics of the song. A tap on the artwork toggles it, and the choice stays for the next songs.
 final lyricsShownProvider = NotifierProvider<BoolSettingNotifier, bool>(
   () => BoolSettingNotifier('player.lyricsShown', false),

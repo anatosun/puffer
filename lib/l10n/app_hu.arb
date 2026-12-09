@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "A dal csillagai a címe mellett jelennek meg albumokban, listákban, keresési találatokban és a sorban",
   "hearts": "Szívek",
   "songsYourLibraryShowHeart": "A könyvtárában lévő dalok sorának jobb szélén szív látható",
+  "qualityBadges": "Minőségjelvények",
+  "songRowsShowQualityFile": "Az albumok, lejátszási listák és keresési találatok dalsorai a fájljuk kodekjét és minőségét mutatják, ha van letöltött, akkor azét",
   "rating": "Értékelés",
   "starsCurrentSongWhichTap": "Az aktuális dal csillagai, egy koppintással módosíthatók",
   "formatBadges": "Formátumjelvények",

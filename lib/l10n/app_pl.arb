@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Gwiazdki utworu widać obok tytułu w albumach, playlistach, wynikach wyszukiwania i kolejce",
   "hearts": "Serca",
   "songsYourLibraryShowHeart": "Utwory z biblioteki mają serce przy prawej krawędzi wiersza",
+  "qualityBadges": "Plakietki jakości",
+  "songRowsShowQualityFile": "Wiersze utworów w albumach, playlistach i wynikach wyszukiwania pokazują kodek i jakość ich pliku, pobranego, jeśli jest",
   "rating": "Ocena",
   "starsCurrentSongWhichTap": "Gwiazdki bieżącego utworu, zmieniane dotknięciem",
   "formatBadges": "Plakietki formatu",

@@ -122,6 +122,11 @@ class ExperienceSettingsPage extends ConsumerWidget {
               title: l10n.hearts,
               subtitle: l10n.songsYourLibraryShowHeart,
             ),
+            _Switch(
+              provider: trackQualityProvider,
+              title: l10n.qualityBadges,
+              subtitle: l10n.songRowsShowQualityFile,
+            ),
             SettingsSection(l10n.player),
             _Switch(
               provider: playerRatingProvider,

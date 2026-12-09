@@ -72,3 +72,28 @@ PlayingFormat describeFormat(Track track, {String? format, int? maxBitRate}) {
     quality: bitRate != null && bitRate > 0 ? '$bitRate kbps' : null,
   );
 }
+
+/// The format of [track] as its row shows it: the downloaded file at [downloadPath], of [downloadSize] bytes, which may be transcoded, or else the file on the server. A transcoded download has the average bit rate over its size.
+PlayingFormat describeStoredFormat(
+  Track track, {
+  String? downloadPath,
+  int? downloadSize,
+}) {
+  if (downloadPath == null) return describeFormat(track);
+  final dot = downloadPath.lastIndexOf('.');
+  final Delivery delivery = (
+    source: PlayingSource.download,
+    format: dot < 0 ? null : downloadPath.substring(dot + 1),
+    maxBitRate: null,
+    size: downloadSize,
+  );
+  return describeFormat(
+    track,
+    format: delivery.format,
+    maxBitRate: deliveredBitRate(track, delivery),
+  );
+}
+
+/// The codec and the quality of [format] in one label, such as `FLAC 24/96` or `MP3 320 kbps`, or the codec alone when the quality is unknown.
+String formatLabel(PlayingFormat format) =>
+    [format.codec, ?format.quality].where((part) => part.isNotEmpty).join(' ');

@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Et nummers stjerner vises ved titlen i album, playlister, søgeresultater og køen",
   "hearts": "Hjerter",
   "songsYourLibraryShowHeart": "Numre i dit bibliotek viser et hjerte ved rækkens højre kant",
+  "qualityBadges": "Kvalitetsmærker",
+  "songRowsShowQualityFile": "Sangrækker i albummer, playlister og søgeresultater viser codec og kvalitet for deres fil, den downloadede hvis der er en",
   "rating": "Bedømmelse",
   "starsCurrentSongWhichTap": "Det aktuelle nummers stjerner, som ændres med et tryk",
   "formatBadges": "Formatmærker",

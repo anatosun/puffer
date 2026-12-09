@@ -257,6 +257,8 @@
   "starsSongShowNextTitle": "The stars of a song show next to its title in albums, playlists, search results and the queue",
   "hearts": "Hearts",
   "songsYourLibraryShowHeart": "Songs in your library show a heart at the right edge of their row",
+  "qualityBadges": "Quality badges",
+  "songRowsShowQualityFile": "Song rows in albums, playlists and search results show the codec and the quality of their file, the downloaded one when there is one",
   "rating": "Rating",
   "starsCurrentSongWhichTap": "The stars of the current song, which a tap changes",
   "formatBadges": "Format badges",

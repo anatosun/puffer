@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Kappaleen tähdet näkyvät nimen vieressä albumeissa, soittolistoissa, hakutuloksissa ja jonossa",
   "hearts": "Sydämet",
   "songsYourLibraryShowHeart": "Kirjastosi kappaleissa näkyy sydän rivin oikeassa reunassa",
+  "qualityBadges": "Laatumerkit",
+  "songRowsShowQualityFile": "Albumien, soittolistojen ja hakutulosten kappalerivit näyttävät tiedostonsa koodekin ja laadun, ladatun tiedoston, jos sellainen on",
   "rating": "Arvio",
   "starsCurrentSongWhichTap": "Soivan kappaleen tähdet, joita voi muuttaa napauttamalla",
   "formatBadges": "Muototunnukset",

@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "En låts stjärnor visas bredvid titeln i album, spellistor, sökresultat och kön",
   "hearts": "Hjärtan",
   "songsYourLibraryShowHeart": "Låtar i ditt bibliotek visar ett hjärta vid radens högra kant",
+  "qualityBadges": "Kvalitetsmärken",
+  "songRowsShowQualityFile": "Låtrader i album, spellistor och sökresultat visar codec och kvalitet för sin fil, den nedladdade om det finns en",
   "rating": "Betyg",
   "starsCurrentSongWhichTap": "Den aktuella låtens stjärnor, som ändras med ett tryck",
   "formatBadges": "Formatmärken",

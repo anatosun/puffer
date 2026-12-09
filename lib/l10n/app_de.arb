@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Die Sterne eines Titels erscheinen neben seinem Namen in Alben, Playlists, Suchergebnissen und der Warteschlange",
   "hearts": "Herzen",
   "songsYourLibraryShowHeart": "Titel aus deiner Mediathek zeigen ein Herz am rechten Rand ihrer Zeile",
+  "qualityBadges": "Qualitäts-Plaketten",
+  "songRowsShowQualityFile": "Titelzeilen in Alben, Playlists und Suchergebnissen zeigen Codec und Qualität ihrer Datei, der heruntergeladenen, wenn es sie gibt",
   "rating": "Bewertung",
   "starsCurrentSongWhichTap": "Die Sterne des aktuellen Titels, per Tippen änderbar",
   "formatBadges": "Format-Plaketten",

@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "Bir şarkının yıldızları albümlerde, çalma listelerinde, arama sonuçlarında ve sırada başlığının yanında görünür",
   "hearts": "Kalpler",
   "songsYourLibraryShowHeart": "Kitaplığınızdaki şarkıların satırının sağ ucunda bir kalp görünür",
+  "qualityBadges": "Kalite rozetleri",
+  "songRowsShowQualityFile": "Albümlerdeki, çalma listelerindeki ve arama sonuçlarındaki şarkı satırları dosyalarının kodeğini ve kalitesini gösterir, indirilmişse indirilen dosyanın",
   "rating": "Puan",
   "starsCurrentSongWhichTap": "Çalan şarkının yıldızları; bir dokunuşla değişir",
   "formatBadges": "Biçim rozetleri",

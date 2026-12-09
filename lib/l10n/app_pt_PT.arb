@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "As estrelas de uma música aparecem junto ao título em álbuns, listas, resultados de pesquisa e na fila",
   "hearts": "Corações",
   "songsYourLibraryShowHeart": "As músicas da biblioteca mostram um coração na extremidade direita da linha",
+  "qualityBadges": "Selos de qualidade",
+  "songRowsShowQualityFile": "As linhas de músicas em álbuns, listas de reprodução e resultados de pesquisa mostram o codec e a qualidade do seu ficheiro, o transferido quando existir",
   "rating": "Classificação",
   "starsCurrentSongWhichTap": "As estrelas da música atual, que mudam com um toque",
   "formatBadges": "Distintivos de formato",

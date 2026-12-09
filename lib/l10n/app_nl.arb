@@ -166,6 +166,8 @@
   "starsSongShowNextTitle": "De sterren van een nummer staan naast de titel in albums, afspeellijsten, zoekresultaten en de wachtrij",
   "hearts": "Hartjes",
   "songsYourLibraryShowHeart": "Nummers in je bibliotheek tonen een hartje aan de rechterrand van hun rij",
+  "qualityBadges": "Kwaliteitslabels",
+  "songRowsShowQualityFile": "Nummerrijen in albums, afspeellijsten en zoekresultaten tonen de codec en de kwaliteit van hun bestand, het gedownloade als dat er is",
   "rating": "Waardering",
   "starsCurrentSongWhichTap": "De sterren van het huidige nummer, aan te passen met een tik",
   "formatBadges": "Formaatlabels",
