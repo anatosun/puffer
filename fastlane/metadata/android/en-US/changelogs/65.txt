@@ -1,0 +1,2 @@
+- Appearance → Lists → Quality badges shows the codec and quality of each song in albums, playlists and search results, of the downloaded file when there is one
+- Playlists show your own by default, and the sidebar on the desktop has the same filter
